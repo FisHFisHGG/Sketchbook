@@ -1,0 +1,125 @@
+// Timelapse (Update 20): how a page was drawn is recorded on the device (the rectangle each change touched, taken from the
+// undo history), and made into a short vertical video (1080×1920, MP4) for TikTok, Reels and Shorts.
+// Checks: the recording (strokes, undo, fill, a second visit goes on, pages moved before it, a deleted page), what it costs
+// while drawing, the window (Share → Timelapse video and the editor's button), the preview, the video itself (size, length,
+// what its frames show), a page drawn before recording (reveals itself), an empty page, phones, no errors.
+// How to run (from this folder, with Java installed):
+//   npm i --no-save playwright firebase-tools
+//   npx firebase emulators:exec --only auth,firestore --project sketchbook-b1de1 "node timelapse-test.js"
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const SITE=path.join(__dirname,'..');
+const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.json':'application/json'};
+const SHOTS=process.env.SHOTS||'';
+const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});return true};
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{
+  require('http').createServer((q,res)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(!u.startsWith('/Sketchbook/')){res.writeHead(404);return res.end()}
+    let f=path.join(SITE,u.slice('/Sketchbook/'.length));if(u.endsWith('/'))f=path.join(f,'index.html');
+    if(f.startsWith(SITE)&&!/^(firebase|\.git)\b|CLAUDE/.test(path.relative(SITE,f))&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});return res.end(fs.readFileSync(f))}
+    res.writeHead(404,{'Content-Type':'text/html'});res.end(fs.readFileSync(path.join(SITE,'404.html')))}).listen(5198,'127.0.0.1');
+  const b=await chromium.launch();
+  const URL0='http://127.0.0.1:5198/Sketchbook/app/?emu=127.0.0.1';
+  const ctxOf=async(o={})=>{const ctx=await b.newContext({viewport:{width:1100,height:850},...o});await ctx.addInitScript(()=>{try{localStorage.setItem('sb-tour','99')}catch(e){}});return ctx};
+  const open=async(ctx,name)=>{const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(name+': '+e.message));await p.goto(URL0);return p};
+  const ready=p=>p.waitForFunction(()=>ACC.libUid&&!ACC.gate&&data.length&&$('#boot').classList.contains('hidden'),null,{timeout:30000});
+  const signUp=async(p,em)=>{await p.waitForSelector('#a-em',{timeout:15000});await p.click('.btn2');await p.fill('#a-em',em);await p.fill('#a-pw','secret123');await p.click('#acc-body button[type=submit]');await ready(p);await answerSurvey(p);await p.waitForTimeout(600)};
+  const shot=async(p,n)=>{if(SHOTS)await p.screenshot({path:path.join(SHOTS,n+'.png')})};
+  // a stroke with the mouse, from (x0,y0) to (x1,y1) as parts of the canvas
+  const stroke=async(p,x0,y0,x1,y1,steps=12)=>{const r=await p.evaluate(()=>{const b=cv.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height}});
+    await p.mouse.move(r.x+x0*r.w,r.y+y0*r.h);await p.mouse.down();for(let k=1;k<=steps;k++)await p.mouse.move(r.x+(x0+(x1-x0)*k/steps)*r.w,r.y+(y0+(y1-y0)*k/steps)*r.h+Math.sin(k)*2);await p.mouse.up();await p.waitForTimeout(40)};
+  const idx=p=>p.evaluate(async()=>{const L=await idbGet('tl:'+P2+cur.id);return (L||[]).map(e=>({id:e.id,n:e.n,c:e.c,z:e.z,h:e.h,i:e.i}))});
+  const frames=(p,id)=>p.evaluate(async id=>{const db=await idb();return new Promise(r=>{const t=db.transaction('kv'),q=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+id+':','tlf:'+id+':￿'));t.oncomplete=()=>r(q.result.map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,c:f.c,s:f.b.size,t:f.b.type})))})},id);
+
+  const CA=await ctxOf(),A=await open(CA,'A');await signUp(A,'tl@example.com');
+  // a new notebook, opened at its first page
+  await A.evaluate(()=>{const b=mk('Timelapse test',0);data.push(b);persist();showBrowse(b)});await A.waitForTimeout(500);
+  await A.evaluate(()=>{cur.pages=[null,null,null,null];persist();showEditor(0)});await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
+  ok(await A.evaluate(()=>!!TLS&&TLS.i===0&&!$('#tlb').classList.contains('hidden')),'the editor opens a page: the timelapse is listening, and the editor has the Timelapse button');
+
+  // ======== what it costs while drawing
+  await A.evaluate(()=>{const o=tlCatch;window._tlT=[];tlCatch=(a,b)=>{const t=performance.now();o(a,b);_tlT.push(performance.now()-t)};const h=histAdd;window._haT=[];histAdd=()=>{const t=performance.now();h();_haT.push(performance.now()-t)}});
+  for(let k=0;k<24;k++)await stroke(A,.1+k*.03,.12,.25+k*.025,.5+(k%5)*.08);
+  await A.click('#undo');await A.waitForTimeout(150);
+  await stroke(A,.2,.75,.8,.8);
+  const cost=await A.evaluate(()=>{const s=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);return {tl:s(_tlT),ha:s(_haT),max:Math.max(..._tlT),n:_tlT.length}});
+  ok(cost.tl<6,'recording costs almost nothing while drawing: '+cost.tl.toFixed(2)+' ms per stroke on average (max '+cost.max.toFixed(1)+' ms), the undo step itself '+cost.ha.toFixed(2)+' ms');
+  await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
+  let L=await idx(A);const h0=await A.evaluate(()=>tlHash(cur.pages[0]));
+  ok(L.length===1&&L[0].n>=25&&L[0].h===h0&&L[0].i===0,'leaving the page: one timelapse with '+(L[0]&&L[0].n)+' frames (24 strokes, the undo, one more), tied to the page by its picture');
+  let F=await frames(A,L[0].id);
+  ok(F.length===L[0].n&&F.every(f=>f.w>0&&f.h>0&&f.w<=900&&f.h<=1200)&&F.slice(1).every(f=>f.w*f.h<900*1200*.6),'each frame is only the rectangle that changed (the biggest '+Math.max(...F.map(f=>f.w))+'×'+Math.max(...F.map(f=>f.h))+' px), as WebP: '+(L[0].z/1024).toFixed(0)+' KB in all ('+(L[0].z/1024/L[0].n).toFixed(1)+' KB a frame)');
+  ok(F[0].c===1&&F.every(f=>f.c>=1),'a new blank page: no starting frame, every frame is one change');
+
+  // ======== a second visit goes on; pages added before it don't lose it
+  await A.evaluate(()=>showEditor(0));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(400);
+  for(let k=0;k<3;k++)await stroke(A,.15,.9-k*.03,.85,.88-k*.03);
+  await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
+  const n1=L[0].n;L=await idx(A);
+  ok(L.length===1&&L[0].n===n1+3,'the second visit goes on with the same timelapse (+3 frames, no extra starting frame)');
+  await A.evaluate(async()=>{await savesDone();cur._sv=(cur._sv||0)+1;PA().forEach(a=>a.splice(0,0,null));persist()}); // a new page before it: it moves to page 2
+  ok(await A.evaluate(async()=>{const e=await tlFor(cur,1);return !!e&&e.n>20}),'a page added before it: the drawing (now page 2) still finds its timelapse');
+
+  // ======== the window: Share → Timelapse video
+  await A.evaluate(()=>{cur.cs=0;showBrowse(cur)});await A.waitForFunction(()=>!flipping&&cs===0,null,{timeout:15000});await A.waitForTimeout(300);
+  await A.click('#bshare');await A.waitForSelector('#shd:not(.hidden)');
+  ok(await A.evaluate(()=>/Timelapse video/.test($('#sh-tl').textContent)&&/TikTok, Reels and Shorts/.test($('#sh-tl').textContent)),'Share has “Timelapse video” – for TikTok, Reels and Shorts');
+  await A.click('#sh-tl');await A.waitForSelector('#tld:not(.hidden)');
+  await A.waitForFunction(()=>/changes recorded/.test($('#tl-meta').textContent),null,{timeout:10000});
+  const meta=await A.evaluate(()=>({t:$('#tl-meta').textContent,pages:[...$('#tl-pages').children].map(x=>x.textContent+':'+x.getAttribute('aria-pressed')),hidden:$('#tl-pages').classList.contains('hidden')}));
+  ok(/^2[89] changes recorded on this page · a video of about \d+ seconds\.$/.test(meta.t)&&!meta.hidden&&meta.pages.join()==='Page 1:false,Page 2:true','the window picks the drawn page of the spread (Page 1 / Page 2): “'+meta.t+'”');
+  await A.waitForTimeout(1200);
+  const pv=await A.evaluate(()=>{const c=$('#tl-pc'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<90&&d[i+1]<90&&d[i+2]<90)dark++;return dark});
+  ok(pv>20,'the preview plays the video, small and live, before it is made ('+pv+' dark pixels of ink so far)');
+  await shot(A,'tl-1-window');
+  // make it
+  const t0=Date.now();await A.click('#tl-go');
+  await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent)||/couldn’t/.test($('#tl-st').textContent),null,{timeout:120000});
+  const made=Date.now()-t0;
+  const v=await A.evaluate(async()=>{const vid=$('#tl-vid');await new Promise(r=>{if(vid.readyState>=1)r();else vid.onloadedmetadata=r;setTimeout(r,4000)});
+    const S=await tlSrc(cur,1);return {st:$('#tl-st').textContent,w:vid.videoWidth,h:vid.videoHeight,d:vid.duration,plan:tlPlan(S).total,shown:!vid.classList.contains('hidden'),save:!$('#tl-save').classList.contains('hidden'),src:vid.src.slice(0,5),can:vid.canPlayType('video/mp4; codecs="avc1.640028"')}});
+  ok(/Your video is ready \(\d+\.\d MB\)\. Post it on TikTok, Instagram Reels or YouTube Shorts\./.test(v.st)&&v.shown&&v.save,'the video is made in '+(made/1000).toFixed(1)+' s and plays in the window, with Save video: “'+v.st+'”');
+  ok(v.w===1080&&v.h===1920&&Math.abs(v.d-v.plan)<.4,'it is vertical 1080×1920 and '+(v.d||0).toFixed(1)+' s long (planned '+v.plan.toFixed(1)+' s)');
+  await shot(A,'tl-2-ready');
+  // what its frames show: the start (an empty page), the middle (ink), the end card
+  const look=await A.evaluate(async()=>{const vid=$('#tl-vid');vid.pause();const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d');
+    const at=async t=>{await new Promise(r=>{vid.onseeked=r;vid.currentTime=t;setTimeout(r,3000)});g.drawImage(vid,0,0,270,480);const d=g.getImageData(40,80,190,300).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<90&&d[i+1]<90&&d[i+2]<90)dark++;return {dark,url:c.toDataURL('image/jpeg',.7)}};
+    const T=tlPlan(await tlSrc(cur,1));const a=await at(.2),m=await at(T.in+T.draw*.5),e=await at(T.in+T.draw+T.hold+.2),o=await at(vid.duration-.2);return {a:a.dark,m:m.dark,e:e.dark,o:o.dark,urls:[a.url,m.url,e.url,o.url]}});
+  ok(look.a<look.m&&look.m<look.e&&look.e>200,'its frames: an empty page first ('+look.a+'), half drawn in the middle ('+look.m+'), the whole drawing at the end ('+look.e+')');
+  if(SHOTS)look.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-frame-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+  await A.click('#tl-x');await A.waitForSelector('#tld',{state:'hidden'});
+
+  // ======== the editor's button; a page drawn before recording; an empty page
+  await A.evaluate(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.strokeStyle='#123';g.lineWidth=14;for(let k=0;k<8;k++){g.beginPath();g.moveTo(80,150+k*120);g.lineTo(820,200+k*110);g.stroke()}cur.pages[3]=c.toDataURL('image/webp',.85);persist()});
+  await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
+  await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
+  await A.waitForFunction(()=>/reveals it from the top down/.test($('#tl-meta').textContent),null,{timeout:10000});
+  ok(await A.evaluate(()=>$('#tl-pages').classList.contains('hidden')&&/drawn before Foliet recorded/.test($('#tl-meta').textContent)),'a page drawn before recording: the editor’s button makes a video that reveals it from the top down');
+  await A.click('#tl-go');await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent),null,{timeout:120000});
+  ok(true,'… and the video is made');
+  await A.click('#tl-x');
+  // drawing on it now: the first frame is the page as it was (a starting frame), then the new strokes
+  await stroke(A,.1,.92,.9,.95);await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
+  L=await idx(A);const e3=L.find(e=>e.i===3);F=e3?await frames(A,e3.id):[];
+  ok(e3&&F.length===2&&F[0].c===0&&F[0].w===900&&F[0].h===1200&&F[1].c===1,'drawing on a page that was drawn before: the timelapse starts with the page as it was (one full frame), then the new stroke');
+  await A.evaluate(()=>showEditor(2));await A.waitForSelector('#ed:not(.hidden)');await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
+  await A.waitForFunction(()=>/nothing on this page yet/.test($('#tl-meta').textContent),null,{timeout:10000});
+  ok(await A.evaluate(()=>$('#tl-go').classList.contains('hidden')),'an empty page: “There’s nothing on this page yet…”, no button to make a video');
+  await A.click('#tl-x');
+
+  // ======== a deleted page takes its timelapse with it
+  await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');
+  await A.click('#delp');await A.click('#delp');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
+  L=await idx(A);const left=e3?await frames(A,e3.id):[];
+  ok(!L.find(e=>e.id===(e3&&e3.id))&&!left.length&&L.length===1,'deleting the page deletes its timelapse (frames too); the other one stays');
+
+  // ======== phones: the window fits
+  for(const w of [390,360]){
+    await A.setViewportSize({width:w,height:780});await A.evaluate(()=>{cur.cs=0;showBrowse(cur)});await A.waitForFunction(()=>!flipping&&cs===0,null,{timeout:15000});await A.waitForTimeout(300);
+    await A.click('#bshare');await A.click('#sh-tl');await A.waitForSelector('#tld:not(.hidden)');await A.waitForTimeout(800);
+    ok(await A.evaluate(()=>{const c=$('#tld .card').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth&&$('#tl-pc').getBoundingClientRect().width>100}),'phone '+w+' px: the window fits');
+    await shot(A,'tl-phone-'+w);await A.click('#tl-x');
+  }
+  ok(!A.errs.length,'no errors on the page '+A.errs.join(' | '));
+  await b.close();
+  console.log(fails?'FAILED: '+fails:'ALL PASSED');process.exit(fails?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});

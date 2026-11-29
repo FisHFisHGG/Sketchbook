@@ -419,6 +419,16 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);right:auto;left:50%;margin-left:-90px}
 #sv.err{background:#b3402f;color:#fff}
 #xd{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
+#tld{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
+#tld .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(520px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#tld h2{margin:0 0 4px;font-size:1.3em}#tld .card>p{margin:0 0 14px;opacity:.7}
+.tl-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.tl-pv{width:162px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#dfe7e4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tl-pv canvas,.tl-pv video{display:block;width:100%;height:100%;object-fit:cover}
+.tl-info{min-width:0;display:grid;gap:10px}.tl-info p{margin:0;font-size:.92em;line-height:1.45}#tl-st{font-weight:600}
+.tl-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.tl-bar i{display:block;height:100%;width:0;background:var(--acc,#e0a526);border-radius:inherit;transition:width .2s}
+#tld .acts2{flex-wrap:wrap}.tl-seg{display:flex;gap:6px;flex-wrap:wrap}.tl-seg .ib[aria-pressed=true]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
+@media (max-width:460px){.tl-row{grid-template-columns:minmax(0,1fr)}.tl-pv{width:150px;margin:0 auto}}
 #xd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #xd h2{margin:0 0 4px;font-size:1.3em}#xd p{margin:0 0 14px;opacity:.7}
 .xo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border:2px solid var(--line);border-radius:14px;background:none}
@@ -473,7 +483,7 @@ body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-botto
 #set,#tour,#acct{position:fixed;inset:0}
 /* a live link opened by someone (app/?view=<code>): the same book, only to look at */
 .vonly{display:none}html.viewing .vonly:not(.hidden){display:inline-flex}
-html.viewing :is(#block,#bshare,#bexp,#badd,#ov-l,#ov-r,#ov-dup,#ov-del){display:none!important}
+html.viewing :is(#block,#bshare,#bexp,#badd,#ov-l,#ov-r,#ov-dup,#ov-del,#tlb){display:none!important}
 .vlive{align-items:center;gap:6px;font-size:.82em;opacity:.8;white-space:nowrap}.vlive::before{content:'';width:8px;height:8px;border-radius:50%;background:#2f9e5b;flex:none}
 #vedit{text-decoration:none;align-items:center}
 .ld.wait::before{display:none}.ld.wait::after{content:"Not online yet"}.tp.ld.wait::after{content:""}
@@ -808,6 +818,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <span id="etl"></span>
     <div class="grp hidden" id="cc"><button class="ib" id="cst">Cover style</button></div>
     <button class="ib i" id="pstyle" aria-label="Page style" title="Page style (lines, grid, dots, paper color)"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
+    <button class="ib i" id="tlb" aria-label="Timelapse video" title="Timelapse video – how you drew this page"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg></button>
     <button class="ib i" id="lyb" aria-label="Layers" title="Layers"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg></button>
     <button class="ib i" id="eye" style="margin-left:auto" aria-pressed="false" aria-label="View and arrange" title="View and arrange (move stickers, notes, photos)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button>
     <span class="fgrp"><button class="ib i" id="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="ib i" id="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></span>
@@ -978,6 +989,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="shd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="card">
   <h2 id="sht">Share</h2><p id="shs">Send a read-only copy of this notebook.</p>
   <button class="xo" id="sh-file"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 14h6M9 17h4"/></svg><div><b>View-only file</b><span>One .html file anyone can open in a browser. No account, no editing, works offline.</span></div></button>
+  <button class="xo" id="sh-tl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg><div><b>Timelapse video</b><span>How you drew this page, as a short vertical video for TikTok, Reels and Shorts.</span></div></button>
   <button class="xo" id="sh-live"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><div><b>Live link <span class="soon" id="sh-pro">Pro</span></b><span>Anyone with the link can look, no account needed. It updates as you draw.</span></div></button>
   <div id="sh-livep" class="hidden"><label class="lk-lbl" for="sh-url">Live link</label><div class="crow"><input class="lk-in" id="sh-url" readonly><button class="ib" id="sh-copy" type="button">Copy</button></div>
     <label class="chk adm-chk sh-chk"><input type="checkbox" id="sh-edit"><span>People with Foliet Pro can edit it too (they sign in)</span></label>
@@ -993,6 +1005,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <button class="xo" id="x-pdf"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><div><b>Whole notebook · PDF</b><span id="x-pdfs">Cover and every page</span></div></button>
   <button class="xo" id="x-img"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><div><b>This spread · images</b><span id="x-imgs">PNG of the visible page(s)</span></div></button>
   <div class="acts2"><button class="ib" id="xno">Close</button></div>
+</div></div>
+<div id="tld" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tlt"><div class="card">
+  <h2 id="tlt">Timelapse video</h2><p id="tls">How you drew this page, as a short vertical video for TikTok, Reels and Shorts.</p>
+  <div class="tl-row">
+    <div class="tl-pv"><canvas id="tl-pc" width="270" height="480" aria-label="Preview"></canvas><video id="tl-vid" class="hidden" playsinline muted loop></video></div>
+    <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="Page"></div><p id="tl-meta"></p>
+      <div class="tl-bar hidden" id="tl-bar"><i></i></div><p id="tl-st" role="status"></p></div>
+  </div>
+  <div class="acts2"><button class="ib" id="tl-x">Close</button><button class="ib hidden" id="tl-save">Save video</button><button class="btn hidden" id="tl-share">Share</button><button class="btn" id="tl-go">Make the video</button></div>
 </div></div>
 <section id="admin" class="hidden" aria-label="Admin">
   <div class="bar"><button class="ib" id="adm-x">‹ Back</button><strong>Admin</strong><button class="ib" id="adm-r" style="margin-left:auto">Refresh</button></div>
@@ -1089,7 +1110,7 @@ async function writeDiff(){
   for(const b of data){chk(P2+'b:'+b.id,metaOf(b));for(let i=0;i<b.pages.length;i++)chk(P2+'p:'+b.id+':'+i,pageOf(b,i))}
   for(const [k,v] of snaps){
     if(next.has(k))continue;const r=recId(k);
-    if(r&&((here.has(r.id)&&r.t==='p')||(!here.has(r.id)&&purge.has(r.id)))){dels.push(k);continue} // a deleted page, or deleted 30+ days ago
+    if(r&&((here.has(r.id)&&r.t==='p')||(!here.has(r.id)&&purge.has(r.id)))){dels.push(k);if(r.t==='b'&&!here.has(r.id))tlDropBook(r.id);continue} // a deleted page, or deleted 30+ days ago (with its timelapses)
     next.set(k,v); // anything else stays: a notebook that isn't on the shelf right now is never erased
   }
   if(!puts.length&&!dels.length)return 0;
@@ -1196,6 +1217,7 @@ async function initData(legacy){
 /* leaving the app (home button, app switch, closing the tab): save right away, don't wait for the timer */
 async function saveOnLeave(){
   try{
+    if(TLS){tlFlush();tlIdxSoon(TLS.b.id,1)}
     const e=rtEditing();if(e){clearTimeout(rtTimer);rtReadInto(e);savePage()}
     if(!$('#ed').classList.contains('hidden')&&drawing)savePage(); // a stroke still in progress
     await savesDone();
@@ -1684,8 +1706,9 @@ function loadPage(){
   if(d){const im=new Image();im.onload=()=>{if(t===token)ctx.drawImage(im,0,0)};im.src=d}
   buildLayerEls();$('#lyb').classList.toggle('hidden',pi<0);
   renderObjs();if(pi<0)ensureCoverLabel();
+  tlStart();
 }
-$('#back').onclick=async()=>{endFloat();closeSheet();await savesDone();if(pi>=0)await rebuildPv(pi);showBrowse()};
+$('#back').onclick=async()=>{endFloat();closeSheet();await savesDone();tlEnd();if(pi>=0)await rebuildPv(pi);showBrowse()};
 /* Undo history. The newest entry is the whole page before the last change; older entries keep only the
    rectangle that changed, so many more steps fit in memory. */
 const H_MAX=60,H_BYTES=60e6;
@@ -1698,21 +1721,116 @@ function diffBox(a,b){
   for(let y=0;y<H;y++){const o=y*W;let l=-1,r=-1;for(let x=0;x<W;x++)if(A[o+x]!==B[o+x]){l=x;break}if(l<0)continue;for(let x=W-1;x>=l;x--)if(A[o+x]!==B[o+x]){r=x;break}if(y<y0)y0=y;y1=y;if(l<x0)x0=l;if(r>x1)x1=r}
   return y1<0?null:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
 }
-function histCompact(now){
-  const i=hist.length-1,t=hist[i];if(!(t instanceof ImageData))return;
+function histCompact(now){ // → the rectangle the last change touched (the timelapse keeps it)
+  const i=hist.length-1,t=hist[i];if(!(t instanceof ImageData))return null;
   const bx=diffBox(t,now);
-  if(!bx){hist.pop();return}
+  if(!bx){hist.pop();return null}
   const c=new ImageData(bx.w,bx.h),S=new Uint32Array(t.data.buffer),D=new Uint32Array(c.data.buffer);
   for(let y=0;y<bx.h;y++)D.set(S.subarray((bx.y+y)*W+bx.x,(bx.y+y)*W+bx.x+bx.w),y*bx.w);
-  hist[i]={x:bx.x,y:bx.y,d:c};
+  hist[i]={x:bx.x,y:bx.y,d:c};return bx;
 }
+/* ----- Timelapse (Update 20): how a page was drawn – recorded on this device only, then made into a short vertical video -----
+   Every change to the ink (a stroke, fill, eraser, a moved selection, undo, redo) is kept as the rectangle it changed, as it
+   looks after the change (WebP). The rectangle comes from the undo history, which already compares the page before and after
+   each change, so recording costs almost nothing while you draw. Nothing goes to the cloud.
+   tl:<P2><notebook id> = [{id, h: the page picture it ends with (tlHash), i: the page's place (a hint), n: frames,
+     c: changes, z: bytes, u: last change, w, ht: page size}]
+   tlf:<id>:<00000> = {x, y, w, h, c: the changes it covers (0 = the page as it already was), b: Blob}
+   A page finds its timelapse by its picture (pages move when others are added); a page changed on another device goes on
+   with a full frame. Long drawings: every change up to 600 frames, then one frame for 2, 4, 8… changes (still exact – its
+   rectangle covers all of them). Up to 200 MB in all on the device: the oldest go first. */
+const TL_MAX=200e6;
+let TLS=null;const TLX={};
+function tlHash(s){if(!s)return '';let h=2166136261;const n=s.length,st=Math.max(1,n>>9);for(let i=0;i<n;i+=st){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return n.toString(36)+'.'+(h>>>0).toString(36)}
+function tlIdx(bid){const k=P2+bid;return TLX[k]||(TLX[k]=idbGet('tl:'+k).then(v=>Array.isArray(v)?v:[]).catch(()=>[]))}
+let tlIdxT=null;const tlIdxQ=new Set();
+function tlIdxSoon(bid,now){tlIdxQ.add(P2+bid);clearTimeout(tlIdxT);tlIdxT=setTimeout(tlIdxSave,now?0:1500)}
+async function tlIdxSave(){const ks=[...tlIdxQ];tlIdxQ.clear();for(const k of ks){const L=await TLX[k];if(L)try{await idbSet('tl:'+k,L)}catch(e){}}}
+function inkCrop(r){ // the ink of the open page in rectangle r, all visible layers together
+  const c=document.createElement('canvas');c.width=r.w;c.height=r.h;const g=c.getContext('2d'),lay=pi>=0&&cur.lay[pi];
+  if(!lay)g.drawImage(cv,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+  else{const els=[...document.querySelectorAll('#paper .lyr')];lay.L.forEach((l,k)=>{const src=k===lay.a?cv:l.v&&els.find(q=>+q.dataset.k===k);if(src)g.drawImage(src,r.x,r.y,r.w,r.h,0,0,r.w,r.h)})}
+  return c;
+}
+const tlStride=n=>n<600?1:1<<Math.min(9,((n-600)/300|0)+1);
+const rUnion=(a,b)=>{if(!a)return b;if(!b)return a;const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}};
+function tlStart(){ // the editor opened a page: find its timelapse (a new one starts at its first change)
+  TLS=null;if(pi<0||!cur||cur._guest||cur._view)return;
+  const b=cur,i=pi,h=tlHash(b.pages[i]),S={b,i,h,e:null,key:false,kf:null,kc:0,base:null,pend:null,pc:0,nn:0,q:null};TLS=S;
+  S.q=tlIdx(b.id).then(L=>{
+    let e=h&&L.find(x=>x.h===h&&x.w===W&&x.ht===H);
+    if(!e&&h){const hs=new Set(b.pages.map(tlHash));e=L.find(x=>x.i===i&&!hs.has(x.h)&&x.w===W&&x.ht===H);S.key=!!e} // changed on another device: go on from how it looks now
+    if(!e)S.key=!!h; // drawn before it was recorded: the first frame is the page as it is
+    S.e=e||null;
+  }).catch(e=>console.warn('timelapse',e));
+}
+function tlRec(r){ // r: the rectangle the last change touched – keep it as it looks now
+  const S=TLS;if(!S||!r||cur!==S.b||pi!==S.i)return;
+  S.pend=rUnion(S.pend,r);S.pc++;
+  if(S.pc>=tlStride((S.e?S.e.n:0)+S.nn))tlOut(S); // long drawings: one frame for several changes
+}
+function tlOut(S){
+  if(!S.pend)return;const R=S.pend,c=inkCrop(R),n=S.pc;S.pend=null;S.pc=0;S.nn++;
+  S.q=S.q.then(()=>tlPut(S,c,R,n)).catch(e=>console.warn('timelapse',e));
+}
+async function tlPut(S,c,R,n){
+  if(!S.e){S.e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),h:'',i:S.i,n:0,c:0,z:0,u:0,w:W,ht:H};(await tlIdx(S.b.id)).push(S.e)}
+  if(S.kf){const k=S.kf;S.kf=null;if(S.key)await tlBlob(S.e,k,{x:0,y:0,w:W,h:H},0)}
+  await tlBlob(S.e,c,R,n);S.e.h=S.h;S.e.i=S.i;S.e.u=Date.now();tlIdxSoon(S.b.id);
+}
+async function tlBlob(e,c,R,n){
+  const bl=await new Promise(r=>{try{c.toBlob(r,'image/webp',.9)}catch(x){r(null)}});if(!bl)return;
+  await idbSet('tlf:'+e.id+':'+String(e.n).padStart(5,'0'),{x:R.x,y:R.y,w:R.w,h:R.h,c:n,b:bl});e.n++;e.c+=n;e.z+=bl.size;
+}
+function tlCatch(now,bx){ // histAdd: a new change starts – keep the one before it (bx: from the undo history)
+  const S=TLS;if(!S)return;
+  if(!S.kc){S.kc=1;S.kf=inkCrop({x:0,y:0,w:W,h:H})} // the page before its first change (kept only if needed)
+  if(S.base){bx=diffBox(S.base,now);S.base=null}
+  if(bx)tlRec(bx);
+}
+function tlFlush(){ // keep what changed since the last frame (before undo, leaving the page, layers, the app going to the background)
+  const S=TLS;if(!S)return;const t=hist[hist.length-1],b=S.base||(t instanceof ImageData?t:null);
+  if(b){const now=ctx.getImageData(0,0,W,H),bx=diffBox(b,now);S.base=now;if(bx)tlRec(bx)}
+  tlOut(S);
+}
+function tlArea(st){ // undo / redo: the rectangle the step will change
+  if(!TLS)return null;tlFlush();const e=st[st.length-1];
+  return e instanceof ImageData?diffBox(e,TLS.base||ctx.getImageData(0,0,W,H)):{x:e.x,y:e.y,w:e.d.width,h:e.d.height};
+}
+function tlAfter(r){if(!TLS)return;tlRec(r);TLS.base=ctx.getImageData(0,0,W,H)}
+async function tlEnd(gone){ // leaving the page (gone: it was deleted)
+  const S=TLS;if(!S)return;if(!gone)tlFlush();TLS=null;
+  await S.q;if(!S.e)return;
+  if(gone){await tlDel(S.b.id,S.e);return}
+  S.e.h=tlHash(S.b.pages[S.i]);S.e.i=S.i;tlIdxSoon(S.b.id,1);setTimeout(tlPrune,3000);
+}
+async function tlDel(bid,e){ // a timelapse and its frames
+  const L=await tlIdx(bid),j=L.indexOf(e);if(j>=0)L.splice(j,1);tlIdxSoon(bid,1);
+  const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(IDBKeyRange.bound('tlf:'+e.id+':','tlf:'+e.id+':\uffff'));t.oncomplete=res;t.onerror=res});
+}
+async function tlAllIdx(){ // every notebook's timelapses on this device (this account)
+  const db=await idb(),[ks,vs]=await new Promise((res,rej)=>{const t=db.transaction('kv'),s=t.objectStore('kv'),r=IDBKeyRange.bound('tl:'+P2,'tl:'+P2+'\uffff'),a=s.getAllKeys(r),b=s.getAll(r);t.oncomplete=()=>res([a.result,b.result]);t.onerror=()=>rej(t.error)});
+  const out=[];for(let j=0;j<ks.length;j++){const k=ks[j].slice(3);if(!TLX[k])TLX[k]=Promise.resolve(Array.isArray(vs[j])?vs[j]:[]);out.push([k.slice(P2.length),await TLX[k]])}
+  return out;
+}
+async function tlPrune(){ // timelapses of pages that changed elsewhere or are gone (after 30 days), and over 200 MB the oldest
+  try{
+    const all=await tlAllIdx(),keep=TLS&&TLS.e,live=new Map(data.map(b=>[String(b.id),new Set(b.pages.map(tlHash))])),old=Date.now()-30*864e5;let tot=0;const es=[];
+    for(const [bid,L] of all){const hs=live.get(bid);if(!hs)continue; // a notebook in Recently deleted keeps its timelapses
+      for(const e of [...L]){if(e!==keep&&!hs.has(e.h)&&e.u<old){await tlDel(bid,e);continue}tot+=e.z||0;es.push([bid,e])}}
+    es.sort((a,b)=>a[1].u-b[1].u);
+    for(const [bid,e] of es){if(tot<=TL_MAX)break;if(e===keep)continue;tot-=e.z||0;await tlDel(bid,e)}
+  }catch(e){console.warn('timelapse prune',e)}
+}
+async function tlDropBook(bid){try{for(const e of [...await tlIdx(bid)])await tlDel(bid,e);await idbDel('tl:'+P2+bid);delete TLX[P2+bid]}catch(e){}}
+async function tlDropAll(){try{for(const [bid] of await tlAllIdx())await tlDropBook(bid)}catch(e){}}
 function histAdd(){
-  const now=ctx.getImageData(0,0,W,H);histCompact(now);hist.push(now);redo=[];
+  const now=ctx.getImageData(0,0,W,H);tlCatch(now,histCompact(now));hist.push(now);redo=[];
   let bytes=0;for(const e of hist)bytes+=(e instanceof ImageData?e:e.d).data.length;
   while(hist.length>1&&(hist.length>H_MAX||bytes>H_BYTES)){const e=hist.shift();bytes-=(e instanceof ImageData?e:e.d).data.length}
 }
-$('#undo').onclick=()=>{if(hist.length){redo.push(histSwap(hist.pop()));savePage()}};
-$('#redo').onclick=()=>{if(redo.length){hist.push(histSwap(redo.pop()));savePage()}};
+$('#undo').onclick=()=>{if(hist.length){const r=tlArea(hist);redo.push(histSwap(hist.pop()));tlAfter(r);savePage()}};
+$('#redo').onclick=()=>{if(redo.length){const r=tlArea(redo);hist.push(histSwap(redo.pop()));tlAfter(r);savePage()}};
 document.addEventListener('keydown',e=>{
   if($('#ed').classList.contains('hidden')||/TEXTAREA|INPUT/.test(e.target.tagName))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click()}
@@ -1725,7 +1843,7 @@ dp.onclick=async()=>{
   if(!dp.dataset.s){dp.dataset.s=1;dp.classList.add('conf');setTimeout(resetDel,2500);return}
   resetDel();
   const e0=rtEditing();if(e0)rtFinish(e0);
-  await savesDone();cur._sv=(cur._sv||0)+1;
+  await savesDone();tlEnd(true);cur._sv=(cur._sv||0)+1;
   cur.pages.splice(pi,1);cur.objs.splice(pi,1);cur.pv.splice(pi,1);cur.bg.splice(pi,1);cur.ps.splice(pi,1);cur.lay.splice(pi,1);if(!cur.pages.length)cur.pages.push(null);
   cs=Math.min(pi>>1,SM());cur.cs=cs;persist();
   endFloat();showBrowse();
@@ -2208,7 +2326,7 @@ async function savePage0(){
     }else flat=b.pages[idx]||ink;
     if(svSeq[key]!==seq||b._sv!==sv)return;
   }
-  if(idx<0)b.cover=ink;else b.pages[idx]=flat;
+  if(idx<0)b.cover=ink;else{b.pages[idx]=flat;const S=TLS;if(S&&S.b===b&&S.i===idx){S.h=tlHash(flat);if(S.e){S.e.h=S.h;tlIdxSoon(b.id)}}}
   const bg=idx<0?b.cbg:b.bg[idx],st=idx<0?null:b.ps[idx],pv=(idx<0?(objs.length||bg):needPv(objs,st))?await compose(flat,objs,bg,st,.8):null;
   if(b._sv!==sv)return;
   if(idx<0)b.cpv=pv;else if(pv)b.pv[idx]=pv;else delete b.pv[idx];
@@ -2692,12 +2810,13 @@ function ensureLay(){
   return l;
 }
 async function layOp(fn){
-  endFloat();await savePage();const lay=ensureLay();
+  endFloat();tlFlush();await savePage();const lay=ensureLay();
   if(fn(lay)===false)return;
   hist=[];redo=[];ctx.clearRect(0,0,W,H);
   const src=lay.L[lay.a].s;
   if(src){const im=await imgOf(src);if(im)ctx.drawImage(im,0,0)}
   buildLayerEls();await savePage();renderLay();
+  if(TLS){TLS.base=null;tlRec({x:0,y:0,w:W,h:H})}
 }
 function renderLay(){
   const box=$('#lylist');box.innerHTML='';const lay=cur.lay[pi]||{a:0,L:[{n:'Layer 1',v:1,s:cv.toDataURL('image/webp',.6)}]};
@@ -4963,6 +5082,7 @@ async function downloadMyData(){
   await saveFile('foliet-my-data-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out,tsJSON,1)],{type:'application/json'}));
 }
 async function wipeLocal(uid){
+  await tlDropAll();
   const db=await idb(),pre=P2;
   await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');
     s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
@@ -5773,7 +5893,7 @@ async function makeWelcome(){
       T('Pen',80,240,200,38,{b:1}),T('Pencil',80,390,200,38,{b:1}),T('Brush',80,540,200,38,{b:1}),T('Marker',80,690,200,38,{b:1}),
       T('Highlight what matters',340,808,420,38,{fm:'hand',c:'#1d2b4a'}),T('Highlighter',80,822,250,38,{b:1}),
       T('Shapes and fill',780,1065,120,30,{al:'left',extra:1}),
-      T('Tap a tool for its menu. Hold still at the end of a line and it turns straight.',80,890,760,30,{c:'#56627a',extra:1}),S(10,760,60,100,10)])}
+      T('Tap a tool for its menu. Hold still at the end of a line and it turns straight. Foliet records how you draw: Share → Timelapse video makes it a short video.',80,880,760,28,{c:'#56627a',extra:1}),S(10,760,60,100,10)])}
   // 3 – write
   {const [c,x]=page();x.strokeStyle='#e5484d';x.lineWidth=5;wave(x,90,1010,330,6,22);ink.push(c);ps.push({p:'grid',c:PAPER});
     const fonts=[['sans','Sans'],['serif','Serif'],['mono','Mono'],['hand','Handwriting'],['marker','Marker'],['display','Elegant'],['script','Script'],['round','Rounded']];
@@ -7176,7 +7296,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.']];
+const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video, for a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;
@@ -7284,6 +7404,177 @@ async function buildPdf(canvases){
   S('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
   return new Blob(ch,{type:'application/pdf'});
 }
+/* ----- Timelapse video (Update 20): a short vertical video (1080×1920, 30 fps, MP4) for TikTok, Reels and Shorts -----
+   Made on the device in a few seconds: the recorded rectangles are replayed onto the page, and every video frame goes to the
+   device's own video encoder (WebCodecs → MP4, packed by vendor/mp4-muxer.js, loaded only here). A browser without it records
+   the canvas while it plays (MediaRecorder: MP4 where it can, else WebM). The page appears, draws itself at an even pace (the
+   changes set the speed, so long drawings don't rush at the end), stickers, photos and text fade in, then the end card
+   “Made with Foliet Sketchbook”. A page drawn before it was recorded reveals itself from the top down. Free on every plan. */
+const TLV={w:1080,h:1920,fps:30};
+async function tlFor(b,i){ // this page's timelapse (the open page: what was drawn just now is kept first)
+  if(TLS&&TLS.b===b&&TLS.i===i){tlFlush();await TLS.q;return TLS.e&&TLS.e.n?TLS.e:null}
+  const h=tlHash(b.pages[i]);if(!h)return null;
+  return (await tlIdx(b.id)).find(x=>x.h===h&&x.n>0&&x.w===W&&x.ht===H)||null;
+}
+async function tlFrames(e){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv'),r=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+e.id+':','tlf:'+e.id+':￿'));t.oncomplete=()=>res(r.result||[]);t.onerror=()=>rej(t.error)})}
+let TLLOGO=null;
+async function tlSrc(b,i){ // everything one video needs
+  const e=await tlFor(b,i),st=b.ps[i],bg=b.bg[i],objs=b.objs[i]||[];
+  const [paper,fin,ink]=await Promise.all([compose(null,[],bg,st,.92).then(imgOf),compose(b.pages[i],objs,bg,st,.92).then(imgOf),b.pages[i]?imgOf(b.pages[i]):null]);
+  let fr=e?await tlFrames(e):[];
+  if(!fr.length&&ink){const n=24,hh=Math.ceil(H/n);for(let k=0;k*hh<H;k++)fr.push({x:0,y:k*hh,w:W,h:Math.min(hh,H-k*hh),c:1,im:ink})} // drawn before it was recorded: it reveals itself
+  if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
+  try{await document.fonts.load('700 48px "Bricolage Grotesque"')}catch(x){}
+  return {fr,paper,fin,objs:objs.length>0,pc:(st&&st.c)||PAPER,C:fr.reduce((a,f)=>a+f.c,0),rec:!!e,W,H};
+}
+function tlPlan(S){ // seconds: the page appears, draws itself, holds, the stickers & co. fade in, holds, end card
+  const draw=Math.min(20,Math.max(4,S.C*.08)),t={in:.6,draw,hold:.5,rev:S.objs?.7:0,stay:1.4,out:1.8};
+  t.total=t.in+t.draw+t.hold+t.rev+t.stay+t.out;return t;
+}
+function tlBack(){ // the background, the same in every frame
+  const c=document.createElement('canvas');c.width=TLV.w;c.height=TLV.h;const g=c.getContext('2d');
+  const lg=g.createLinearGradient(0,0,0,TLV.h);lg.addColorStop(0,'#eef3f1');lg.addColorStop(1,'#d3dfdb');g.fillStyle=lg;g.fillRect(0,0,TLV.w,TLV.h);
+  const rg=g.createRadialGradient(540,900,60,540,900,820);rg.addColorStop(0,'rgba(255,255,255,.6)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,TLV.w,TLV.h);
+  g.font='700 40px "Bricolage Grotesque",system-ui,sans-serif';const w1=g.measureText('Foliet').width;g.font='500 28px "Bricolage Grotesque",system-ui,sans-serif';const w2=g.measureText('Sketchbook').width;
+  const pw=48+14+w1+10+w2+48,x=(TLV.w-pw)/2,y=146;
+  g.fillStyle='rgba(255,255,255,.78)';g.beginPath();if(g.roundRect)g.roundRect(x,y,pw,84,42);else g.rect(x,y,pw,84);g.fill();
+  if(TLLOGO)g.drawImage(TLLOGO,x+30,y+18,48,48);
+  g.textBaseline='middle';g.fillStyle='#141f26';g.font='700 40px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Foliet',x+92,y+44);
+  g.fillStyle='#4b5b63';g.font='500 28px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Sketchbook',x+92+w1+10,y+46);
+  return c;
+}
+function tlShadow(pw,ph){const m=70,c=document.createElement('canvas');c.width=Math.ceil(pw+m*2);c.height=Math.ceil(ph+m*2);const g=c.getContext('2d');
+  g.shadowColor='rgba(20,31,38,.32)';g.shadowBlur=46;g.shadowOffsetY=20;g.fillStyle='#fff';g.fillRect(m,m,pw,ph);return {c,m}}
+function tlOutro(g,p){ // the end card
+  g.fillStyle='rgba(238,243,241,'+(.94*p)+')';g.fillRect(0,0,TLV.w,TLV.h);g.globalAlpha=p;
+  const s=.9+.1*p,lw=170*s;if(TLLOGO)g.drawImage(TLLOGO,(TLV.w-lw)/2,700-lw/2,lw,lw);
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#4b5b63';g.font='500 40px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Made with',540,850);
+  g.fillStyle='#141f26';g.font='700 104px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Foliet',540,945);
+  g.fillStyle='#4b5b63';g.font='500 46px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Sketchbook',540,1022);
+  g.fillStyle='#23407a';g.font='600 36px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Draw in notebooks that feel like paper',540,1130);
+  g.textAlign='start';g.globalAlpha=1;
+}
+function tlPlayer(S,g,sc){ // paints video frame f onto g (sc = its size against 1080×1920); frames only go forward (reset() to start again)
+  const T=tlPlan(S),N=Math.round(T.total*TLV.fps),ink=document.createElement('canvas');ink.width=S.W;ink.height=S.H;const ix=ink.getContext('2d');
+  const k=Math.min(900/S.W,1180/S.H),PW=S.W*k,PH=S.H*k,BG=tlBack(),SH=tlShadow(PW,PH);
+  let j=0,done=0,q=[];
+  const dec=f=>f.im?Promise.resolve(null):createImageBitmap(f.b).catch(()=>null);
+  const want=()=>{while(q.length<16&&j+q.length<S.fr.length)q.push(dec(S.fr[j+q.length]))};
+  async function step(){const f=S.fr[j],m=await q.shift();j++;want();ix.clearRect(f.x,f.y,f.w,f.h);
+    if(f.im)ix.drawImage(f.im,f.x,f.y,f.w,f.h,f.x,f.y,f.w,f.h);else if(m){ix.drawImage(m,f.x,f.y);m.close&&m.close()}done+=f.c}
+  function reset(){q.forEach(p=>p.then(m=>m&&m.close&&m.close()));q=[];j=0;done=0;ix.clearRect(0,0,S.W,S.H);want()}
+  async function frame(f){
+    const t=f/TLV.fps,u=Math.min(1,Math.max(0,(t-T.in)/T.draw)),goal=t<T.in?0:S.C*u;
+    while(j<S.fr.length&&(S.fr[j].c===0||done+S.fr[j].c<=goal+1e-6||u>=1))await step();
+    g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
+    let a=1,z=1;if(t<T.in){const e=1-Math.pow(1-t/T.in,3);a=e;z=.94+.06*e}
+    const w=PW*z,h=PH*z,x=(TLV.w-w)/2,y=900-h/2,m=SH.m*z;
+    g.globalAlpha=a;g.drawImage(SH.c,x-m,y-m,w+2*m,h+2*m);g.fillStyle=S.pc;g.fillRect(x,y,w,h);
+    if(S.paper)g.drawImage(S.paper,x,y,w,h);g.drawImage(ink,x,y,w,h);
+    const t1=T.in+T.draw+T.hold,rv=T.rev?Math.min(1,Math.max(0,(t-t1)/T.rev)):0;
+    if(rv>0&&S.fin){g.globalAlpha=a*rv;g.drawImage(S.fin,x,y,w,h)}
+    g.globalAlpha=1;const o=(t-(T.total-T.out))/.5;if(o>0)tlOutro(g,Math.min(1,o));
+  }
+  want();
+  return {T,N,frame,reset};
+}
+async function tlEncWC(P,C,onProg,stop){ // the device's video encoder → MP4
+  let cfg=null,mc='avc';
+  for(const [codec,m] of [['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.42E028','avc'],['vp09.00.40.08','vp9'],['av01.0.08M.08','av1']]){
+    const c={codec,width:C.width,height:C.height,bitrate:6e6,framerate:TLV.fps};if(m==='avc')c.avc={format:'avc'};
+    try{if((await VideoEncoder.isConfigSupported(c)).supported){cfg=c;mc=m;break}}catch(e){}
+  }
+  if(!cfg)return null;
+  if(!window.Mp4Muxer)await loadScript('vendor/mp4-muxer.js');
+  const M=window.Mp4Muxer,mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:mc,width:C.width,height:C.height,frameRate:TLV.fps},fastStart:'in-memory'});
+  let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{err=e}});enc.configure(cfg);
+  const us=1e6/TLV.fps;
+  try{
+    for(let f=0;f<P.N;f++){
+      if(stop.v)throw {stop:1};if(err)throw err;
+      await P.frame(f);
+      const vf=new VideoFrame(C,{timestamp:Math.round(f*us),duration:Math.round(us)});enc.encode(vf,{keyFrame:f%(TLV.fps*2)===0});vf.close();
+      while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,2));
+      if(f%6===0){onProg(f/P.N);await new Promise(r=>setTimeout(r,0))}
+    }
+    await enc.flush();
+  }finally{if(enc.state!=='closed')enc.close()}
+  if(err)throw err;mux.finalize();
+  return {blob:new Blob([mux.target.buffer],{type:'video/mp4'}),ext:'mp4'};
+}
+async function tlEncMR(P,C,onProg,stop){ // no video encoder: record the canvas while it plays (takes as long as the video)
+  if(!window.MediaRecorder||!C.captureStream)throw new Error('This browser can’t make videos');
+  const mime=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const st=C.captureStream(TLV.fps),rec=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{videoBitsPerSecond:6e6}),parts=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};const end=new Promise(r=>{rec.onstop=r});
+  await P.frame(0);rec.start(1000);const t0=performance.now();
+  for(let f=1;f<P.N;f++){
+    if(stop.v){rec.stop();st.getTracks().forEach(t=>t.stop());throw {stop:1}}
+    await P.frame(f);const w=t0+f*1000/TLV.fps-performance.now();if(w>0)await new Promise(r=>setTimeout(r,w));if(f%6===0)onProg(f/P.N);
+  }
+  await new Promise(r=>setTimeout(r,1000/TLV.fps));rec.stop();await end;st.getTracks().forEach(t=>t.stop());
+  const type=(rec.mimeType||mime||'video/webm').split(';')[0];return {blob:new Blob(parts,{type}),ext:type.includes('mp4')?'mp4':'webm'};
+}
+async function tlMake(S,onProg,stop){
+  const C=document.createElement('canvas');C.width=TLV.w;C.height=TLV.h;const g=C.getContext('2d',{alpha:false}),P=tlPlayer(S,g,1),t0=performance.now();
+  let r=null;
+  if(window.VideoEncoder&&window.VideoFrame){try{r=await tlEncWC(P,C,onProg,stop)}catch(e){if(e&&e.stop)throw e;console.warn('timelapse encoder',e);r=null}}
+  if(!r){P.reset();r=await tlEncMR(P,C,onProg,stop)}
+  r.ms=Math.round(performance.now()-t0);r.sec=P.T.total;return r;
+}
+function openTimelapse(list){ // list: the pages to choose from (the open page, or the open spread)
+  const b=cur,d=$('#tld'),pv=$('#tl-pc'),vid=$('#tl-vid'),pg=$('#tl-pages');
+  let S=null,P=null,pick=null,run=0,stop={v:false},out=null,url=null;
+  const st=t=>{$('#tl-st').textContent=t||''},bar=p=>{$('#tl-bar').classList.toggle('hidden',p==null);if(p!=null)$('#tl-bar i').style.width=Math.round(p*100)+'%'};
+  const btns=(mk,done)=>{$('#tl-go').classList.toggle('hidden',!mk);$('#tl-share').classList.toggle('hidden',!done||!out||!(navigator.canShare&&navigator.canShare({files:[out]})));$('#tl-save').classList.toggle('hidden',!done)};
+  const close=()=>{run++;stop.v=true;d.classList.add('hidden');vid.pause();vid.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;d.onkeydown=null};
+  async function preview(){ // the video, small and live, before it's made
+    const me=++run,g=pv.getContext('2d');P=tlPlayer(S,g,pv.width/TLV.w);let f=0;
+    while(me===run&&!d.classList.contains('hidden')){
+      const t0=performance.now();await P.frame(f);f++;if(f>=P.N){f=0;P.reset();await new Promise(r=>setTimeout(r,500))}
+      await new Promise(r=>setTimeout(r,Math.max(0,1000/TLV.fps-(performance.now()-t0))));
+    }
+  }
+  async function choose(i){
+    pick=i;run++;out=null;vid.classList.add('hidden');pv.classList.remove('hidden');vid.removeAttribute('src');bar(null);st('');
+    [...pg.children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
+    $('#tl-meta').textContent='Getting it ready…';btns(false,false);
+    await savesDone();S=await tlSrc(b,i);if(pick!==i)return;
+    if(!S.fr.length){$('#tl-meta').textContent='There’s nothing on this page yet. Draw on it – Foliet records how you draw, then make the video here.';pv.getContext('2d').clearRect(0,0,pv.width,pv.height);return}
+    const T=tlPlan(S),sec=Math.round(T.total);
+    $('#tl-meta').textContent=S.rec?S.C+(S.C===1?' change':' changes')+' recorded on this page · a video of about '+sec+' seconds.':'This page was drawn before Foliet recorded how you draw, so the video reveals it from the top down ('+sec+' seconds). New drawings are recorded from now on.';
+    btns(true,false);preview();
+  }
+  $('#tl-go').onclick=async()=>{
+    if(!S||!S.fr.length)return;run++;stop={v:false};const s0=stop;btns(false,false);bar(0);st('Making your video…');
+    try{
+      const r=await tlMake(S,p=>{bar(p);st('Making your video… '+Math.round(p*100)+'%')},s0);
+      if(s0.v)return;bar(null);
+      const name=slug(b.title||'notebook')+'-page-'+(pick+1)+'-timelapse.'+r.ext;
+      out=new File([r.blob],name,{type:r.blob.type});out._ms=r.ms;
+      url=URL.createObjectURL(out);vid.src=url;pv.classList.add('hidden');vid.classList.remove('hidden');vid.play().catch(()=>{});
+      st('Your video is ready ('+(r.blob.size/1048576).toFixed(1)+' MB). Post it on TikTok, Instagram Reels or YouTube Shorts.');btns(false,true);
+    }catch(e){if(e&&e.stop)return;console.error(e);bar(null);st('The video couldn’t be made on this device. Please try again.');btns(true,false)}
+  };
+  $('#tl-share').onclick=async()=>{if(!out)return;try{await navigator.share({files:[out],title:(b.title||'My drawing')+' – timelapse',text:'Made with Foliet Sketchbook'})}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share it. Save the video instead.')}};
+  $('#tl-save').onclick=async()=>{if(out&&await saveFile(out.name,out))toast('Video saved')};
+  $('#tl-x').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};
+  pg.innerHTML='';pg.classList.toggle('hidden',list.length<2);
+  list.forEach(i=>{const x=el('button','ib','Page '+(i+1));x.type='button';x.dataset.i=i;x.onclick=()=>{if(pick!==i)choose(i)};pg.append(x)});
+  d.classList.remove('hidden');$('#tl-x').focus();
+  choose(list.find(i=>b.pages[i])??list[0]);
+  return d;
+}
+function initTimelapse(){
+  $('#tlb').onclick=async()=>{if(pi<0||!cur||cur._guest)return;endFloat();closeSheet();await savesDone();openTimelapse([pi])};
+  $('#sh-tl').onclick=()=>{
+    $('#shd').classList.add('hidden');
+    const P=cur.pages.length,vis=cs<0?[]:[L(cs),R(cs)].filter(i=>typeof i==='number'&&i>=0&&i<P);
+    if(!vis.length){toast('Open the notebook at the page you want, then try again.');return}
+    openTimelapse(vis);
+  };
+}
 function initExport(){
   const d=$('#xd'),close=()=>d.classList.add('hidden');
   $('#bexp').onclick=()=>{
@@ -7313,7 +7604,7 @@ function initExport(){
     }catch(e){console.error(e);busy(0,'Export failed. Please try again.')}
   };
 }
-initExport();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initLib();initShare();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
+initExport();initTimelapse();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initLib();initShare();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
 </script>
 </body>
 </html>
