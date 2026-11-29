@@ -697,15 +697,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pgnav .ib{width:38px;padding:0!important;font-size:1.15em}
 #btitle{border-radius:999px;padding:8px 16px;max-width:300px;min-height:40px;font-weight:600}
 #btitle:focus{outline:2px solid var(--accent);outline-offset:1px}
-#etl{border-radius:999px;padding:9px 14px;font-weight:600;white-space:nowrap}
+#etl{border-radius:999px;padding:9px 14px;font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#etl .ws{display:none}
 #etl:empty{display:none}
 #bv .hint{opacity:.55}
 #bv>.bar .vlive{background:var(--fb);border:1px solid var(--fbl);border-radius:999px;padding:8px 14px}
 @media (max-width:520px){#bv>.bar,#ed>.bar{gap:6px;padding-left:8px;padding-right:8px}#btitle{min-width:0;padding:8px 12px}#bv>.bar .ib:not(.i){padding:6px 11px}#etl{padding:9px 10px}}
 #badd .nb{display:none}
-@media (max-width:560px){#bv .wl,#ed .wl{display:none}#bclose,#back{width:40px;padding:0!important;font-size:1.2em}#badd{width:40px;padding:0!important}#badd .nb{display:block}}
+@media (max-width:560px){#bv .wl,#ed .wl{display:none}#etl .ws{display:inline}#bclose,#back{width:40px;padding:0!important;font-size:1.2em}#badd{width:40px;padding:0!important}#badd .nb{display:block}}
 @media (max-width:420px){#bv>.bar .ib.i,#ed>.bar>.ib.i,#ed>.bar>.grp>.ib.i,#bclose,#back,#badd{width:36px;height:36px;min-width:36px;min-height:36px}#bv>.bar .fgrp .ib.i,#ed>.bar .fgrp .ib.i{width:34px;height:34px;min-width:34px;min-height:34px}.pgnav .ib{width:30px}.pgnav #bpg{padding:0 2px;font-size:.92em}#etl{padding:8px 10px}#bv>.bar,#ed>.bar{gap:5px;padding-left:6px;padding-right:6px}}
-@media (max-width:380px){#ed>.bar{gap:4px}#etl{padding:8px;font-size:.9em}}
+@media (max-width:420px){#etl{display:none}} /* phones: the page number gives its place to the buttons */
+@media (max-width:380px){#ed>.bar{gap:4px}}
 @media (max-height:500px){#bv>.bar,#ed>.bar{padding-top:4px;padding-bottom:2px}#bv>.bar.bot,#ed>.bar.bot.ed{padding-bottom:4px}}
 /* All pages: the same floating buttons */
 #ov{background:radial-gradient(ellipse at 50% 40%,var(--bar),var(--desk) 75%) var(--desk)}
@@ -1694,7 +1696,7 @@ function showEditor(i){
   if(cur&&cur._view)return;
   if(flipping)return;if(cur&&cur._guest&&i<0){toast('Only the owner can change the cover.');return}pi=i;
   $('#bv').classList.add('hidden');$('#ed').classList.remove('hidden');
-  setView(false);$('#pstyle').classList.toggle('hidden',pi<0||isPdfPg(cur,pi));$('#psheet').classList.add('hidden');$('#cc').classList.toggle('hidden',pi>=0);$('#delp').classList.toggle('hidden',pi<0);resetDel();$('#etl').textContent=pi<0?'Cover':'Page '+(pi+1);
+  setView(false);$('#pstyle').classList.toggle('hidden',pi<0||isPdfPg(cur,pi));$('#psheet').classList.add('hidden');$('#cc').classList.toggle('hidden',pi>=0);$('#delp').classList.toggle('hidden',pi<0);resetDel();$('#etl').innerHTML=pi<0?'Cover':'<span class="wl">Page </span><span class="ws">p.&nbsp;</span>'+(pi+1);$('#tlb').classList.toggle('hidden',pi<0||!!cur._guest);
   loadPage();
   if(tIdx>=1&&tIdx<=2)setTimeout(()=>{if(!$('#ed').classList.contains('hidden'))tourShow(tIdx)},700);
 }
