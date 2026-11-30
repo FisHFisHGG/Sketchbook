@@ -1,8 +1,11 @@
-// Timelapse (Update 20): how a page was drawn is recorded on the device (the rectangle each change touched, taken from the
-// undo history), and made into a short vertical video (1080×1920, MP4) for TikTok, Reels and Shorts.
-// Checks: the recording (strokes, undo, fill, a second visit goes on, pages moved before it, a deleted page), what it costs
-// while drawing, the window (Share → Timelapse video and the editor's button), the preview, the video itself (size, length,
-// what its frames show), a page drawn before recording (reveals itself), an empty page, phones, no errors.
+// Timelapse (Update 20, the notebook opens in Update 21): how a page was drawn is recorded on the device (the rectangle each
+// change touched, taken from the undo history), and made into a short vertical video (1080×1920, MP4) for TikTok, Reels and
+// Shorts: the notebook opens, its pages turn forwards only, and the drawing comes back.
+// Checks: the recording (strokes, undo, a second visit goes on, pages moved before it, a deleted page, when each frame was
+// drawn), what it costs while drawing, the window (Share → Timelapse video and the editor's button; one page, the two pages,
+// the whole notebook), the preview, the video itself (size, length, what its frames show: the closed cover, the book opening,
+// the drawing growing, the end card), a page drawn before recording (reveals itself), an empty page, the whole notebook (only
+// forwards, a page changed later drawn in its place, memory), phones, no errors.
 // How to run (from this folder, with Java installed):
 //   npm i --no-save playwright firebase-tools
 //   npx firebase emulators:exec --only auth,firestore --project sketchbook-b1de1 "node timelapse-test.js"
@@ -28,7 +31,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   const stroke=async(p,x0,y0,x1,y1,steps=12)=>{const r=await p.evaluate(()=>{const b=cv.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height}});
     await p.mouse.move(r.x+x0*r.w,r.y+y0*r.h);await p.mouse.down();for(let k=1;k<=steps;k++)await p.mouse.move(r.x+(x0+(x1-x0)*k/steps)*r.w,r.y+(y0+(y1-y0)*k/steps)*r.h+Math.sin(k)*2);await p.mouse.up();await p.waitForTimeout(40)};
   const idx=p=>p.evaluate(async()=>{const L=await idbGet('tl:'+P2+cur.id);return (L||[]).map(e=>({id:e.id,n:e.n,c:e.c,z:e.z,h:e.h,i:e.i}))});
-  const frames=(p,id)=>p.evaluate(async id=>{const db=await idb();return new Promise(r=>{const t=db.transaction('kv'),q=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+id+':','tlf:'+id+':￿'));t.oncomplete=()=>r(q.result.map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,c:f.c,s:f.b.size,t:f.b.type})))})},id);
+  const frames=(p,id)=>p.evaluate(async id=>{const db=await idb();return new Promise(r=>{const t=db.transaction('kv'),q=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+id+':','tlf:'+id+':￿'));t.oncomplete=()=>r(q.result.map(f=>({x:f.x,y:f.y,w:f.w,h:f.h,c:f.c,s:f.b.size,ty:f.b.type,t:f.t})))})},id);
 
   const CA=await ctxOf(),A=await open(CA,'A');await signUp(A,'tl@example.com');
   // a new notebook, opened at its first page
@@ -49,6 +52,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   let F=await frames(A,L[0].id);
   ok(F.length===L[0].n&&F.every(f=>f.w>0&&f.h>0&&f.w<=900&&f.h<=1200)&&F.slice(1).every(f=>f.w*f.h<900*1200*.6),'each frame is only the rectangle that changed (the biggest '+Math.max(...F.map(f=>f.w))+'×'+Math.max(...F.map(f=>f.h))+' px), as WebP: '+(L[0].z/1024).toFixed(0)+' KB in all ('+(L[0].z/1024/L[0].n).toFixed(1)+' KB a frame)');
   ok(F[0].c===1&&F.every(f=>f.c>=1),'a new blank page: no starting frame, every frame is one change');
+  ok(F.every((f,k)=>f.t>0&&(!k||f.t>=F[k-1].t)),'each frame knows when it was drawn (so two pages play in the order they were drawn)');
 
   // ======== a second visit goes on; pages added before it don't lose it
   await A.evaluate(()=>showEditor(0));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(400);
@@ -66,7 +70,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.click('#sh-tl');await A.waitForSelector('#tld:not(.hidden)');
   await A.waitForFunction(()=>/changes recorded/.test($('#tl-meta').textContent),null,{timeout:10000});
   const meta=await A.evaluate(()=>({t:$('#tl-meta').textContent,pages:[...$('#tl-pages').children].map(x=>x.textContent+':'+x.getAttribute('aria-pressed')),hidden:$('#tl-pages').classList.contains('hidden')}));
-  ok(/^2[89] changes recorded on this page · a video of about \d+ seconds\.$/.test(meta.t)&&!meta.hidden&&meta.pages.join()==='Page 1:false,Page 2:true','the window picks the drawn page of the spread (Page 1 / Page 2): “'+meta.t+'”');
+  ok(/^2[89] changes recorded on these pages · a video of about \d+ seconds\.$/.test(meta.t)&&!meta.hidden&&meta.pages.join()==='Page 1:false,Page 2:false,Pages 1–2:true,Whole notebook:false','the window offers each open page, both, or the whole notebook – both are picked: “'+meta.t+'”');
   await A.waitForTimeout(1200);
   const pv=await A.evaluate(()=>{const c=$('#tl-pc'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<90&&d[i+1]<90&&d[i+2]<90)dark++;return dark});
   ok(pv>20,'the preview plays the video, small and live, before it is made ('+pv+' dark pixels of ink so far)');
@@ -76,16 +80,28 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent)||/couldn’t/.test($('#tl-st').textContent),null,{timeout:120000});
   const made=Date.now()-t0;
   const v=await A.evaluate(async()=>{const vid=$('#tl-vid');await new Promise(r=>{if(vid.readyState>=1)r();else vid.onloadedmetadata=r;setTimeout(r,4000)});
-    const S=await tlSrc(cur,1);return {st:$('#tl-st').textContent,w:vid.videoWidth,h:vid.videoHeight,d:vid.duration,plan:tlPlan(S).total,shown:!vid.classList.contains('hidden'),save:!$('#tl-save').classList.contains('hidden'),src:vid.src.slice(0,5),can:vid.canPlayType('video/mp4; codecs="avc1.640028"')}});
+    const S=await tlSrc(cur,0,'spread');return {st:$('#tl-st').textContent,w:vid.videoWidth,h:vid.videoHeight,d:vid.duration,plan:tlPlan(S).total,shown:!vid.classList.contains('hidden'),save:!$('#tl-save').classList.contains('hidden'),src:vid.src.slice(0,5),can:vid.canPlayType('video/mp4; codecs="avc1.640028"')}});
   ok(/Your video is ready \(\d+\.\d MB\)\. Post it on TikTok, Instagram Reels or YouTube Shorts\./.test(v.st)&&v.shown&&v.save,'the video is made in '+(made/1000).toFixed(1)+' s and plays in the window, with Save video: “'+v.st+'”');
   ok(v.w===1080&&v.h===1920&&Math.abs(v.d-v.plan)<.4,'it is vertical 1080×1920 and '+(v.d||0).toFixed(1)+' s long (planned '+v.plan.toFixed(1)+' s)');
   await shot(A,'tl-2-ready');
-  // what its frames show: the start (an empty page), the middle (ink), the end card
+  // what its frames show: the closed notebook, the cover opening, the empty page, half drawn, the whole drawing, the end card
   const look=await A.evaluate(async()=>{const vid=$('#tl-vid');vid.pause();const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d');
-    const at=async t=>{await new Promise(r=>{vid.onseeked=r;vid.currentTime=t;setTimeout(r,3000)});g.drawImage(vid,0,0,270,480);const d=g.getImageData(40,80,190,300).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<90&&d[i+1]<90&&d[i+2]<90)dark++;return {dark,url:c.toDataURL('image/jpeg',.7)}};
-    const T=tlPlan(await tlSrc(cur,1));const a=await at(.2),m=await at(T.in+T.draw*.5),e=await at(T.in+T.draw+T.hold+.2),o=await at(vid.duration-.2);return {a:a.dark,m:m.dark,e:e.dark,o:o.dark,urls:[a.url,m.url,e.url,o.url]}});
-  ok(look.a<look.m&&look.m<look.e&&look.e>200,'its frames: an empty page first ('+look.a+'), half drawn in the middle ('+look.m+'), the whole drawing at the end ('+look.e+')');
+    const px=(x,y)=>[...g.getImageData(x,y,1,1).data].slice(0,3);
+    const at=async t=>{await new Promise(r=>{vid.onseeked=r;vid.currentTime=t;setTimeout(r,3000)});g.drawImage(vid,0,0,270,480);const d=g.getImageData(0,40,270,400).data;let dark=0;for(let i=0;i<d.length;i+=4)if(d[i]<90&&d[i+1]<90&&d[i+2]<90)dark++;return {dark,url:c.toDataURL('image/jpeg',.7),mid:px(135,160)}};
+    const A=tlPlan(await tlSrc(cur,0,'spread')).A,dr=A.find(a=>a.k==='draw'),op=A.find(a=>a.k==='open');
+    const cl=await at(.65),half=await at(op.t0+(op.t1-op.t0)*.45),a=await at(dr.t0+.2),m=await at((dr.t0+dr.t1)/2),e=await at(dr.t1+.1),o=await at(vid.duration-.2);
+    const col=cur.color.match(/\w\w/g).map(h=>parseInt(h,16));
+    return {cover:Math.max(...cl.mid.map((v,k)=>Math.abs(v-col[k]))),a:a.dark,m:m.dark,e:e.dark,o:o.dark,urls:[cl.url,half.url,a.url,m.url,e.url,o.url],acts:A.map(a=>a.k).join(' ')}});
+  ok(look.cover<40,'it starts with the notebook closed: its cover in the middle of the video (colour off by '+look.cover+')');
+  ok(look.acts==='in open draw hold end','then the cover opens, the page draws itself, a pause, the end card ('+look.acts+')');
+  ok(look.a<look.m&&look.m<look.e&&look.e>200&&look.o<look.e,'its frames: the open page empty ('+look.a+'), half drawn ('+look.m+'), the whole drawing ('+look.e+'), then the end card ('+look.o+')');
   if(SHOTS)look.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-frame-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+  // one page, or the whole notebook
+  await A.evaluate(()=>[...$('#tl-pages').children].find(x=>x.textContent==='Page 2').click());
+  await A.waitForFunction(()=>/recorded on this page/.test($('#tl-meta').textContent),null,{timeout:10000});
+  await A.evaluate(()=>[...$('#tl-pages').children].find(x=>x.textContent==='Whole notebook').click());
+  await A.waitForFunction(()=>/^The whole notebook/.test($('#tl-meta').textContent),null,{timeout:10000});
+  ok(await A.evaluate(()=>/^The whole notebook: 1 page with drawings, 2[89] changes recorded · a video of about \d+ seconds\.$/.test($('#tl-meta').textContent)),'“Page 2” makes it about that page; “Whole notebook”: '+await A.evaluate(()=>$('#tl-meta').textContent));
   await A.click('#tl-x');await A.waitForSelector('#tld',{state:'hidden'});
 
   // ======== the editor's button; a page drawn before recording; an empty page
@@ -93,7 +109,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
   await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
   await A.waitForFunction(()=>/reveals it from the top down/.test($('#tl-meta').textContent),null,{timeout:10000});
-  ok(await A.evaluate(()=>$('#tl-pages').classList.contains('hidden')&&/drawn before Foliet recorded/.test($('#tl-meta').textContent)),'a page drawn before recording: the editor’s button makes a video that reveals it from the top down');
+  ok(await A.evaluate(()=>[...$('#tl-pages').children].map(x=>x.textContent+':'+x.getAttribute('aria-pressed')).join()==='Page 4:true,Pages 3–4:false,Whole notebook:false'&&/drawn before Foliet recorded/.test($('#tl-meta').textContent)),'a page drawn before recording: the editor’s button picks this page and makes a video that reveals it from the top down');
   await A.click('#tl-go');await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent),null,{timeout:120000});
   ok(true,'… and the video is made');
   await A.click('#tl-x');
@@ -111,6 +127,38 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.click('#delp');await A.click('#delp');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
   L=await idx(A);const left=e3?await frames(A,e3.id):[];
   ok(!L.find(e=>e.id===(e3&&e3.id))&&!left.length&&L.length===1,'deleting the page deletes its timelapse (frames too); the other one stays');
+
+  // ======== the whole notebook: spread by spread, forwards only; a page changed later is drawn in its place
+  await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
+  for(let k=0;k<4;k++)await stroke(A,.15,.2+k*.15,.85,.25+k*.15);
+  await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(800);
+  const n1b=(await A.evaluate(async()=>(await tlFor(cur,1)).n));
+  await A.evaluate(()=>showEditor(1));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
+  await stroke(A,.1,.6,.9,.62); // later than page 4 – back on page 2
+  await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1500);
+  await A.evaluate(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.strokeStyle='#123';g.lineWidth=12;for(let k=0;k<6;k++){g.beginPath();g.arc(450,600,80+k*60,0,5);g.stroke()}const u=c.toDataURL('image/webp',.85);
+    while(cur.pages.length<10)PA().forEach(a=>a.push(null));cur.pages[5]=u;cur.pages[7]=u;cur.pages[9]=u;persist()});
+  const bk=await A.evaluate(async()=>{const S=await tlSrc(cur,0,'book'),T=tlPlan(S),e1=await tlFor(cur,1);
+    const sp=T.A.filter(a=>a.k!=='in'&&a.k!=='open').map(a=>a.s),turns=T.A.filter(a=>a.k==='turn');
+    const c=document.createElement('canvas');c.width=108;c.height=192;const P=tlPlayer(S,c.getContext('2d'),.1);let mx=0;const t0=performance.now();
+    for(let f=0;f<P.N;f++){await P.frame(f);mx=Math.max(mx,P.loaded())}
+    return {list:S.list.map(x=>x.s).join(),c0:S.list[0].C,e1:e1.c,n1:e1.n,fwd:turns.every(a=>a.o<a.s)&&sp.every((s,k)=>!k||s>=sp[k-1]),turns:turns.length,total:T.total,mx,ms:performance.now()-t0,N:P.N}});
+  ok(bk.list==='0,1,2,3,4'&&bk.turns===4&&bk.fwd,'the whole notebook: every spread with a drawing ('+bk.list+'), 4 turns, always forwards');
+  ok(bk.n1===n1b+1&&bk.c0===bk.e1,'page 2, changed after page 4, is drawn in full on its own spread ('+bk.c0+' changes) – the book doesn’t turn back');
+  ok(bk.mx<=3,'only the spread on screen, the one it came from and the next one are kept in memory (at most '+bk.mx+' of 5)');
+  ok(bk.total<60,'a video of '+bk.total.toFixed(1)+' s ('+bk.N+' frames played through in '+(bk.ms/1000).toFixed(1)+' s at preview size)');
+  await A.evaluate(()=>{cur.cs=0;showBrowse(cur)});await A.waitForFunction(()=>!flipping&&cs===0,null,{timeout:15000});
+  await A.click('#bshare');await A.click('#sh-tl');await A.waitForSelector('#tld:not(.hidden)');
+  await A.evaluate(()=>[...$('#tl-pages').children].find(x=>x.textContent==='Whole notebook').click());
+  await A.waitForFunction(()=>/^The whole notebook: 5 pages with drawings/.test($('#tl-meta').textContent)&&!$('#tl-go').classList.contains('hidden'),null,{timeout:10000});
+  const t1=Date.now();await A.click('#tl-go');
+  await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent)||/couldn’t/.test($('#tl-st').textContent),null,{timeout:240000});
+  const bv=await A.evaluate(async()=>{const vid=$('#tl-vid');await new Promise(r=>{if(vid.readyState>=1)r();else vid.onloadedmetadata=r;setTimeout(r,4000)});return {st:$('#tl-st').textContent,d:vid.duration,w:vid.videoWidth}});
+  ok(/Your video is ready/.test(bv.st)&&bv.w===1080&&Math.abs(bv.d-bk.total)<.5,'the whole-notebook video is made in '+((Date.now()-t1)/1000).toFixed(1)+' s: '+bv.d.toFixed(1)+' s long');
+  if(SHOTS){const urls=await A.evaluate(async()=>{const vid=$('#tl-vid');vid.pause();const c=document.createElement('canvas');c.width=360;c.height=640;const g=c.getContext('2d'),A=tlPlan(await tlSrc(cur,0,'book')).A,out=[];
+    for(const a of A.filter(a=>a.k==='turn').slice(0,2)){for(const t of [a.t0+(a.t1-a.t0)*.3,a.t0+(a.t1-a.t0)*.7]){await new Promise(r=>{vid.onseeked=r;vid.currentTime=t;setTimeout(r,3000)});g.drawImage(vid,0,0,360,640);out.push(c.toDataURL('image/jpeg',.7))}}return out});
+    urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-turn-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')))}
+  await A.click('#tl-x');
 
   // ======== phones: the window fits
   for(const w of [390,360]){

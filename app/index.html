@@ -991,7 +991,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="shd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="card">
   <h2 id="sht">Share</h2><p id="shs">Send a read-only copy of this notebook.</p>
   <button class="xo" id="sh-file"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 14h6M9 17h4"/></svg><div><b>View-only file</b><span>One .html file anyone can open in a browser. No account, no editing, works offline.</span></div></button>
-  <button class="xo" id="sh-tl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg><div><b>Timelapse video</b><span>How you drew this page, as a short vertical video for TikTok, Reels and Shorts.</span></div></button>
+  <button class="xo" id="sh-tl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg><div><b>Timelapse video</b><span>Your notebook opens and your drawings come back stroke by stroke – a short vertical video for TikTok, Reels and Shorts.</span></div></button>
   <button class="xo" id="sh-live"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><div><b>Live link <span class="soon" id="sh-pro">Pro</span></b><span>Anyone with the link can look, no account needed. It updates as you draw.</span></div></button>
   <div id="sh-livep" class="hidden"><label class="lk-lbl" for="sh-url">Live link</label><div class="crow"><input class="lk-in" id="sh-url" readonly><button class="ib" id="sh-copy" type="button">Copy</button></div>
     <label class="chk adm-chk sh-chk"><input type="checkbox" id="sh-edit"><span>People with Foliet Pro can edit it too (they sign in)</span></label>
@@ -1009,10 +1009,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="acts2"><button class="ib" id="xno">Close</button></div>
 </div></div>
 <div id="tld" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tlt"><div class="card">
-  <h2 id="tlt">Timelapse video</h2><p id="tls">How you drew this page, as a short vertical video for TikTok, Reels and Shorts.</p>
+  <h2 id="tlt">Timelapse video</h2><p id="tls">Your notebook opens and your drawing comes back stroke by stroke – a short vertical video for TikTok, Reels and Shorts.</p>
   <div class="tl-row">
     <div class="tl-pv"><canvas id="tl-pc" width="270" height="480" aria-label="Preview"></canvas><video id="tl-vid" class="hidden" playsinline muted loop></video></div>
-    <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="Page"></div><p id="tl-meta"></p>
+    <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="What the video shows"></div><p id="tl-meta"></p>
       <div class="tl-bar hidden" id="tl-bar"><i></i></div><p id="tl-st" role="status"></p></div>
   </div>
   <div class="acts2"><button class="ib" id="tl-x">Close</button><button class="ib hidden" id="tl-save">Save video</button><button class="btn hidden" id="tl-share">Share</button><button class="btn" id="tl-go">Make the video</button></div>
@@ -1737,7 +1737,7 @@ function histCompact(now){ // → the rectangle the last change touched (the tim
    each change, so recording costs almost nothing while you draw. Nothing goes to the cloud.
    tl:<P2><notebook id> = [{id, h: the page picture it ends with (tlHash), i: the page's place (a hint), n: frames,
      c: changes, z: bytes, u: last change, w, ht: page size}]
-   tlf:<id>:<00000> = {x, y, w, h, c: the changes it covers (0 = the page as it already was), b: Blob}
+   tlf:<id>:<00000> = {x, y, w, h, c: the changes it covers (0 = the page as it already was), t: when (ms), b: Blob}
    A page finds its timelapse by its picture (pages move when others are added); a page changed on another device goes on
    with a full frame. Long drawings: every change up to 600 frames, then one frame for 2, 4, 8… changes (still exact – its
    rectangle covers all of them). Up to 200 MB in all on the device: the oldest go first. */
@@ -1772,17 +1772,17 @@ function tlRec(r){ // r: the rectangle the last change touched – keep it as it
   if(S.pc>=tlStride((S.e?S.e.n:0)+S.nn))tlOut(S); // long drawings: one frame for several changes
 }
 function tlOut(S){
-  if(!S.pend)return;const R=S.pend,c=inkCrop(R),n=S.pc;S.pend=null;S.pc=0;S.nn++;
-  S.q=S.q.then(()=>tlPut(S,c,R,n)).catch(e=>console.warn('timelapse',e));
+  if(!S.pend)return;const R=S.pend,c=inkCrop(R),n=S.pc,t=Date.now();S.pend=null;S.pc=0;S.nn++;
+  S.q=S.q.then(()=>tlPut(S,c,R,n,t)).catch(e=>console.warn('timelapse',e));
 }
-async function tlPut(S,c,R,n){
+async function tlPut(S,c,R,n,t){
   if(!S.e){S.e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),h:'',i:S.i,n:0,c:0,z:0,u:0,w:W,ht:H};(await tlIdx(S.b.id)).push(S.e)}
-  if(S.kf){const k=S.kf;S.kf=null;if(S.key)await tlBlob(S.e,k,{x:0,y:0,w:W,h:H},0)}
-  await tlBlob(S.e,c,R,n);S.e.h=S.h;S.e.i=S.i;S.e.u=Date.now();tlIdxSoon(S.b.id);
+  if(S.kf){const k=S.kf;S.kf=null;if(S.key)await tlBlob(S.e,k,{x:0,y:0,w:W,h:H},0,t-1)}
+  await tlBlob(S.e,c,R,n,t);S.e.h=S.h;S.e.i=S.i;S.e.u=Date.now();tlIdxSoon(S.b.id);
 }
-async function tlBlob(e,c,R,n){
+async function tlBlob(e,c,R,n,t){
   const bl=await new Promise(r=>{try{c.toBlob(r,'image/webp',.9)}catch(x){r(null)}});if(!bl)return;
-  await idbSet('tlf:'+e.id+':'+String(e.n).padStart(5,'0'),{x:R.x,y:R.y,w:R.w,h:R.h,c:n,b:bl});e.n++;e.c+=n;e.z+=bl.size;
+  await idbSet('tlf:'+e.id+':'+String(e.n).padStart(5,'0'),{x:R.x,y:R.y,w:R.w,h:R.h,c:n,t,b:bl});e.n++;e.c+=n;e.z+=bl.size;
 }
 function tlCatch(now,bx){ // histAdd: a new change starts – keep the one before it (bx: from the undo history)
   const S=TLS;if(!S)return;
@@ -2261,7 +2261,10 @@ function initKb(){
 }
 function rrx(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 async function compose(ink,objs,bg,st,q){ // q: WebP quality (the stored page preview uses .8; exports .85)
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=W;c.height=H;await paintPage(c.getContext('2d'),ink,objs,bg,st);
+  return canvasURL(c,q||.85);
+}
+async function paintPage(x,ink,objs,bg,st){ // draws a page (W×H) onto x: its style, its picture, the ink, then stickers, photos, notes and text
   if(styled(st))drawBg(x,st);
   if(bg){const m=await imgOf(bg);if(m)x.drawImage(m,0,0,W,H)}
   if(ink){const m=await imgOf(ink);if(m)x.drawImage(m,0,0)}
@@ -2277,7 +2280,6 @@ async function compose(ink,objs,bg,st,q){ // q: WebP quality (the stored page pr
     }
     x.restore();
   }
-  return canvasURL(c,q||.85);
 }
 /* encode a canvas without freezing the screen (the browser does the work in the background) */
 /* Smaller page pictures. A page of a PDF that is black and white (text, line drawings – most books and documents)
@@ -7298,7 +7300,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video, for a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;
@@ -7376,12 +7378,12 @@ async function renderExport(i,bk){ // bk: another notebook than the open one (li
     if(cur0.tex&&TEX[cur0.tex]){const ti=await imgOf(texData(cur0));if(ti){x.fillStyle=x.createPattern(ti,'repeat');x.fillRect(0,0,W,H)}}
     if(cur0.design&&DES[cur0.design]){const di=await imgOf(desData(cur0.design));if(di)x.drawImage(di,0,0,W,H)}
     const has=cur0.cover||cur0.cbg||(cur0.cobjs&&cur0.cobjs.length);
-    if(has){const m=await imgOf(await compose(cur0.cover,cur0.cobjs||[],cur0.cbg,null));if(m)x.drawImage(m,0,0)}
+    if(has)await paintPage(x,cur0.cover,cur0.cobjs||[],cur0.cbg,null);
     else{x.fillStyle='#fbfbf6';const bw=W*.62,bh=H*.09;x.fillRect((W-bw)/2,(H-bh)/2,bw,bh);x.fillStyle='#222';x.font='600 '+Math.round(W*.04)+'px Bricolage Grotesque,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(cur0.title||'Untitled',W/2,H/2)}
     return c;
   }
   const st=cur0.ps[i];x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,W,H);
-  const m=await imgOf(await compose(cur0.pages[i],cur0.objs[i]||[],cur0.bg[i],st));if(m)x.drawImage(m,0,0,W,H);
+  await paintPage(x,cur0.pages[i],cur0.objs[i]||[],cur0.bg[i],st);
   return c;
 }
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
@@ -7406,13 +7408,16 @@ async function buildPdf(canvases){
   S('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
   return new Blob(ch,{type:'application/pdf'});
 }
-/* ----- Timelapse video (Update 20): a short vertical video (1080×1920, 30 fps, MP4) for TikTok, Reels and Shorts -----
-   Made on the device in a few seconds: the recorded rectangles are replayed onto the page, and every video frame goes to the
-   device's own video encoder (WebCodecs → MP4, packed by vendor/mp4-muxer.js, loaded only here). A browser without it records
-   the canvas while it plays (MediaRecorder: MP4 where it can, else WebM). The page appears, draws itself at an even pace (the
-   changes set the speed, so long drawings don't rush at the end), stickers, photos and text fade in, then the end card
-   “Made with Foliet Sketchbook”. A page drawn before it was recorded reveals itself from the top down. Free on every plan. */
-const TLV={w:1080,h:1920,fps:30};
+/* ----- Timelapse video (Update 20; the notebook opens, Update 21): a short vertical video (1080×1920, 30 fps, MP4) for TikTok,
+   Reels and Shorts, made on the device. The notebook lies closed, its cover opens, the pages turn – only forwards – to the
+   drawn pages, the camera moves in on the page being drawn and the drawing comes back at an even pace (the recorded
+   rectangles; the two pages of a spread in the order they were drawn), stickers, photos and text fade in, and at the end
+   “Made with Foliet Sketchbook”. It shows one page, the two open pages, or the whole notebook: every spread with a drawing, in
+   order – a page changed later is drawn in full when its turn comes, so the book never turns back. A page drawn before it was
+   recorded reveals itself from the top down. A spread's pictures are made just before it shows (the next one ahead) and let
+   go after, so a big notebook doesn't fill the memory. Every frame goes to the device's video encoder (WebCodecs → MP4,
+   packed by vendor/mp4-muxer.js, loaded only here); without one, the canvas is recorded while it plays (MediaRecorder). */
+const TLV={w:1080,h:1920,fps:30,cy:990};
 async function tlFor(b,i){ // this page's timelapse (the open page: what was drawn just now is kept first)
   if(TLS&&TLS.b===b&&TLS.i===i){tlFlush();await TLS.q;return TLS.e&&TLS.e.n?TLS.e:null}
   const h=tlHash(b.pages[i]);if(!h)return null;
@@ -7420,23 +7425,31 @@ async function tlFor(b,i){ // this page's timelapse (the open page: what was dra
 }
 async function tlFrames(e){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv'),r=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+e.id+':','tlf:'+e.id+':￿'));t.oncomplete=()=>res(r.result||[]);t.onerror=()=>rej(t.error)})}
 let TLLOGO=null;
-async function tlSrc(b,i){ // everything one video needs
-  const e=await tlFor(b,i),st=b.ps[i],bg=b.bg[i],objs=b.objs[i]||[];
-  const [paper,fin,ink]=await Promise.all([compose(null,[],bg,st,.92).then(imgOf),compose(b.pages[i],objs,bg,st,.92).then(imgOf),b.pages[i]?imgOf(b.pages[i]):null]);
-  let fr=e?await tlFrames(e):[];
-  if(!fr.length&&ink){const n=24,hh=Math.ceil(H/n);for(let k=0;k*hh<H;k++)fr.push({x:0,y:k*hh,w:W,h:Math.min(hh,H-k*hh),c:1,im:ink})} // drawn before it was recorded: it reveals itself
+async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i), 'spread' (its two pages) or 'book' (the whole notebook)
+  const P=b.pages.length,pg=[],list=[];let rec=false,old=false;
+  for(let j=0;j<P;j++){
+    if(!(mode==='book'||(mode==='spread'?j>>1===i>>1:j===i))){pg.push({});continue}
+    const e=await tlFor(b,j),o=!!(b.objs[j]||[]).length,C=e?e.c:b.pages[j]?24:0;
+    if(e)rec=true;else if(C)old=true;
+    pg.push({a:C>0||o,e,C,o});
+  }
+  const book=mode==='book',k=book?.07:.08,lo=book?2:4,hi=book?14:mode==='page'?20:24; // seconds of drawing: the changes set the pace
+  for(let s=0;2*s<P;s++){const sd=[pg[2*s],pg[2*s+1]].filter(p=>p&&p.a);if(!sd.length)continue;const C=sd.reduce((a,p)=>a+p.C,0);list.push({s,C,o:sd.some(p=>p.o),d:C?Math.min(hi,Math.max(lo,C*k)):0})}
+  const sum=list.reduce((a,x)=>a+x.d,0);if(book&&sum>50)list.forEach(x=>{if(x.d)x.d=Math.max(1.2,x.d*50/sum)}); // a whole notebook: about a minute
   if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
   try{await document.fonts.load('700 48px "Bricolage Grotesque"')}catch(x){}
-  return {fr,paper,fin,objs:objs.length>0,pc:(st&&st.c)||PAPER,C:fr.reduce((a,f)=>a+f.c,0),rec:!!e,W,H};
+  return {b,W,H,P,mode,pg,list,rec,old,n:pg.filter(p=>p.a).length,C:list.reduce((a,x)=>a+x.C,0),turn:list.length>10?.75:1.1,cover:list.length?await renderExport('c',b):null};
 }
-function tlPlan(S){ // seconds: the page appears, draws itself, holds, the stickers & co. fade in, holds, end card
-  const draw=Math.min(20,Math.max(4,S.C*.08)),t={in:.6,draw,hold:.5,rev:S.objs?.7:0,stay:1.4,out:1.8};
-  t.total=t.in+t.draw+t.hold+t.rev+t.stay+t.out;return t;
+function tlPlan(S){ // the acts, in seconds: closed, the cover opens, then each spread – turn to it (the camera steps back first), draw, stickers & co., a pause – and the end
+  const A=[];let t=0,at=0;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
+  add('in',.8,0);add('open',1.2,0);
+  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.o)add('rev',.7,at);add('hold',.5,at)}
+  add('end',3.2,at);return {A,total:t};
 }
 function tlBack(){ // the background, the same in every frame
   const c=document.createElement('canvas');c.width=TLV.w;c.height=TLV.h;const g=c.getContext('2d');
   const lg=g.createLinearGradient(0,0,0,TLV.h);lg.addColorStop(0,'#eef3f1');lg.addColorStop(1,'#d3dfdb');g.fillStyle=lg;g.fillRect(0,0,TLV.w,TLV.h);
-  const rg=g.createRadialGradient(540,900,60,540,900,820);rg.addColorStop(0,'rgba(255,255,255,.6)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,TLV.w,TLV.h);
+  const rg=g.createRadialGradient(540,TLV.cy,60,540,TLV.cy,860);rg.addColorStop(0,'rgba(255,255,255,.6)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,TLV.w,TLV.h);
   g.font='700 40px "Bricolage Grotesque",system-ui,sans-serif';const w1=g.measureText('Foliet').width;g.font='500 28px "Bricolage Grotesque",system-ui,sans-serif';const w2=g.measureText('Sketchbook').width;
   const pw=48+14+w1+10+w2+48,x=(TLV.w-pw)/2,y=146;
   g.fillStyle='rgba(255,255,255,.78)';g.beginPath();if(g.roundRect)g.roundRect(x,y,pw,84,42);else g.rect(x,y,pw,84);g.fill();
@@ -7445,8 +7458,9 @@ function tlBack(){ // the background, the same in every frame
   g.fillStyle='#4b5b63';g.font='500 28px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Sketchbook',x+92+w1+10,y+46);
   return c;
 }
-function tlShadow(pw,ph){const m=70,c=document.createElement('canvas');c.width=Math.ceil(pw+m*2);c.height=Math.ceil(ph+m*2);const g=c.getContext('2d');
-  g.shadowColor='rgba(20,31,38,.32)';g.shadowBlur=46;g.shadowOffsetY=20;g.fillStyle='#fff';g.fillRect(m,m,pw,ph);return {c,m}}
+function tlShadow(pw,ph){ // only the shadow of a pw×ph block (the block itself is drawn far away, its shadow is brought back)
+  const m=70,c=document.createElement('canvas');c.width=Math.ceil(pw+m*2);c.height=Math.ceil(ph+m*2);const g=c.getContext('2d'),off=pw+2*m+50;
+  g.shadowColor='rgba(20,31,38,.32)';g.shadowBlur=46;g.shadowOffsetX=off;g.shadowOffsetY=20;g.fillRect(m-off,m,pw,ph);return {c,m}}
 function tlOutro(g,p){ // the end card
   g.fillStyle='rgba(238,243,241,'+(.94*p)+')';g.fillRect(0,0,TLV.w,TLV.h);g.globalAlpha=p;
   const s=.9+.1*p,lw=170*s;if(TLLOGO)g.drawImage(TLLOGO,(TLV.w-lw)/2,700-lw/2,lw,lw);
@@ -7457,29 +7471,88 @@ function tlOutro(g,p){ // the end card
   g.fillStyle='#23407a';g.font='600 36px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('Draw in notebooks that feel like paper',540,1130);
   g.textAlign='start';g.globalAlpha=1;
 }
-function tlPlayer(S,g,sc){ // paints video frame f onto g (sc = its size against 1080×1920); frames only go forward (reset() to start again)
-  const T=tlPlan(S),N=Math.round(T.total*TLV.fps),ink=document.createElement('canvas');ink.width=S.W;ink.height=S.H;const ix=ink.getContext('2d');
-  const k=Math.min(900/S.W,1180/S.H),PW=S.W*k,PH=S.H*k,BG=tlBack(),SH=tlShadow(PW,PH);
-  let j=0,done=0,q=[];
-  const dec=f=>f.im?Promise.resolve(null):createImageBitmap(f.b).catch(()=>null);
-  const want=()=>{while(q.length<16&&j+q.length<S.fr.length)q.push(dec(S.fr[j+q.length]))};
-  async function step(){const f=S.fr[j],m=await q.shift();j++;want();ix.clearRect(f.x,f.y,f.w,f.h);
-    if(f.im)ix.drawImage(f.im,f.x,f.y,f.w,f.h,f.x,f.y,f.w,f.h);else if(m){ix.drawImage(m,f.x,f.y);m.close&&m.close()}done+=f.c}
-  function reset(){q.forEach(p=>p.then(m=>m&&m.close&&m.close()));q=[];j=0;done=0;ix.clearRect(0,0,S.W,S.H);want()}
-  async function frame(f){
-    const t=f/TLV.fps,u=Math.min(1,Math.max(0,(t-T.in)/T.draw)),goal=t<T.in?0:S.C*u;
-    while(j<S.fr.length&&(S.fr[j].c===0||done+S.fr[j].c<=goal+1e-6||u>=1))await step();
-    g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
-    let a=1,z=1;if(t<T.in){const e=1-Math.pow(1-t/T.in,3);a=e;z=.94+.06*e}
-    const w=PW*z,h=PH*z,x=(TLV.w-w)/2,y=900-h/2,m=SH.m*z;
-    g.globalAlpha=a;g.drawImage(SH.c,x-m,y-m,w+2*m,h+2*m);g.fillStyle=S.pc;g.fillRect(x,y,w,h);
-    if(S.paper)g.drawImage(S.paper,x,y,w,h);g.drawImage(ink,x,y,w,h);
-    const t1=T.in+T.draw+T.hold,rv=T.rev?Math.min(1,Math.max(0,(t-t1)/T.rev)):0;
-    if(rv>0&&S.fin){g.globalAlpha=a*rv;g.drawImage(S.fin,x,y,w,h)}
-    g.globalAlpha=1;const o=(t-(T.total-T.out))/.5;if(o>0)tlOutro(g,Math.min(1,o));
+function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 1080×1920); frames only go forward (reset() starts again)
+  const {b,W,H}=S,T=tlPlan(S),A=T.A,N=Math.round(T.total*TLV.fps),BG=tlBack(),m=Math.round(W*.03),HM=H/2+m,SHD=tlShadow(W+m,2*HM),
+    BD=boardCol(b,.12),BE=boardCol(b,.3),ez=x=>(1-Math.cos(Math.PI*x))/2,cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  // the camera's framings (world: the spine at x=0, the pages' middle at y=0, a page is W×H): closed, open, each page
+  const fit=(x0,x1,y0,y1,w,h)=>({x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min(w/(x1-x0),h/(y1-y0))});
+  const CL=fit(0,W+m,-HM,HM,800,1250),SPR=fit(-W-m,W+m,-HM,HM,1010,1500),SD=[fit(-W,0,-H/2,H/2,960,1420),fit(0,W,-H/2,H/2,960,1420)];
+  const SPN=g.createLinearGradient(-W*.06,0,W*.06,0);SPN.addColorStop(0,'rgba(0,0,0,0)');SPN.addColorStop(.5,'rgba(0,0,0,.15)');SPN.addColorStop(1,'rgba(0,0,0,0)');
+  let cache=new Map(),ai=0,cam=null,CB=null;
+  const pic=async(j,full)=>{const c=cnv(W,H),x=c.getContext('2d'),st=b.ps[j];x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,W,H);await paintPage(x,full?b.pages[j]:null,full?b.objs[j]||[]:[],b.bg[j],st);return c};
+  async function load(s){ // spread s: each page finished (fin) and, if it draws, blank (start) + its ink so far; the frames in drawing order
+    const sd=await Promise.all([2*s,2*s+1].map(async j=>{
+      if(j>=S.P)return null;const p=S.pg[j],x={a:!!p.a,fin:await pic(j,true)};
+      if(x.a){x.start=await pic(j,false);x.ink=cnv(W,H);x.ix=x.ink.getContext('2d');x.fr=p.e?await tlFrames(p.e):[];
+        if(!x.fr.length&&b.pages[j]){const im=await imgOf(b.pages[j]),hh=Math.ceil(H/24);for(let y=0;y<H;y+=hh)x.fr.push({x:0,y,w:W,h:Math.min(hh,H-y),c:1,im})}} // drawn before it was recorded: it reveals itself
+      return x}));
+    const M=[];sd.forEach(x=>x&&x.a&&x.fr.forEach(f=>M.push({x,f})));
+    if(M.every(q=>q.f.t))M.sort((p,q)=>p.f.t-q.f.t); // both pages as they were drawn (older recordings: left, then right)
+    let runs=0;M.forEach((q,k)=>{if(!k||q.x!==M[k-1].x)runs++});
+    return {sd,M,C:M.reduce((a,q)=>a+q.f.c,0),many:runs>4,j:0,done:0,q:[],last:null};
   }
-  want();
-  return {T,N,frame,reset};
+  const need=s=>{if(!cache.has(s))cache.set(s,load(s));return cache.get(s)};
+  const drop=p=>p.then(sp=>{sp.q.forEach(x=>x.then(i=>i&&i.close&&i.close()));sp.q=[]});
+  const later=s=>{const x=S.list.find(x=>x.s>s);return x?x.s:-1};
+  const dec=q=>q.f.im?Promise.resolve(null):createImageBitmap(q.f.b).catch(()=>null);
+  const want=sp=>{while(sp.q.length<16&&sp.j+sp.q.length<sp.M.length)sp.q.push(dec(sp.M[sp.j+sp.q.length]))};
+  async function step(sp){
+    want(sp);const q=sp.M[sp.j++],f=q.f,im=await sp.q.shift(),ix=q.x.ix;want(sp);ix.clearRect(f.x,f.y,f.w,f.h);
+    if(f.im)ix.drawImage(f.im,f.x,f.y,f.w,f.h,f.x,f.y,f.w,f.h);else if(im){ix.drawImage(im,f.x,f.y);im.close&&im.close()}sp.done+=f.c;sp.last=q.x;
+  }
+  function reset(){cache.forEach(drop);cache=new Map();ai=0;cam=null}
+  function board(x0){g.fillStyle=BE;g.fillRect(x0,-HM,W+m,2*HM);g.fillStyle=BD;g.fillRect(x0<0?x0+3:0,-HM+3,W+m-3,2*HM-6)}
+  function stack(n,dir){if(n<1)return;const e=W*Math.min(.018,.0011*n),x=dir>0?W:-W-e;g.fillStyle='#e7e2d5';g.fillRect(x,-H/2+4,e,H-8);g.fillStyle='rgba(120,110,90,.35)';g.fillRect(dir>0?x+e-1.5:x,-H/2+4,1.5,H-8)}
+  function page(x,st,X,rv){ // a page lying flat: finished (st 2), blank (0) or drawing (1; rv: stickers & co. fading in)
+    if(!x)return;if(!x.a||st===2){g.drawImage(x.fin,X,-H/2,W,H);return}
+    g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;g.drawImage(x.ink,X,-H/2,W,H);
+    if(rv>0){const a=g.globalAlpha;g.globalAlpha=a*rv;g.drawImage(x.fin,X,-H/2,W,H);g.globalAlpha=a}
+  }
+  function leaf(img,back,th,fw,fh){ // a leaf turning over the spine, seen from above (th: 0 flat on the right … π flat on the left), in strips for its perspective
+    const n=28,c=Math.cos(th),sn=Math.sin(th),D=H*3,iw=img.width,ih=img.height,X=[],Y=[];
+    for(let i=0;i<=n;i++){const d=fw*i/n,s=D/(D-d*sn);X.push(d*c*s);Y.push(fh*s/2)}
+    const w=W*.3*sn;if(w>1){ // its shadow on the page underneath
+      g.save();g.beginPath();g.rect(c>0?0:-W,-H/2,W,H);g.clip();const gr=g.createLinearGradient(X[n],0,X[n]+(c>0?w:-w),0);
+      gr.addColorStop(0,'rgba(0,0,0,'+(.2*sn).toFixed(3)+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(c>0?X[n]:X[n]-w,-H/2,w,H);g.restore();
+    }
+    for(let i=0;i<n;i++){const h=Y[i]+Y[i+1];g.drawImage(img,(back?n-1-i:i)*iw/n,0,iw/n,ih,Math.min(X[i],X[i+1]),-h/2,Math.abs(X[i+1]-X[i])+1.2,h)}
+    g.beginPath();g.moveTo(X[0],-Y[0]);for(let i=1;i<=n;i++)g.lineTo(X[i],-Y[i]);for(let i=n;i>=0;i--)g.lineTo(X[i],Y[i]);g.closePath();
+    g.fillStyle='rgba(25,30,40,'+(.13*sn*(back?.6:1)).toFixed(3)+')';g.fill();
+  }
+  async function frame(f){
+    const t=f/TLV.fps;while(ai<A.length-1&&t>=A[ai].t1)ai++;
+    const a=A[ai],u=Math.min(1,Math.max(0,(t-a.t0)/(a.t1-a.t0))),F=a.s,sp=await need(F),pre=a.k==='turn'?await need(a.o):null,nx=later(F);
+    if(nx>=0)need(nx); // the next spread gets ready ahead
+    for(const [s,p] of cache)if(s!==F&&s!==nx&&!(pre&&s===a.o)){drop(p);cache.delete(s)} // spreads gone by: let their pictures go
+    const st=s=>s<F?2:s>F?0:a.k==='draw'||a.k==='rev'?1:a.k==='hold'||a.k==='end'?2:0;
+    if(a.k==='draw'||a.k==='rev'){const goal=a.k==='rev'?Infinity:sp.C*Math.min(1,Math.max(0,(t-a.t0-.4)/(a.t1-a.t0-.4-1/TLV.fps)));
+      while(sp.j<sp.M.length&&(sp.M[sp.j].f.c===0||sp.done+sp.M[sp.j].f.c<=goal+1e-6))await step(sp)}
+    // the camera: the closed book, the open spread, or the page being drawn – it glides from one to the next
+    const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0);let tg=SPR;
+    if(a.k==='in')tg=CL;
+    else if(/draw|rev|hold/.test(a.k)||(a.k==='end'&&S.mode==='page')){if(sides.length===1)tg=SD[sides[0]];else if(a.k==='draw'&&!sp.many&&sp.M.length)tg=SD[sp.sd.indexOf(sp.last||sp.M[0].x)]}
+    if(!cam)cam={...tg};else{const al=.13;cam.x+=(tg.x-cam.x)*al;cam.y+=(tg.y-cam.y)*al;cam.k*=Math.pow(tg.k/cam.k,al)}
+    const fi=a.k==='in'?ez(Math.min(1,t/.45)):1,k=cam.k*(.94+.06*fi);
+    g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
+    g.setTransform(sc*k,0,0,sc*k,sc*(540-cam.x*k),sc*(TLV.cy-cam.y*k));g.globalAlpha=fi;
+    const v=a.k==='turn'?Math.max(0,(u-.25)/.75):u,th=a.k==='open'||a.k==='turn'?Math.PI*ez(v):0,x0=a.k==='in'?0:a.k==='open'?Math.min(0,(W+m)*Math.cos(th)):-(W+m);
+    g.drawImage(SHD.c,x0-SHD.m,-HM-SHD.m,W+m-x0+2*SHD.m,2*HM+2*SHD.m);
+    if(a.k==='in'){g.drawImage(S.cover,0,-HM,W+m,2*HM);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,-HM,m,2*HM)} // closed, with its hinge
+    else{
+      const Fi=pre?a.o+(F-a.o)*ez(v):F,rv=a.k==='rev'?u:0;
+      board(0);stack(S.P-2*Fi-2,1);page(sp.sd[1],st(F),0,rv);
+      if(a.k==='open'){
+        if(!CB){CB=cnv(W+m,2*HM);const x=CB.getContext('2d'),p0=sp.sd[0];x.fillStyle=BD;x.fillRect(0,0,W+m,2*HM);if(p0)x.drawImage(p0.a?p0.start:p0.fin,m,m,W,H)} // the inside of the cover, with the first page
+        leaf(th<Math.PI/2?S.cover:CB,th>=Math.PI/2,th,W+m,2*HM);
+      }else{
+        board(-W-m);stack(2*Fi,-1);page((pre||sp).sd[0],st(pre?a.o:F),-W,rv);g.fillStyle=SPN;g.fillRect(-W*.06,-H/2,W*.12,H);
+        if(pre){const fr=pre.sd[1],bk=sp.sd[0];leaf(th<Math.PI/2?fr.fin:bk.a?bk.start:bk.fin,th>=Math.PI/2,th,W,H)} // forwards only: the next leaf turns over
+      }
+    }
+    g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;
+    const o=(t-(T.total-1.8))/.5;if(o>0)tlOutro(g,Math.min(1,o));
+  }
+  return {T,N,frame,reset,loaded:()=>cache.size};
 }
 async function tlEncWC(P,C,onProg,stop){ // the device's video encoder → MP4
   let cfg=null,mc='avc';
@@ -7525,9 +7598,9 @@ async function tlMake(S,onProg,stop){
   if(!r){P.reset();r=await tlEncMR(P,C,onProg,stop)}
   r.ms=Math.round(performance.now()-t0);r.sec=P.T.total;return r;
 }
-function openTimelapse(list){ // list: the pages to choose from (the open page, or the open spread)
-  const b=cur,d=$('#tld'),pv=$('#tl-pc'),vid=$('#tl-vid'),pg=$('#tl-pages');
-  let S=null,P=null,pick=null,run=0,stop={v:false},out=null,url=null;
+function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mode: 'page', 'spread' or 'book' – the window offers the others too
+  const b=cur,d=$('#tld'),pv=$('#tl-pc'),vid=$('#tl-vid'),seg=$('#tl-pages'),np=b.pages.length,pair=i>=0?[i&~1,i|1].filter(j=>j<np):[];
+  let S=null,P=null,pick='',run=0,stop={v:false},out=null,url=null;
   const st=t=>{$('#tl-st').textContent=t||''},bar=p=>{$('#tl-bar').classList.toggle('hidden',p==null);if(p!=null)$('#tl-bar i').style.width=Math.round(p*100)+'%'};
   const btns=(mk,done)=>{$('#tl-go').classList.toggle('hidden',!mk);$('#tl-share').classList.toggle('hidden',!done||!out||!(navigator.canShare&&navigator.canShare({files:[out]})));$('#tl-save').classList.toggle('hidden',!done)};
   const close=()=>{run++;stop.v=true;d.classList.add('hidden');vid.pause();vid.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;d.onkeydown=null};
@@ -7538,22 +7611,26 @@ function openTimelapse(list){ // list: the pages to choose from (the open page, 
       await new Promise(r=>setTimeout(r,Math.max(0,1000/TLV.fps-(performance.now()-t0))));
     }
   }
-  async function choose(i){
-    pick=i;run++;out=null;vid.classList.add('hidden');pv.classList.remove('hidden');vid.removeAttribute('src');bar(null);st('');
-    [...pg.children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===i));
+  const what={page:'this page',spread:'these pages',book:'this notebook'};
+  async function choose(key){
+    const [md,j]=key.split(':');pick=key;run++;out=null;S=null;vid.classList.add('hidden');pv.classList.remove('hidden');vid.removeAttribute('src');bar(null);st('');
+    [...seg.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===key));
     $('#tl-meta').textContent='Getting it ready…';btns(false,false);
-    await savesDone();S=await tlSrc(b,i);if(pick!==i)return;
-    if(!S.fr.length){$('#tl-meta').textContent='There’s nothing on this page yet. Draw on it – Foliet records how you draw, then make the video here.';pv.getContext('2d').clearRect(0,0,pv.width,pv.height);return}
-    const T=tlPlan(S),sec=Math.round(T.total);
-    $('#tl-meta').textContent=S.rec?S.C+(S.C===1?' change':' changes')+' recorded on this page · a video of about '+sec+' seconds.':'This page was drawn before Foliet recorded how you draw, so the video reveals it from the top down ('+sec+' seconds). New drawings are recorded from now on.';
+    await savesDone();const s=await tlSrc(b,+j,md);if(pick!==key)return;
+    if(!s.list.length){$('#tl-meta').textContent='There’s nothing '+(md==='book'?'in ':'on ')+what[md]+' yet. Draw on '+(md==='page'?'it':'a page')+' – Foliet records how you draw, then make the video here.';pv.getContext('2d').clearRect(0,0,pv.width,pv.height);return}
+    S=s;const sec=Math.round(tlPlan(S).total);
+    $('#tl-meta').textContent=md==='book'?'The whole notebook: '+(S.n===1?'1 page':S.n+' pages')+' with drawings'+(S.rec?', '+S.C+' changes recorded':'')+' · a video of about '+sec+' seconds.'
+      :S.rec?S.C+(S.C===1?' change':' changes')+' recorded on '+what[md]+' · a video of about '+sec+' seconds.'
+      :S.old?(md==='page'?'This page was':'These pages were')+' drawn before Foliet recorded how you draw, so the video reveals '+(md==='page'?'it':'them')+' from the top down ('+sec+' seconds). New drawings are recorded from now on.'
+      :'A video of about '+sec+' seconds.';
     btns(true,false);preview();
   }
   $('#tl-go').onclick=async()=>{
-    if(!S||!S.fr.length)return;run++;stop={v:false};const s0=stop;btns(false,false);bar(0);st('Making your video…');
+    if(!S)return;run++;stop={v:false};const s0=stop,[md,j]=pick.split(':');btns(false,false);bar(0);st('Making your video…');
     try{
       const r=await tlMake(S,p=>{bar(p);st('Making your video… '+Math.round(p*100)+'%')},s0);
       if(s0.v)return;bar(null);
-      const name=slug(b.title||'notebook')+'-page-'+(pick+1)+'-timelapse.'+r.ext;
+      const name=slug(b.title||'notebook')+(md==='page'?'-page-'+(+j+1):md==='spread'?'-pages-'+(pair[0]+1)+'-'+(pair[1]+1):'')+'-timelapse.'+r.ext;
       out=new File([r.blob],name,{type:r.blob.type});out._ms=r.ms;
       url=URL.createObjectURL(out);vid.src=url;pv.classList.add('hidden');vid.classList.remove('hidden');vid.play().catch(()=>{});
       st('Your video is ready ('+(r.blob.size/1048576).toFixed(1)+' MB). Post it on TikTok, Instagram Reels or YouTube Shorts.');btns(false,true);
@@ -7562,20 +7639,19 @@ function openTimelapse(list){ // list: the pages to choose from (the open page, 
   $('#tl-share').onclick=async()=>{if(!out)return;try{await navigator.share({files:[out],title:(b.title||'My drawing')+' – timelapse',text:'Made with Foliet Sketchbook'})}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share it. Save the video instead.')}};
   $('#tl-save').onclick=async()=>{if(out&&await saveFile(out.name,out))toast('Video saved')};
   $('#tl-x').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};
-  pg.innerHTML='';pg.classList.toggle('hidden',list.length<2);
-  list.forEach(i=>{const x=el('button','ib','Page '+(i+1));x.type='button';x.dataset.i=i;x.onclick=()=>{if(pick!==i)choose(i)};pg.append(x)});
+  // what to show: a page (the open one, or each of the two open pages), the two pages, or the whole notebook
+  const opts=pair.filter(j=>j===i||mode==='spread').map(j=>['page:'+j,'Page '+(j+1)]);
+  if(pair.length===2)opts.push(['spread:'+pair[0],'Pages '+(pair[0]+1)+'–'+(pair[1]+1)]);
+  opts.push(['book:0','Whole notebook']);
+  seg.innerHTML='';seg.classList.toggle('hidden',opts.length<2);
+  opts.forEach(([k,t])=>{const x=el('button','ib',t);x.type='button';x.dataset.k=k;x.onclick=()=>{if(pick!==k)choose(k)};seg.append(x)});
   d.classList.remove('hidden');$('#tl-x').focus();
-  choose(list.find(i=>b.pages[i])??list[0]);
+  choose(mode==='book'?'book:0':mode==='spread'&&pair.length===2?'spread:'+pair[0]:'page:'+i);
   return d;
 }
 function initTimelapse(){
-  $('#tlb').onclick=async()=>{if(pi<0||!cur||cur._guest)return;endFloat();closeSheet();await savesDone();openTimelapse([pi])};
-  $('#sh-tl').onclick=()=>{
-    $('#shd').classList.add('hidden');
-    const P=cur.pages.length,vis=cs<0?[]:[L(cs),R(cs)].filter(i=>typeof i==='number'&&i>=0&&i<P);
-    if(!vis.length){toast('Open the notebook at the page you want, then try again.');return}
-    openTimelapse(vis);
-  };
+  $('#tlb').onclick=async()=>{if(pi<0||!cur||cur._guest)return;endFloat();closeSheet();await savesDone();openTimelapse(pi,'page')};
+  $('#sh-tl').onclick=()=>{$('#shd').classList.add('hidden');openTimelapse(cs<0||!cur.pages.length?-1:L(cs),cs<0?'book':'spread')}; // a closed notebook: the whole of it
 }
 function initExport(){
   const d=$('#xd'),close=()=>d.classList.add('hidden');
