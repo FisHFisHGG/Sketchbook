@@ -2202,7 +2202,7 @@ document.addEventListener('selectionchange',()=>{
   const s=rtGetSel(ed);if(s){rtLast=s;syncText()}
 });
 /* draw a text box on the canvas: same wrapping and line heights as on screen */
-async function drawRuns(x,o){
+async function drawRuns(x,o,frac){ // frac (0…1): only that part of the text, the last letter partly – the timelapse writes it
   const D=rtDef(o),fontOf=s=>(s.i?'italic ':'')+(s.b?'700 ':'')+s.f+'px '+fontCss(s.fm);
   const segs=runsOf(o).filter(r=>r.t).map(r=>({t:r.t,s:rtEff(o,r)}));
   for(const f of new Set([fontOf(D),...segs.map(g=>fontOf(g.s))])){try{await document.fonts.load(f)}catch(e){}}
@@ -2229,7 +2229,7 @@ async function drawRuns(x,o){
     add(k);
   });
   const met=s=>{x.font=fontOf(s);const m=x.measureText('Hxg'),a=m.fontBoundingBoxAscent??s.f*.8,d=m.fontBoundingBoxDescent??s.f*.2,L=s.f*1.3,h=(L-(a+d))/2;return{up:h+a,dn:L-(h+a)}};
-  const base=met(D);let y=-o.h/2+p;
+  const base=met(D);let y=-o.h/2+p,left=frac==null?Infinity:frac*lines.reduce((a,L)=>a+L.items.reduce((b,k)=>b+(k.parts||[]).reduce((c,q)=>c+q.t.length,0),0),0);
   x.textBaseline='alphabetic';x.textAlign='left';
   lines.forEach(L=>{
     let up=base.up,dn=base.dn;const pieces=[];
@@ -2237,7 +2237,11 @@ async function drawRuns(x,o){
     pieces.forEach(q=>{const m=met(q.s);up=Math.max(up,m.up);dn=Math.max(dn,m.dn)});
     let w=L.w;for(let i=L.items.length-1;i>=0&&L.items[i].sp;i--)w-=L.items[i].w;
     let px=al==='left'?-o.w/2+p:al==='center'?-w/2:o.w/2-p-w;
-    pieces.forEach(q=>{x.font=fontOf(q.s);x.fillStyle=q.s.c;x.fillText(q.t,px,y+up);px+=x.measureText(q.t).width});
+    pieces.forEach(q=>{x.font=fontOf(q.s);x.fillStyle=q.s.c;
+      if(left>=q.t.length)x.fillText(q.t,px,y+up);
+      else if(left>0){const k=left|0,hd=q.t.slice(0,k),cx=px+x.measureText(hd).width;x.fillText(hd,px,y+up); // the letter being written: only its left part, so far
+        x.save();x.beginPath();x.rect(cx,y,x.measureText(q.t[k]).width*(left-k),up+dn);x.clip();x.fillText(q.t[k],cx,y+up);x.restore()}
+      left-=q.t.length;px+=x.measureText(q.t).width});
     y+=up+dn;
   });
   return y+o.h/2+p; // height the text needs, padding included
@@ -2268,18 +2272,20 @@ async function paintPage(x,ink,objs,bg,st){ // draws a page (W×H) onto x: its s
   if(styled(st))drawBg(x,st);
   if(bg){const m=await imgOf(bg);if(m)x.drawImage(m,0,0,W,H)}
   if(ink){const m=await imgOf(ink);if(m)x.drawImage(m,0,0)}
-  for(const o of objs){
-    x.save();x.translate(o.x+o.w/2,o.y+o.h/2);x.rotate((o.r||0)*Math.PI/180);
-    if(o.k==='img'){const m=await imgOf(o.src);if(m)x.drawImage(m,-o.w/2,-o.h/2,o.w,o.h)}
-    else{
-      if(o.c!=='transparent'){x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=o.w*.04;x.shadowOffsetY=o.w*.015;x.fillStyle=o.c;
-      rrx(x,-o.w/2,-o.h/2,o.w,o.h,o.w*.012);x.fill()}
-      x.shadowColor='transparent';x.save();rrx(x,-o.w/2,-o.h/2,o.w,o.h,o.w*.012);x.clip();
-      await drawRuns(x,o);
-      x.restore();
-    }
+  for(const o of objs)await paintObj(x,o,1);
+}
+async function paintObj(x,o,p,im){ // one sticker, photo, note or text box; p<1: as it appears in a timelapse – a picture pops in, a note fades in and its text writes itself letter by letter
+  x.save();x.translate(o.x+o.w/2,o.y+o.h/2);x.rotate((o.r||0)*Math.PI/180);
+  if(o.k==='img'){const m=im||await imgOf(o.src);if(m){if(p<1){const s=.75+.25*(1-Math.pow(1-p,3))+.08*Math.sin(Math.PI*p);x.scale(s,s);x.globalAlpha*=Math.min(1,p*3)}x.drawImage(m,-o.w/2,-o.h/2,o.w,o.h)}}
+  else{
+    const bg=o.c!=='transparent';
+    if(bg){x.save();if(p<1)x.globalAlpha*=Math.min(1,p/.15);x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=o.w*.04;x.shadowOffsetY=o.w*.015;x.fillStyle=o.c;
+      rrx(x,-o.w/2,-o.h/2,o.w,o.h,o.w*.012);x.fill();x.restore()}
+    x.save();rrx(x,-o.w/2,-o.h/2,o.w,o.h,o.w*.012);x.clip();
+    await drawRuns(x,o,p<1?Math.max(0,bg?(p-.15)/.85:p):null);
     x.restore();
   }
+  x.restore();
 }
 /* encode a canvas without freezing the screen (the browser does the work in the background) */
 /* Smaller page pictures. A page of a PDF that is black and white (text, line drawings – most books and documents)
@@ -7411,7 +7417,8 @@ async function buildPdf(canvases){
 /* ----- Timelapse video (Update 20; the notebook opens, Update 21): a short vertical video (1080×1920, 30 fps, MP4) for TikTok,
    Reels and Shorts, made on the device. The notebook lies closed, its cover opens, the pages turn – only forwards – to the
    drawn pages, the camera moves in on the page being drawn and the drawing comes back at an even pace (the recorded
-   rectangles; the two pages of a spread in the order they were drawn), stickers, photos and text fade in, and at the end
+   rectangles; the two pages of a spread in the order they were drawn), then stickers and photos pop in one by one and text
+   writes itself letter by letter, and at the end
    “Made with Foliet Sketchbook”. It shows one page, the two open pages, or the whole notebook: every spread with a drawing, in
    order – a page changed later is drawn in full when its turn comes, so the book never turns back. A page drawn before it was
    recorded reveals itself from the top down. A spread's pictures are made just before it shows (the next one ahead) and let
@@ -7429,12 +7436,14 @@ async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i)
   const P=b.pages.length,pg=[],list=[];let rec=false,old=false;
   for(let j=0;j<P;j++){
     if(!(mode==='book'||(mode==='spread'?j>>1===i>>1:j===i))){pg.push({});continue}
-    const e=await tlFor(b,j),o=!!(b.objs[j]||[]).length,C=e?e.c:b.pages[j]?24:0;
+    const e=await tlFor(b,j),C=e?e.c:b.pages[j]?24:0,ot=[];let R=0;
+    for(const o of b.objs[j]||[]){const d=o.k==='img'?.45:Math.min(4,Math.max(.6,.25+.05*(o.t||'').length));ot.push([R,d]);R+=d} // stickers & photos pop in, text writes itself (~20 letters a second)
+    const cap=mode==='book'?6:10;if(R>cap){ot.forEach(q=>{q[0]*=cap/R;q[1]*=cap/R});R=cap}
     if(e)rec=true;else if(C)old=true;
-    pg.push({a:C>0||o,e,C,o});
+    pg.push({a:C>0||R>0,e,C,ot,R});
   }
   const book=mode==='book',k=book?.07:.08,lo=book?2:4,hi=book?14:mode==='page'?20:24; // seconds of drawing: the changes set the pace
-  for(let s=0;2*s<P;s++){const sd=[pg[2*s],pg[2*s+1]].filter(p=>p&&p.a);if(!sd.length)continue;const C=sd.reduce((a,p)=>a+p.C,0);list.push({s,C,o:sd.some(p=>p.o),d:C?Math.min(hi,Math.max(lo,C*k)):0})}
+  for(let s=0;2*s<P;s++){const sd=[pg[2*s],pg[2*s+1]].filter(p=>p&&p.a);if(!sd.length)continue;const C=sd.reduce((a,p)=>a+p.C,0);list.push({s,C,r:sd.reduce((a,p)=>a+p.R,0),d:C?Math.min(hi,Math.max(lo,C*k)):0})}
   const sum=list.reduce((a,x)=>a+x.d,0);if(book&&sum>50)list.forEach(x=>{if(x.d)x.d=Math.max(1.2,x.d*50/sum)}); // a whole notebook: about a minute
   if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
   try{await document.fonts.load('700 48px "Bricolage Grotesque"')}catch(x){}
@@ -7443,7 +7452,7 @@ async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i)
 function tlPlan(S){ // the acts, in seconds: closed, the cover opens, then each spread – turn to it (the camera steps back first), draw, stickers & co., a pause – and the end
   const A=[];let t=0,at=0;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
   add('in',.8,0);add('open',1.2,0);
-  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.o)add('rev',.7,at);add('hold',.5,at)}
+  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.r)add('rev',x.r+.7,at);add('hold',.5,at)}
   add('end',3.2,at);return {A,total:t};
 }
 function tlBack(){ // the background, the same in every frame
@@ -7483,7 +7492,8 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
   async function load(s){ // spread s: each page finished (fin) and, if it draws, blank (start) + its ink so far; the frames in drawing order
     const sd=await Promise.all([2*s,2*s+1].map(async j=>{
       if(j>=S.P)return null;const p=S.pg[j],x={a:!!p.a,fin:await pic(j,true)};
-      if(x.a){x.start=await pic(j,false);x.ink=cnv(W,H);x.ix=x.ink.getContext('2d');x.fr=p.e?await tlFrames(p.e):[];
+      if(x.a){x.start=await pic(j,false);x.ink=cnv(W,H);x.ix=x.ink.getContext('2d');x.fr=p.e?await tlFrames(p.e):[];x.R=p.R;
+        if(p.R){x.ot=p.ot;x.ob=await Promise.all(b.objs[j].map(async o=>({o,im:o.k==='img'?await imgOf(o.src):null})));x.ov=cnv(W,H);x.tmp=cnv(W,H);x.oi=0} // stickers & co.: the ones in place, the one appearing
         if(!x.fr.length&&b.pages[j]){const im=await imgOf(b.pages[j]),hh=Math.ceil(H/24);for(let y=0;y<H;y+=hh)x.fr.push({x:0,y,w:W,h:Math.min(hh,H-y),c:1,im})}} // drawn before it was recorded: it reveals itself
       return x}));
     const M=[];sd.forEach(x=>x&&x.a&&x.fr.forEach(f=>M.push({x,f})));
@@ -7503,10 +7513,13 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
   function reset(){cache.forEach(drop);cache=new Map();ai=0;cam=null}
   function board(x0){g.fillStyle=BE;g.fillRect(x0,-HM,W+m,2*HM);g.fillStyle=BD;g.fillRect(x0<0?x0+3:0,-HM+3,W+m-3,2*HM-6)}
   function stack(n,dir){if(n<1)return;const e=W*Math.min(.018,.0011*n),x=dir>0?W:-W-e;g.fillStyle='#e7e2d5';g.fillRect(x,-H/2+4,e,H-8);g.fillStyle='rgba(120,110,90,.35)';g.fillRect(dir>0?x+e-1.5:x,-H/2+4,1.5,H-8)}
-  function page(x,st,X,rv){ // a page lying flat: finished (st 2), blank (0) or drawing (1; rv: stickers & co. fading in)
+  async function page(x,st,X,tt){ // a page lying flat: finished (st 2), blank (0) or drawing (1; tt: seconds into its stickers & co.)
     if(!x)return;if(!x.a||st===2){g.drawImage(x.fin,X,-H/2,W,H);return}
     g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;g.drawImage(x.ink,X,-H/2,W,H);
-    if(rv>0){const a=g.globalAlpha;g.globalAlpha=a*rv;g.drawImage(x.fin,X,-H/2,W,H);g.globalAlpha=a}
+    if(!x.ob||tt==null)return;const ob=x.ob,ot=x.ot;
+    while(x.oi<ob.length&&tt>=ot[x.oi][0]+ot[x.oi][1]){await paintObj(x.ov.getContext('2d'),ob[x.oi].o,1,ob[x.oi].im);x.oi++} // in place: drawn once
+    g.drawImage(x.ov,X,-H/2,W,H);const k=x.oi;
+    if(k<ob.length&&tt>ot[k][0]){const c=x.tmp.getContext('2d');c.clearRect(0,0,W,H);await paintObj(c,ob[k].o,(tt-ot[k][0])/ot[k][1],ob[k].im);g.drawImage(x.tmp,X,-H/2,W,H)} // appearing now
   }
   function leaf(img,back,th,fw,fh){ // a leaf turning over the spine, seen from above (th: 0 flat on the right … π flat on the left), in strips for its perspective
     const n=28,c=Math.cos(th),sn=Math.sin(th),D=H*3,iw=img.width,ih=img.height,X=[],Y=[];
@@ -7528,9 +7541,13 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
     if(a.k==='draw'||a.k==='rev'){const goal=a.k==='rev'?Infinity:sp.C*Math.min(1,Math.max(0,(t-a.t0-.4)/(a.t1-a.t0-.4-1/TLV.fps)));
       while(sp.j<sp.M.length&&(sp.M[sp.j].f.c===0||sp.done+sp.M[sp.j].f.c<=goal+1e-6))await step(sp)}
     // the camera: the closed book, the open spread, or the page being drawn – it glides from one to the next
-    const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0);let tg=SPR;
+    const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0),R0=sp.sd[0]&&sp.sd[0].a?sp.sd[0].R:0,tr=t-a.t0-.4;let tg=SPR; // tr: the camera gets there first
     if(a.k==='in')tg=CL;
-    else if(/draw|rev|hold/.test(a.k)||(a.k==='end'&&S.mode==='page')){if(sides.length===1)tg=SD[sides[0]];else if(a.k==='draw'&&!sp.many&&sp.M.length)tg=SD[sp.sd.indexOf(sp.last||sp.M[0].x)]}
+    else if(/draw|rev|hold/.test(a.k)||(a.k==='end'&&S.mode==='page')){
+      if(sides.length===1)tg=SD[sides[0]];
+      else if(a.k==='draw'&&!sp.many&&sp.M.length)tg=SD[sp.sd.indexOf(sp.last||sp.M[0].x)];
+      else if(a.k==='rev')tg=SD[tr<R0?0:1]; // left page's stickers & co. first, then the right page's
+    }
     if(!cam)cam={...tg};else{const al=.13;cam.x+=(tg.x-cam.x)*al;cam.y+=(tg.y-cam.y)*al;cam.k*=Math.pow(tg.k/cam.k,al)}
     const fi=a.k==='in'?ez(Math.min(1,t/.45)):1,k=cam.k*(.94+.06*fi);
     g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
@@ -7539,13 +7556,13 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
     g.drawImage(SHD.c,x0-SHD.m,-HM-SHD.m,W+m-x0+2*SHD.m,2*HM+2*SHD.m);
     if(a.k==='in'){g.drawImage(S.cover,0,-HM,W+m,2*HM);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,-HM,m,2*HM)} // closed, with its hinge
     else{
-      const Fi=pre?a.o+(F-a.o)*ez(v):F,rv=a.k==='rev'?u:0;
-      board(0);stack(S.P-2*Fi-2,1);page(sp.sd[1],st(F),0,rv);
+      const Fi=pre?a.o+(F-a.o)*ez(v):F,rv=a.k==='rev';
+      board(0);stack(S.P-2*Fi-2,1);await page(sp.sd[1],st(F),0,rv?tr-R0:null);
       if(a.k==='open'){
         if(!CB){CB=cnv(W+m,2*HM);const x=CB.getContext('2d'),p0=sp.sd[0];x.fillStyle=BD;x.fillRect(0,0,W+m,2*HM);if(p0)x.drawImage(p0.a?p0.start:p0.fin,m,m,W,H)} // the inside of the cover, with the first page
         leaf(th<Math.PI/2?S.cover:CB,th>=Math.PI/2,th,W+m,2*HM);
       }else{
-        board(-W-m);stack(2*Fi,-1);page((pre||sp).sd[0],st(pre?a.o:F),-W,rv);g.fillStyle=SPN;g.fillRect(-W*.06,-H/2,W*.12,H);
+        board(-W-m);stack(2*Fi,-1);await page((pre||sp).sd[0],st(pre?a.o:F),-W,rv?tr:null);g.fillStyle=SPN;g.fillRect(-W*.06,-H/2,W*.12,H);
         if(pre){const fr=pre.sd[1],bk=sp.sd[0];leaf(th<Math.PI/2?fr.fin:bk.a?bk.start:bk.fin,th>=Math.PI/2,th,W,H)} // forwards only: the next leaf turns over
       }
     }

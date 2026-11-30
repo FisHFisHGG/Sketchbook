@@ -160,6 +160,24 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-turn-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')))}
   await A.click('#tl-x');
 
+  // ======== text writes itself letter by letter, stickers & photos pop in one by one (not all at once)
+  const wr=await A.evaluate(async()=>{
+    const c=document.createElement('canvas');c.width=120;c.height=120;const g0=c.getContext('2d');g0.fillStyle='#e0203a';g0.beginPath();g0.arc(60,60,55,0,7);g0.fill();
+    cur.objs[0]=[{k:'note',c:'transparent',tc:'#101820',fm:'sans',b:1,i:0,al:'left',t:'Hello from my sketchbook',x:80,y:120,w:740,h:200,f:64,r:0},{k:'img',src:c.toDataURL(),x:330,y:700,w:240,h:240,r:0}];persist();
+    const S=await tlSrc(cur,0,'page'),T=tlPlan(S),rv=T.A.find(a=>a.k==='rev'),cv2=document.createElement('canvas');cv2.width=270;cv2.height=480;const g=cv2.getContext('2d'),P=tlPlayer(S,g,.25);
+    const dark=()=>{const d=g.getImageData(0,0,270,480).data;let n=0,r=0;for(let i=0;i<d.length;i+=4){if(d[i]<70&&d[i+1]<70&&d[i+2]<70)n++;if(d[i]>180&&d[i+1]<80&&d[i+2]<100)r++}return [n,r]};
+    const at=[rv.t0+.05,rv.t0+.5,rv.t0+1,rv.t1-.05],out=[],urls=[];let f=0;
+    for(const t of at){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);out.push(dark());urls.push(cv2.toDataURL('image/jpeg',.8))}
+    return {acts:T.A.map(a=>a.k).join(' '),d:rv.t1-rv.t0,R:S.pg[0].R,out,urls}});
+  const tx=wr.out.map(q=>q[0]),rd=wr.out.map(q=>q[1]);
+  ok(/in open rev hold end/.test(wr.acts)&&wr.d>1.5,'a page with a text box and a sticker: the video gives them '+wr.d.toFixed(1)+' s ('+wr.acts+')');
+  const pw=await A.evaluate(async()=>{const o=cur.objs[0][0],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),n=[];
+    for(const p of [0,.25,.5,.75,.99,1]){g.clearRect(0,0,W,H);await paintObj(g,o,p);const d=g.getImageData(0,0,W,H).data;let k=0;for(let i=3;i<d.length;i+=4)if(d[i]>128)k++;n.push(k)}return n});
+  ok(pw[0]===0&&pw.slice(1).every((v,k)=>v>pw[k])&&Math.abs(pw[4]-pw[5])<pw[5]*.05,'the text writes itself letter by letter: '+pw.join(' → ')+' pixels of letters as it goes');
+  ok(tx[3]>tx[1],'… and in the video ('+tx.join(' → ')+' dark pixels)');
+  ok(rd[1]===0&&rd[3]>200,'the sticker pops in after the text, on its own ('+rd.join(' → ')+' red pixels)');
+  if(SHOTS)wr.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-write-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+
   // ======== phones: the window fits
   for(const w of [390,360]){
     await A.setViewportSize({width:w,height:780});await A.evaluate(()=>{cur.cs=0;showBrowse(cur)});await A.waitForFunction(()=>!flipping&&cs===0,null,{timeout:15000});await A.waitForTimeout(300);
