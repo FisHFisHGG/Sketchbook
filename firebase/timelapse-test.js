@@ -160,6 +160,34 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-turn-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')))}
   await A.click('#tl-x');
 
+  // ======== a line is drawn along its path, as the pen went – not all at once
+  await A.evaluate(()=>showEditor(2));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
+  await stroke(A,.1,.5,.9,.5,30);
+  await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1200);
+  const ln=await A.evaluate(async()=>{
+    const e=await tlFor(cur,2),fr=await tlFrames(e);
+    const run=async()=>{ // the line in the video at 30 %, 60 % and the end of the drawing: how far along it is
+      const S=await tlSrc(cur,2,'page'),T=tlPlan(S),dr=T.A.find(a=>a.k==='draw');
+      const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d'),P=tlPlayer(S,g,.25);
+      const dk=d=>(x,y)=>{const i=(y*270+x)*4;return d[i]<80&&d[i+1]<80&&d[i+2]<80};
+      const imgs=[],urls=[];let f=0;const ts=[dr.t0+.4+(dr.t1-dr.t0-.4)*.3,dr.t0+.4+(dr.t1-dr.t0-.4)*.6,dr.t1+.05];
+      for(const t of ts){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);imgs.push(dk(g.getImageData(0,0,270,480).data));urls.push(c.toDataURL('image/jpeg',.8))}
+      // the line's row (in the finished frame), then how far along it each frame has got – inside the page, away from the cover's edge
+      let ly=0,best=0;for(let y=60;y<440;y++){let n=0;for(let x=24;x<226;x++)if(imgs[2](x,y))n++;if(n>best){best=n;ly=y}}
+      const out=imgs.map(D=>{let lo=999,hi=-1,n=0;for(let y=ly-6;y<=ly+6;y++)for(let x=24;x<226;x++)if(D(x,y)){n++;if(x<lo)lo=x;if(x>hi)hi=x}return {lo,hi,n}});
+      const [l1,l2,l3]=out;return {f1:(l1.hi-l3.lo)/(l3.hi-l3.lo),f2:(l2.hi-l3.lo)/(l3.hi-l3.lo),n:out.map(o=>o.n),urls,d:dr.t1-dr.t0};
+    };
+    const a=await run();
+    // a recording from before paths were kept: the same line, without its path, sweeps in
+    const db=await idb();await new Promise(r=>{const t=db.transaction('kv','readwrite'),st=t.objectStore('kv');fr.forEach((x,k)=>{const y={...x};delete y.s;st.put(y,'tlf:'+e.id+':'+String(k).padStart(5,'0'))});t.oncomplete=r});
+    const b=await run();
+    return {s:fr.map(x=>!!(x.s&&x.s.p.length&&x.s.p[0].length>10&&x.s.l[0]>8)),a,b,urls:a.urls.concat(b.urls)}});
+  ok(ln.s.length===1&&ln.s[0],'a stroke keeps its path with its frame (the points, how wide)');
+  const prog=r=>r.n[0]>0&&r.f1>.1&&r.f1<.55&&r.f2>r.f1+.15&&r.f2<.9&&r.n[2]>r.n[1];
+  ok(prog(ln.a),'in the video the line is drawn along its path, as the pen went: '+Math.round(ln.a.f1*100)+'% of it, then '+Math.round(ln.a.f2*100)+'%, then all of it ('+ln.a.d.toFixed(1)+' s)');
+  ok(prog(ln.b),'a line recorded before paths were kept sweeps in instead of appearing at once: '+Math.round(ln.b.f1*100)+'%, '+Math.round(ln.b.f2*100)+'%, then all of it');
+  if(SHOTS)ln.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-line-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+
   // ======== text writes itself letter by letter, stickers & photos pop in one by one (not all at once)
   const wr=await A.evaluate(async()=>{
     const c=document.createElement('canvas');c.width=120;c.height=120;const g0=c.getContext('2d');g0.fillStyle='#e0203a';g0.beginPath();g0.arc(60,60,55,0,7);g0.fill();

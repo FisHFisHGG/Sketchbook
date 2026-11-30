@@ -735,12 +735,29 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #ed .bar.bot.ed>#tbar,#ed .bar.bot.ed>#sbar,#ed .bar.bot.ed>#obar{width:auto;align-self:center;max-width:100%;padding:5px 8px;border-radius:22px;background:var(--fb);border:1px solid var(--fbl);box-shadow:0 10px 26px -12px var(--sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ed #obar{flex-wrap:wrap;justify-content:center}
 #ed .bar.bot.ed>#tbar,#ed .bar.bot.ed>#sbar,#ed .bar.bot.ed>#obar{order:-1} /* above the tools: the tools always stay in the same place, at the bottom */
+#ed .bar.bot.ed>#tbar{justify-content:center;row-gap:4px}#t-font{flex:0 1 auto;min-width:60px} /* the text bar fits the screen: the font list gives way first */
+@media (max-width:440px){#ed #tbar{gap:3px;padding:4px 5px}#ed #tbar .grp{gap:1px}#ed #tbar .ib.i{width:34px;height:34px;min-width:34px;min-height:34px}#t-font{max-width:88px;padding:4px 5px}#t-sz{min-width:24px}}
+@media (max-width:330px){#ed .bar.bot.ed>#tbar{flex-wrap:wrap}} /* never cut off: a very narrow screen gets two rows */
 #t-col .csw{display:block;width:22px;height:22px;border-radius:50%;background:var(--c,#222);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 1px var(--line)}
 /* menus open upwards above the tools, as floating cards (in the middle; a tool's menu over its tool) */
 #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{top:auto;bottom:calc(100% + 8px);left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 16px));max-height:min(66vh,calc(var(--vvh,100dvh) - 150px));border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px -16px rgba(0,0,0,.55);animation:popup .16s ease-out}
 #ed #tsheet{width:min(372px,calc(100vw - 16px));overflow:auto;padding:12px 14px 14px;transform:none}
 @keyframes popup{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){#ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{animation:none}}
+/* A phone turned sideways (little height, lots of width): the tools, the text bar and the object buttons move to a column on the
+   right, so the page keeps the whole height; the menus open to the left of that column. (After the rules above, which it changes.) */
+@media (max-height:500px) and (orientation:landscape){
+  #ed{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  #ed>.bar:not(.bot){grid-column:1/-1}
+  #ed>#main{grid-column:1;grid-row:2}
+  #ed>.bar.bot.ed{grid-column:2;grid-row:2;justify-content:safe center;align-items:center;gap:6px;width:270px;padding:4px 10px 8px 2px;overflow-y:auto}
+  #ed .bar.bot.ed>.row{width:auto;max-width:100%}
+  #ed .bar.bot.ed>#tbar{flex-wrap:wrap}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
+  #ed #tbar .ib.i,#ed #obar .ib.i{width:36px;height:36px;min-width:36px;min-height:36px}#t-font{max-width:96px;min-height:34px;padding:3px 6px}
+  #ed .dock,#ed .dock #tools{flex-wrap:wrap;justify-content:center}#ed .dock{max-width:100%;gap:2px}#ed .dock #tools{display:contents} /* the tools and + wrap together, two rows */.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}.dock{padding:4px;border-radius:24px}.dsep{display:none}
+  #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:8px;right:auto;transform:none;width:min(520px,calc(100vw - 300px));max-height:calc(var(--vvh,100dvh) - 62px)}
+  #ed #tsheet{width:min(372px,calc(100vw - 300px))}
+}
 #tsheet .sh-top{margin-bottom:6px}#tsheet .sh-top strong{font-size:1.08em}
 #tsheet .ib.i{min-width:36px;min-height:36px}
 .tsec{margin:4px 0 8px}
@@ -1737,7 +1754,8 @@ function histCompact(now){ // → the rectangle the last change touched (the tim
    each change, so recording costs almost nothing while you draw. Nothing goes to the cloud.
    tl:<P2><notebook id> = [{id, h: the page picture it ends with (tlHash), i: the page's place (a hint), n: frames,
      c: changes, z: bytes, u: last change, w, ht: page size}]
-   tlf:<id>:<00000> = {x, y, w, h, c: the changes it covers (0 = the page as it already was), t: when (ms), b: Blob}
+   tlf:<id>:<00000> = {x, y, w, h, c: the changes it covers (0 = the page as it already was), t: when (ms), b: Blob,
+     s: the strokes in it – {p: [Int16Array x,y,x,y…], l: [how wide]} – so the video draws each line along its path}
    A page finds its timelapse by its picture (pages move when others are added); a page changed on another device goes on
    with a full frame. Long drawings: every change up to 600 frames, then one frame for 2, 4, 8… changes (still exact – its
    rectangle covers all of them). Up to 200 MB in all on the device: the oldest go first. */
@@ -1758,7 +1776,7 @@ const tlStride=n=>n<600?1:1<<Math.min(9,((n-600)/300|0)+1);
 const rUnion=(a,b)=>{if(!a)return b;if(!b)return a;const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,w:Math.max(a.x+a.w,b.x+b.w)-x,h:Math.max(a.y+a.h,b.y+b.h)-y}};
 function tlStart(){ // the editor opened a page: find its timelapse (a new one starts at its first change)
   TLS=null;if(pi<0||!cur||cur._guest||cur._view)return;
-  const b=cur,i=pi,h=tlHash(b.pages[i]),S={b,i,h,e:null,key:false,kf:null,kc:0,base:null,pend:null,pc:0,nn:0,q:null};TLS=S;
+  const b=cur,i=pi,h=tlHash(b.pages[i]),S={b,i,h,e:null,key:false,kf:null,kc:0,base:null,pend:null,pc:0,nn:0,q:null,pp:null,pl:[],px:0};TLS=S;
   S.q=tlIdx(b.id).then(L=>{
     let e=h&&L.find(x=>x.h===h&&x.w===W&&x.ht===H);
     if(!e&&h){const hs=new Set(b.pages.map(tlHash));e=L.find(x=>x.i===i&&!hs.has(x.h)&&x.w===W&&x.ht===H);S.key=!!e} // changed on another device: go on from how it looks now
@@ -1766,33 +1784,40 @@ function tlStart(){ // the editor opened a page: find its timelapse (a new one s
     S.e=e||null;
   }).catch(e=>console.warn('timelapse',e));
 }
+function tlPts(P){ // a stroke just ended: keep its path (whole pixels, points ≥2 px apart) and how wide to reveal it
+  const S=TLS;if(!S||tool==='shape'||!P.length)return;
+  const a=[];let lx=-9,ly=-9,mw=0;
+  for(const q of P){mw=Math.max(mw,wd(q.p==null?.5:q.p));const x=Math.round(q.x),y=Math.round(q.y);if(!a.length||Math.abs(x-lx)+Math.abs(y-ly)>=2){a.push(x,y);lx=x;ly=y}}
+  S.pp={a:Int16Array.from(a),l:Math.round(mw*1.4+8)};
+}
 function tlRec(r){ // r: the rectangle the last change touched – keep it as it looks now
-  const S=TLS;if(!S||!r||cur!==S.b||pi!==S.i)return;
+  const S=TLS;if(!S||cur!==S.b||pi!==S.i)return;const q=S.pp;S.pp=null;if(!r)return;
+  if(q)S.pl.push(q);else S.px=1; // a change without a path (fill, undo, a moved selection…) shows at once
   S.pend=rUnion(S.pend,r);S.pc++;
   if(S.pc>=tlStride((S.e?S.e.n:0)+S.nn))tlOut(S); // long drawings: one frame for several changes
 }
 function tlOut(S){
-  if(!S.pend)return;const R=S.pend,c=inkCrop(R),n=S.pc,t=Date.now();S.pend=null;S.pc=0;S.nn++;
-  S.q=S.q.then(()=>tlPut(S,c,R,n,t)).catch(e=>console.warn('timelapse',e));
+  if(!S.pend)return;const R=S.pend,c=inkCrop(R),n=S.pc,t=Date.now(),st=S.px||!S.pl.length?null:{p:S.pl.map(q=>q.a),l:S.pl.map(q=>q.l)};S.pend=null;S.pc=0;S.nn++;S.pl=[];S.px=0;
+  S.q=S.q.then(()=>tlPut(S,c,R,n,t,st)).catch(e=>console.warn('timelapse',e));
 }
-async function tlPut(S,c,R,n,t){
+async function tlPut(S,c,R,n,t,st){
   if(!S.e){S.e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),h:'',i:S.i,n:0,c:0,z:0,u:0,w:W,ht:H};(await tlIdx(S.b.id)).push(S.e)}
   if(S.kf){const k=S.kf;S.kf=null;if(S.key)await tlBlob(S.e,k,{x:0,y:0,w:W,h:H},0,t-1)}
-  await tlBlob(S.e,c,R,n,t);S.e.h=S.h;S.e.i=S.i;S.e.u=Date.now();tlIdxSoon(S.b.id);
+  await tlBlob(S.e,c,R,n,t,st);S.e.h=S.h;S.e.i=S.i;S.e.u=Date.now();tlIdxSoon(S.b.id);
 }
-async function tlBlob(e,c,R,n,t){
+async function tlBlob(e,c,R,n,t,st){
   const bl=await new Promise(r=>{try{c.toBlob(r,'image/webp',.9)}catch(x){r(null)}});if(!bl)return;
-  await idbSet('tlf:'+e.id+':'+String(e.n).padStart(5,'0'),{x:R.x,y:R.y,w:R.w,h:R.h,c:n,t,b:bl});e.n++;e.c+=n;e.z+=bl.size;
+  await idbSet('tlf:'+e.id+':'+String(e.n).padStart(5,'0'),{x:R.x,y:R.y,w:R.w,h:R.h,c:n,t,b:bl,...(st?{s:st}:{})});e.n++;e.c+=n;e.z+=bl.size;
 }
 function tlCatch(now,bx){ // histAdd: a new change starts – keep the one before it (bx: from the undo history)
   const S=TLS;if(!S)return;
   if(!S.kc){S.kc=1;S.kf=inkCrop({x:0,y:0,w:W,h:H})} // the page before its first change (kept only if needed)
   if(S.base){bx=diffBox(S.base,now);S.base=null}
-  if(bx)tlRec(bx);
+  tlRec(bx);
 }
 function tlFlush(){ // keep what changed since the last frame (before undo, leaving the page, layers, the app going to the background)
   const S=TLS;if(!S)return;const t=hist[hist.length-1],b=S.base||(t instanceof ImageData?t:null);
-  if(b){const now=ctx.getImageData(0,0,W,H),bx=diffBox(b,now);S.base=now;if(bx)tlRec(bx)}
+  if(b){const now=ctx.getImageData(0,0,W,H),bx=diffBox(b,now);S.base=now;tlRec(bx)}
   tlOut(S);
 }
 function tlArea(st){ // undo / redo: the rectangle the step will change
@@ -2714,7 +2739,7 @@ function end(e){
   const n=pts.length;
   if(!asst&&tool!=='hl'&&tool!=='shape'&&n>=2&&optOf(tool).tip!=='chisel'){const g=sl?slx:ctx;style(g);g.globalAlpha=sl?1:al();g.lineWidth=wd(pts[n-1].p);const a=mid(pts[n-2],pts[n-1]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(pts[n-1].x,pts[n-1].y);g.stroke();g.globalAlpha=1}
   if(!asst)slFlush();
-  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
+  tlPts(pts);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
 }
 cv.addEventListener('pointerup',end);
 cv.addEventListener('pointercancel',end);
@@ -2902,6 +2927,7 @@ function fillTs(){
 function placeTS(){ // over the button it opens from, kept inside the screen
   const t=$('#tsheet'),a=TS.a;if(!a||t.classList.contains('hidden'))return;
   const bar=t.parentElement.getBoundingClientRect(),r=a.getBoundingClientRect(),w=t.offsetWidth;
+  if(getComputedStyle(t).position==='fixed'){t.style.left=Math.round(Math.max(8,bar.left-w-8))+'px';return} // phone sideways: left of the tools' column
   const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
   t.style.left=Math.round(x-bar.left)+'px';
 }
@@ -7417,7 +7443,8 @@ async function buildPdf(canvases){
 /* ----- Timelapse video (Update 20; the notebook opens, Update 21): a short vertical video (1080×1920, 30 fps, MP4) for TikTok,
    Reels and Shorts, made on the device. The notebook lies closed, its cover opens, the pages turn – only forwards – to the
    drawn pages, the camera moves in on the page being drawn and the drawing comes back at an even pace (the recorded
-   rectangles; the two pages of a spread in the order they were drawn), then stickers and photos pop in one by one and text
+   rectangles, each line drawn along the path the pen took – older recordings sweep in; the two pages of a spread in the order
+   they were drawn), then stickers and photos pop in one by one and text
    writes itself letter by letter, and at the end
    “Made with Foliet Sketchbook”. It shows one page, the two open pages, or the whole notebook: every spread with a drawing, in
    order – a page changed later is drawn in full when its turn comes, so the book never turns back. A page drawn before it was
@@ -7432,6 +7459,21 @@ async function tlFor(b,i){ // this page's timelapse (the open page: what was dra
 }
 async function tlFrames(e){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv'),r=t.objectStore('kv').getAll(IDBKeyRange.bound('tlf:'+e.id+':','tlf:'+e.id+':￿'));t.oncomplete=()=>res(r.result||[]);t.onerror=()=>rej(t.error)})}
 let TLLOGO=null;
+function tlLen(f){ // how much a change weighs in the video's pace: a stroke by its length (the pen's speed stays even)
+  if(!f.s){if(f.c===1&&!f.im){f.len=Math.max(f.w,f.h);return Math.max(30,f.len)}return f.c?50*f.c:0} // one change without a path (older recordings, fill, undo): it sweeps in
+  let L=0;
+  for(const a of f.s.p)for(let i=2;i<a.length;i+=2)L+=Math.hypot(a[i]-a[i-2],a[i+1]-a[i-1]);
+  f.len=Math.max(1,L);return Math.max(30,L);
+}
+function tlPath(c,f,d){ // the strokes of frame f, as thick round lines, up to d pixels along them (in f's own corner)
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle='#000';let acc=0;
+  for(let s=0;s<f.s.p.length&&acc<d;s++){
+    const a=f.s.p[s];c.lineWidth=f.s.l[s];c.beginPath();c.moveTo(a[0]-f.x,a[1]-f.y);c.lineTo(a[0]-f.x+.01,a[1]-f.y);
+    for(let i=2;i<a.length;i+=2){const dx=a[i]-a[i-2],dy=a[i+1]-a[i-1],e=Math.hypot(dx,dy);
+      if(acc+e>=d){const k=e?(d-acc)/e:1;c.lineTo(a[i-2]-f.x+dx*k,a[i-1]-f.y+dy*k);acc=d;break}acc+=e;c.lineTo(a[i]-f.x,a[i+1]-f.y)}
+    c.stroke();
+  }
+}
 async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i), 'spread' (its two pages) or 'book' (the whole notebook)
   const P=b.pages.length,pg=[],list=[];let rec=false,old=false;
   for(let j=0;j<P;j++){
@@ -7442,7 +7484,7 @@ async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i)
     if(e)rec=true;else if(C)old=true;
     pg.push({a:C>0||R>0,e,C,ot,R});
   }
-  const book=mode==='book',k=book?.07:.08,lo=book?2:4,hi=book?14:mode==='page'?20:24; // seconds of drawing: the changes set the pace
+  const book=mode==='book',k=book?.09:.12,lo=book?2:4,hi=book?14:mode==='page'?24:28; // seconds of drawing: the changes set the pace
   for(let s=0;2*s<P;s++){const sd=[pg[2*s],pg[2*s+1]].filter(p=>p&&p.a);if(!sd.length)continue;const C=sd.reduce((a,p)=>a+p.C,0);list.push({s,C,r:sd.reduce((a,p)=>a+p.R,0),d:C?Math.min(hi,Math.max(lo,C*k)):0})}
   const sum=list.reduce((a,x)=>a+x.d,0);if(book&&sum>50)list.forEach(x=>{if(x.d)x.d=Math.max(1.2,x.d*50/sum)}); // a whole notebook: about a minute
   if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
@@ -7496,26 +7538,42 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
         if(p.R){x.ot=p.ot;x.ob=await Promise.all(b.objs[j].map(async o=>({o,im:o.k==='img'?await imgOf(o.src):null})));x.ov=cnv(W,H);x.tmp=cnv(W,H);x.oi=0} // stickers & co.: the ones in place, the one appearing
         if(!x.fr.length&&b.pages[j]){const im=await imgOf(b.pages[j]),hh=Math.ceil(H/24);for(let y=0;y<H;y+=hh)x.fr.push({x:0,y,w:W,h:Math.min(hh,H-y),c:1,im})}} // drawn before it was recorded: it reveals itself
       return x}));
-    const M=[];sd.forEach(x=>x&&x.a&&x.fr.forEach(f=>M.push({x,f})));
+    const M=[];sd.forEach(x=>x&&x.a&&x.fr.forEach(f=>M.push({x,f,w:tlLen(f)})));
     if(M.every(q=>q.f.t))M.sort((p,q)=>p.f.t-q.f.t); // both pages as they were drawn (older recordings: left, then right)
     let runs=0;M.forEach((q,k)=>{if(!k||q.x!==M[k-1].x)runs++});
-    return {sd,M,C:M.reduce((a,q)=>a+q.f.c,0),many:runs>4,j:0,done:0,q:[],last:null};
+    return {sd,M,Wt:M.reduce((a,q)=>a+q.w,0),many:runs>4,j:0,k:0,done:0,q:[],last:null};
   }
   const need=s=>{if(!cache.has(s))cache.set(s,load(s));return cache.get(s)};
-  const drop=p=>p.then(sp=>{sp.q.forEach(x=>x.then(i=>i&&i.close&&i.close()));sp.q=[]});
+  const drop=p=>p.then(sp=>{sp.q.forEach(x=>x.then(i=>i&&i.close&&i.close()));sp.q=[];sp.sd.forEach(x=>{if(x&&x.cur){x.cur.im&&x.cur.im.close&&x.cur.im.close();x.cur=null}})});
   const later=s=>{const x=S.list.find(x=>x.s>s);return x?x.s:-1};
   const dec=q=>q.f.im?Promise.resolve(null):createImageBitmap(q.f.b).catch(()=>null);
-  const want=sp=>{while(sp.q.length<16&&sp.j+sp.q.length<sp.M.length)sp.q.push(dec(sp.M[sp.j+sp.q.length]))};
-  async function step(sp){
-    want(sp);const q=sp.M[sp.j++],f=q.f,im=await sp.q.shift(),ix=q.x.ix;want(sp);ix.clearRect(f.x,f.y,f.w,f.h);
-    if(f.im)ix.drawImage(f.im,f.x,f.y,f.w,f.h,f.x,f.y,f.w,f.h);else if(im){ix.drawImage(im,f.x,f.y);im.close&&im.close()}sp.done+=f.c;sp.last=q.x;
+  const want=sp=>{while(sp.q.length<16&&sp.k<sp.M.length)sp.q.push(dec(sp.M[sp.k++]))};
+  const take=async sp=>{want(sp);const im=await sp.q.shift();want(sp);return im};
+  async function step(sp){ // the next change, in full
+    const q=sp.M[sp.j++],f=q.f,c=q.x.cur,im=c&&c.f===f?c.im:await take(sp),ix=q.x.ix;q.x.cur=null;ix.clearRect(f.x,f.y,f.w,f.h);
+    if(f.im)ix.drawImage(f.im,f.x,f.y,f.w,f.h,f.x,f.y,f.w,f.h);else if(im){ix.drawImage(im,f.x,f.y);im.close&&im.close()}sp.done+=q.w;sp.last=q.x;
+  }
+  async function upto(sp,goal){ // every change up to goal; a stroke that is only partly there is drawn along its path (cur)
+    while(sp.j<sp.M.length){
+      const q=sp.M[sp.j];
+      if(q.f.c&&sp.done+q.w>goal+1e-6){if(q.f.len&&goal>sp.done){const x=q.x;if(!x.cur||x.cur.f!==q.f)x.cur={f:q.f,im:await take(sp)};x.cur.d=(goal-sp.done)/q.w*q.f.len;sp.last=x}break}
+      await step(sp);
+    }
+  }
+  let T1=null,T2=null;
+  function partial(x,X){ // a stroke being drawn: the page so far, with the new picture only where the pen has been (without a path: a sweep along its longer side)
+    const c=x.cur,f=c.f,w=f.w,h=f.h,m=k=>{if(f.s)tlPath(k,f,c.d);else{k.fillStyle='#000';if(w>=h)k.fillRect(0,0,c.d,h);else k.fillRect(0,0,w,c.d)}};if(!T1){T1=cnv(W,H);T2=cnv(W,H)}
+    const a=T1.getContext('2d'),u=T2.getContext('2d');
+    a.clearRect(0,0,w,h);a.drawImage(c.im,0,0);a.globalCompositeOperation='destination-in';m(a);a.globalCompositeOperation='source-over';
+    u.clearRect(0,0,w,h);u.drawImage(x.ink,f.x,f.y,w,h,0,0,w,h);u.globalCompositeOperation='destination-out';m(u);u.globalCompositeOperation='source-over';u.drawImage(T1,0,0,w,h,0,0,w,h);
+    g.drawImage(x.start,f.x,f.y,w,h,X+f.x,f.y-H/2,w,h);g.drawImage(T2,0,0,w,h,X+f.x,f.y-H/2,w,h);
   }
   function reset(){cache.forEach(drop);cache=new Map();ai=0;cam=null}
   function board(x0){g.fillStyle=BE;g.fillRect(x0,-HM,W+m,2*HM);g.fillStyle=BD;g.fillRect(x0<0?x0+3:0,-HM+3,W+m-3,2*HM-6)}
   function stack(n,dir){if(n<1)return;const e=W*Math.min(.018,.0011*n),x=dir>0?W:-W-e;g.fillStyle='#e7e2d5';g.fillRect(x,-H/2+4,e,H-8);g.fillStyle='rgba(120,110,90,.35)';g.fillRect(dir>0?x+e-1.5:x,-H/2+4,1.5,H-8)}
   async function page(x,st,X,tt){ // a page lying flat: finished (st 2), blank (0) or drawing (1; tt: seconds into its stickers & co.)
     if(!x)return;if(!x.a||st===2){g.drawImage(x.fin,X,-H/2,W,H);return}
-    g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;g.drawImage(x.ink,X,-H/2,W,H);
+    g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;g.drawImage(x.ink,X,-H/2,W,H);if(x.cur)partial(x,X);
     if(!x.ob||tt==null)return;const ob=x.ob,ot=x.ot;
     while(x.oi<ob.length&&tt>=ot[x.oi][0]+ot[x.oi][1]){await paintObj(x.ov.getContext('2d'),ob[x.oi].o,1,ob[x.oi].im);x.oi++} // in place: drawn once
     g.drawImage(x.ov,X,-H/2,W,H);const k=x.oi;
@@ -7538,8 +7596,7 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
     if(nx>=0)need(nx); // the next spread gets ready ahead
     for(const [s,p] of cache)if(s!==F&&s!==nx&&!(pre&&s===a.o)){drop(p);cache.delete(s)} // spreads gone by: let their pictures go
     const st=s=>s<F?2:s>F?0:a.k==='draw'||a.k==='rev'?1:a.k==='hold'||a.k==='end'?2:0;
-    if(a.k==='draw'||a.k==='rev'){const goal=a.k==='rev'?Infinity:sp.C*Math.min(1,Math.max(0,(t-a.t0-.4)/(a.t1-a.t0-.4-1/TLV.fps)));
-      while(sp.j<sp.M.length&&(sp.M[sp.j].f.c===0||sp.done+sp.M[sp.j].f.c<=goal+1e-6))await step(sp)}
+    if(a.k==='draw'||a.k==='rev')await upto(sp,a.k==='rev'?Infinity:sp.Wt*Math.min(1,Math.max(0,(t-a.t0-.4)/(a.t1-a.t0-.4-1/TLV.fps))));
     // the camera: the closed book, the open spread, or the page being drawn – it glides from one to the next
     const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0),R0=sp.sd[0]&&sp.sd[0].a?sp.sd[0].R:0,tr=t-a.t0-.4;let tg=SPR; // tr: the camera gets there first
     if(a.k==='in')tg=CL;
