@@ -108,8 +108,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.evaluate(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.strokeStyle='#123';g.lineWidth=14;for(let k=0;k<8;k++){g.beginPath();g.moveTo(80,150+k*120);g.lineTo(820,200+k*110);g.stroke()}cur.pages[3]=c.toDataURL('image/webp',.85);persist()});
   await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);
   await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
-  await A.waitForFunction(()=>/reveals it from the top down/.test($('#tl-meta').textContent),null,{timeout:10000});
-  ok(await A.evaluate(()=>[...$('#tl-pages').children].map(x=>x.textContent+':'+x.getAttribute('aria-pressed')).join()==='Page 4:true,Pages 3–4:false,Whole notebook:false'&&/drawn before Foliet recorded/.test($('#tl-meta').textContent)),'a page drawn before recording: the editor’s button picks this page and makes a video that reveals it from the top down');
+  await A.waitForFunction(()=>/draws its lines one after another/.test($('#tl-meta').textContent),null,{timeout:10000});
+  ok(await A.evaluate(()=>[...$('#tl-pages').children].map(x=>x.textContent+':'+x.getAttribute('aria-pressed')).join()==='Page 4:true,Pages 3–4:false,Whole notebook:false'&&/drawn before Foliet recorded/.test($('#tl-meta').textContent)),'a page drawn before recording: the editor’s button picks this page and makes a video that draws its lines one after another');
   await A.click('#tl-go');await A.waitForFunction(()=>/Your video is ready/.test($('#tl-st').textContent),null,{timeout:120000});
   ok(true,'… and the video is made');
   await A.click('#tl-x');
@@ -185,8 +185,25 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(ln.s.length===1&&ln.s[0],'a stroke keeps its path with its frame (the points, how wide)');
   const prog=r=>r.n[0]>0&&r.f1>.1&&r.f1<.55&&r.f2>r.f1+.15&&r.f2<.9&&r.n[2]>r.n[1];
   ok(prog(ln.a),'in the video the line is drawn along its path, as the pen went: '+Math.round(ln.a.f1*100)+'% of it, then '+Math.round(ln.a.f2*100)+'%, then all of it ('+ln.a.d.toFixed(1)+' s)');
-  ok(prog(ln.b),'a line recorded before paths were kept sweeps in instead of appearing at once: '+Math.round(ln.b.f1*100)+'%, '+Math.round(ln.b.f2*100)+'%, then all of it');
+  ok(prog(ln.b),'a line recorded before paths were kept draws itself along its ink, from its start, instead of appearing at once: '+Math.round(ln.b.f1*100)+'%, '+Math.round(ln.b.f2*100)+'%, then all of it');
   if(SHOTS)ln.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-line-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
+
+  // ======== a page drawn before recording: its lines are drawn one after another, each from its start (not the page from the top down)
+  const fl=await A.evaluate(async()=>{
+    const k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.strokeStyle='#101418';x.lineWidth=14;x.lineCap='round';
+    x.beginPath();x.moveTo(120,350);x.lineTo(780,350);x.stroke();x.beginPath();x.moveTo(120,850);x.lineTo(780,850);x.stroke();cur.pages[6]=k.toDataURL('image/png');persist();
+    const S=await tlSrc(cur,6,'page'),T=tlPlan(S),dr=T.A.find(a=>a.k==='draw');
+    const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d'),P=tlPlayer(S,g,.25);
+    const dk=d=>(xx,y)=>{const i=(y*270+xx)*4;return d[i]<80&&d[i+1]<80&&d[i+2]<80};
+    const imgs=[],urls=[];let f=0;const span=dr.t1-dr.t0-.4,ts=[dr.t0+.4+span*.25,dr.t0+.4+span*.75,dr.t1+.05];
+    for(const t of ts){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);imgs.push(dk(g.getImageData(0,0,270,480).data));urls.push(c.toDataURL('image/jpeg',.8))}
+    const rows=[];for(let y=40;y<460;y++){let n=0;for(let xx=24;xx<246;xx++)if(imgs[2](xx,y))n++;rows.push([y,n])}
+    const top=rows.filter(r=>r[1]>40).map(r=>r[0]),y1=top[0],y2=top[top.length-1]; // the two lines' rows (top one, bottom one)
+    const ext=(D,y)=>{let lo=999,hi=-1;for(let yy=y-3;yy<=y+3;yy++)for(let xx=24;xx<246;xx++)if(D(xx,yy)){if(xx<lo)lo=xx;if(xx>hi)hi=xx}return {lo,hi}};
+    const full=ext(imgs[2],y1),fr=(D,y)=>{const e=ext(D,y);return e.hi<0?0:(e.hi-full.lo)/(full.hi-full.lo)};
+    return {a1:fr(imgs[0],y1),a2:fr(imgs[0],y2),b1:fr(imgs[1],y1),b2:fr(imgs[1],y2),lo0:ext(imgs[0],y1).lo-full.lo,urls}});
+  ok(fl.a1>.2&&fl.a1<.9&&fl.a2===0&&Math.abs(fl.lo0)<=3&&fl.b1>.97&&fl.b2>.2&&fl.b2<.9,'a page drawn before recording draws its lines one after another, each from where it begins: at ¼ the top line is '+Math.round(fl.a1*100)+'% drawn from its left end and the bottom one not started; at ¾ the top one is done and the bottom one '+Math.round(fl.b2*100)+'% drawn');
+  if(SHOTS)fl.urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-flood-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')));
 
   // ======== text writes itself letter by letter, stickers & photos pop in one by one (not all at once)
   const wr=await A.evaluate(async()=>{

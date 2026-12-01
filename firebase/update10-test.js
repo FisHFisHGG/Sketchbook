@@ -36,6 +36,14 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await A.selectOption('#bnr-act','kind');await A.selectOption('#bnr-kind','stk');await A.fill('#bnr-btn','See stickers');await A.selectOption('#bnr-for','7');
   await A.click('#adm-bnr >> text=Preview');ok(await A.evaluate(()=>/Spooky week/.test($('.abnr-pv').textContent)),'a banner can be previewed before it goes up');
   await A.click('#adm-bnr button[type=submit]');await A.waitForFunction(()=>/Spooky week/.test(($('#adm-shop')||{}).textContent||''),null,{timeout:10000});
+  // a banner with a picture: it says what size works best, and the picture fills the banner
+  ok(await A.evaluate(()=>/Best size: 1500 × 500 px/.test($('#adm-bnr').textContent)),'the banner form has “Picture (optional)” and says the best size: 1500 × 500 px');
+  const wide=await A.evaluate(()=>{const k=document.createElement('canvas');k.width=1500;k.height=500;const x=k.getContext('2d'),g=x.createLinearGradient(0,0,1500,0);g.addColorStop(0,'#2a7d4f');g.addColorStop(1,'#e0a526');x.fillStyle=g;x.fillRect(0,0,1500,500);x.fillStyle='#fff';x.beginPath();x.arc(1100,250,160,0,7);x.fill();return k.toDataURL('image/png').split(',')[1]}).then(s=>Buffer.from(s,'base64'));
+  await A.fill('#bnr-t','Winter photos');await A.fill('#bnr-d','A banner with a picture');await A.fill('#bnr-e','');await A.selectOption('#bnr-act','none');await A.selectOption('#bnr-for','0');
+  await A.setInputFiles('#bnr-img',[{name:'banner.png',mimeType:'image/png',buffer:wide}]);
+  await A.waitForFunction(()=>/Your picture: 1500 × 500 px\. Good size\./.test($('#adm-bnr').textContent),null,{timeout:10000});
+  ok(await A.evaluate(()=>{const s=$('.abnr-pv .sb-slide');return !!s&&s.classList.contains('sb-pic')&&/url\("data:image\/jpeg/.test(s.style.background)&&/Winter photos/.test(s.textContent)}),'a picture: “Your picture: 1500 × 500 px. Good size.”, and the preview shows it filling the banner, with the title over it');
+  await A.click('#adm-bnr button[type=submit]');await A.waitForFunction(()=>/Winter photos/.test(($('#adm-shop')||{}).textContent||''),null,{timeout:10000});
   // a sticker pack for a week, free
   await A.selectOption('#itm-kind','stk');await A.fill('#itm-n','Spooky');await A.fill('#itm-d','Pumpkins and ghosts.');await A.fill('#itm-p','0');
   await A.setInputFiles('#itm-files',[{name:'a.png',mimeType:'image/png',buffer:await png(A,'#ee8a2f','🎃')},{name:'b.png',mimeType:'image/png',buffer:await png(A,'#8a66d6','👻')},{name:'c.png',mimeType:'image/png',buffer:await png(A,'#2e9aa2','🦇')}]);
@@ -62,6 +70,8 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   const CU=await ctxOf(),U=await open(CU,'U');await signUp(U,'una10@example.com');
   await U.click('#storeb');await U.waitForSelector('.sbanner',{timeout:15000});
   ok(await U.evaluate(()=>/Spooky week/.test($('.sbanner').textContent)&&/New stickers, this week only/.test($('.sbanner').textContent)&&/Ends in 7 days/.test($('.sbanner').textContent)),'the Store shows the big banner at the top (with “Ends in 7 days”)');
+  ok(await U.evaluate(()=>{const p=[...document.querySelectorAll('.sbanner .sb-slide')].find(x=>/Winter photos/.test(x.textContent));return !!p&&p.classList.contains('sb-pic')&&/url\("data:image\/jpeg/.test(p.style.background)&&document.querySelectorAll('.sbanner .sb-dots button').length===2}),'the banner with a picture is in the Store too, next to the other one (two dots)');
+  await U.evaluate(()=>{const sl=[...document.querySelectorAll('.sbanner .sb-slide')],k=sl.findIndex(x=>/Spooky week/.test(x.textContent));const d=document.querySelectorAll('.sbanner .sb-dots button')[k];if(d)d.click()});await U.waitForTimeout(700); // the Spooky week banner
   await U.click('.sbanner .sb-go');await U.waitForTimeout(300);
   ok(await U.evaluate(()=>SKIND==='stk'&&!!document.querySelector('#tpl .tcardx[data-t="'+STPK.find(p=>p.n==='Spooky').id+'"]')),'its button opens the Stickers section, with the new pack');
   ok(await U.evaluate(id=>{const c=document.querySelector('#tpl .tcardx[data-t="'+id+'"]');return /Limited · 7 days left/.test(c.textContent)&&/Get it free/.test(c.textContent)},sid),'the pack says “Limited · 7 days left” and “Get it free”');
