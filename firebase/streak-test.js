@@ -214,14 +214,16 @@ const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5
   await A.click('#storeb');await A.waitForSelector('.skinds [data-k="sk"]');await A.click('.skinds [data-k="sk"]');await A.waitForSelector('.stk-store .stk-num');
   ok(await A.evaluate(()=>/2002/.test($('.stk-store .stk-num').textContent)&&$('.stk-store').querySelectorAll('.stk-st.ok').length===10&&/✓ 2 medals/.test($('.stk-store').textContent)&&/Next reward at 2500 days/.test($('.stk-store').textContent)),'Store → 🔥 Streak: your streak, every reward ✓ Yours, 2 medals, the next at 2,500');
   await A.click('.skinds [data-k="cov"]');await A.waitForTimeout(300);
-  ok(await A.evaluate(()=>{const c=document.querySelector('#tpl .tcardx[data-t="cov-deco"]'),f=document.querySelector('#tpl .tcardx[data-t="cov-flame"]'),k=document.querySelector('#tpl .tcardx[data-t="cov-calvary"]');return /€1\.99/.test(c.textContent)&&/✓ Yours/.test(f.textContent)&&k&&/✓ Yours/.test(k.textContent)}),'Covers: paid ones €1.99, the streak ones “✓ Yours” – Calvary too, now that it’s yours');
+  ok(await A.evaluate(()=>{const c=document.querySelector('#tpl .tcardx[data-t="cov-deco"]');return /€1\.99/.test(c.textContent)&&!document.querySelector('#tpl .tcardx[data-t="cov-flame"]')&&!document.querySelector('#tpl .tcardx[data-t="cov-calvary"]')}),'Covers: paid ones €1.99; the streak’s covers aren’t there, even now that they’re yours – they live in 🔥 Streak');
   await A.click('#storex').catch(()=>A.evaluate(()=>showStore(false)));await A.waitForTimeout(300);
 
   // ======== 7) someone new sees the rewards locked; €1.99 everywhere
   const CB=await ctxOf(),B=await open(CB,'B');await signUp(B,'cold@example.com');
   await B.click('#storeb');await B.waitForSelector('.skinds [data-k="cov"]');await B.click('.skinds [data-k="cov"]');await B.waitForTimeout(300);
-  ok(await B.evaluate(()=>{const f=document.querySelector('#tpl .tcardx[data-t="cov-flame"]');return /🔥 100 days/.test(f.textContent)&&/A 100-day streak reward/.test(f.textContent)}),'for someone else: “🔥 100 days” on the Golden flame cover');
-  await B.click('#tpl .tcardx[data-t="cov-flame"]');await B.waitForSelector('#lockc.stkdlg .stk-num');ok(true,'… tapping it opens the streak');await B.evaluate(()=>$('#lockd').click());
+  ok(await B.evaluate(()=>!document.querySelector('#tpl .tcardx[data-t="cov-flame"]')&&![...document.querySelectorAll('#tpl .tprice')].some(e=>/🔥/.test(e.textContent))),'for someone else: the streak’s rewards aren’t among the covers');
+  await B.click('.skinds [data-k="sk"]');await B.waitForSelector('.stk-store .stk-r');
+  ok(await B.evaluate(()=>{const r=document.querySelector('.stk-store .stk-r[data-m="100"]');return !!r&&/Golden flame/.test(r.textContent)&&/🔒 \d+ to go/.test(r.textContent)&&r.querySelectorAll('.stk-pv').length===4}),'… they’re in 🔥 Streak: “Golden flame, Year in pixels, Laurel, Milestones”, locked until the days are reached');
+  await B.click('.skinds [data-k="cov"]');await B.waitForTimeout(300);
   ok(await B.evaluate(()=>[...TPL,...COVERS,...LABELS,...STPK].filter(i=>i.p).every(i=>i.p===199)&&!ownsItem(itemById('cov-flame'))),'every paid item costs €1.99; the streak’s items aren’t anyone’s without the days');
   await B.evaluate(()=>{ACC.owned.add('all')});ok(await B.evaluate(()=>!ownsItem(itemById('cov-flame'))&&ownsItem(itemById('cov-galaxy'))),'a code for “everything” doesn’t give the streak’s items');
 

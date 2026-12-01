@@ -5,7 +5,7 @@
 // drawn), what it costs while drawing, the window (Share → Timelapse video and the editor's button; one page, the two pages,
 // the whole notebook), the preview, the video itself (size, length, what its frames show: the closed cover, the book opening,
 // the drawing growing, the end card), a page drawn before recording (reveals itself), an empty page, the whole notebook (only
-// forwards, a page changed later drawn in its place, memory), phones, no errors.
+// forwards, a page changed later drawn in its place, memory), “Hide the other pages”, phones, no errors.
 // How to run (from this folder, with Java installed):
 //   npm i --no-save playwright firebase-tools
 //   npx firebase emulators:exec --only auth,firestore --project sketchbook-b1de1 "node timelapse-test.js"
@@ -159,6 +159,25 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     for(const a of A.filter(a=>a.k==='turn').slice(0,2)){for(const t of [a.t0+(a.t1-a.t0)*.3,a.t0+(a.t1-a.t0)*.7]){await new Promise(r=>{vid.onseeked=r;vid.currentTime=t;setTimeout(r,3000)});g.drawImage(vid,0,0,360,640);out.push(c.toDataURL('image/jpeg',.7))}}return out});
     urls.forEach((u,k)=>fs.writeFileSync(path.join(SHOTS,'tl-turn-'+k+'.jpg'),Buffer.from(u.split(',')[1],'base64')))}
   await A.click('#tl-x');
+
+  // ======== “Hide the other pages”: only the cover and the chosen page; the cover opens straight onto it
+  const hp=await A.evaluate(async()=>{
+    const run=async only=>{const S=await tlSrc(cur,3,'page',only),T=tlPlan(S),op=T.A.find(a=>a.k==='open');
+      const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d'),P=tlPlayer(S,g,.25),fe=Math.round((op.t1+.15)*TLV.fps);for(let f=0;f<=fe;f++)await P.frame(f);
+      const d=g.getImageData(0,0,135,480).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<70&&d[i+1]<70&&d[i+2]<70)n++; // the left page, just after the cover opened
+      return {acts:T.A.map(a=>a.k+a.s).join(' '),left:n,url:c.toDataURL('image/jpeg',.8)}};
+    return {off:await run(false),on:await run(true)}});
+  ok(/^in0 open0 turn1/.test(hp.off.acts)&&/^in1 open1 draw1/.test(hp.on.acts)&&!/turn/.test(hp.on.acts),'“Hide the other pages”: the cover opens straight onto the chosen page – no pages turn past ('+hp.on.acts+'; without it: '+hp.off.acts+')');
+  if(SHOTS){fs.writeFileSync(path.join(SHOTS,'tl-only-off.jpg'),Buffer.from(hp.off.url.split(',')[1],'base64'));fs.writeFileSync(path.join(SHOTS,'tl-only-on.jpg'),Buffer.from(hp.on.url.split(',')[1],'base64'))}
+  await A.evaluate(()=>showEditor(3));await A.waitForSelector('#ed:not(.hidden)');await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
+  await A.waitForFunction(()=>/changes recorded on this page/.test($('#tl-meta').textContent),null,{timeout:10000});
+  const ui=await A.evaluate(()=>({vis:!$('#tl-onlyl').classList.contains('hidden'),t:$('#tl-onlyt').textContent,on:$('#tl-only').checked}));
+  await A.click('#tl-only');await A.waitForFunction(()=>/changes recorded on this page/.test($('#tl-meta').textContent),null,{timeout:10000});await A.waitForTimeout(300);
+  const keep=await A.evaluate(()=>localStorage.getItem('sb-tlonly'));
+  await A.evaluate(()=>[...$('#tl-pages').children].find(x=>x.textContent==='Whole notebook').click());await A.waitForFunction(()=>/^The whole notebook/.test($('#tl-meta').textContent),null,{timeout:10000});
+  const inBook=await A.evaluate(()=>$('#tl-onlyl').classList.contains('hidden'));
+  ok(ui.vis&&!ui.on&&/Hide the other pages: the video shows only the cover and this page\./.test(ui.t)&&keep==='1'&&inBook,'the video window has the tick box “Hide the other pages…” (not ticked at first, remembered once ticked, not offered for the whole notebook)');
+  await A.click('#tl-x');await A.evaluate(()=>localStorage.setItem('sb-tlonly','0'));await A.click('#back');await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(500);
 
   // ======== a line is drawn along its path, as the pen went – not all at once
   await A.evaluate(()=>showEditor(2));await A.waitForSelector('#ed:not(.hidden)');await A.waitForTimeout(300);

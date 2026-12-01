@@ -427,7 +427,7 @@ body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-botto
 .tl-pv canvas,.tl-pv video{display:block;width:100%;height:100%;object-fit:cover}
 .tl-info{min-width:0;display:grid;gap:10px}.tl-info p{margin:0;font-size:.92em;line-height:1.45}#tl-st{font-weight:600}
 .tl-bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.tl-bar i{display:block;height:100%;width:0;background:var(--acc,#e0a526);border-radius:inherit;transition:width .2s}
-#tld .acts2{flex-wrap:wrap}.tl-seg{display:flex;gap:6px;flex-wrap:wrap}.tl-seg .ib[aria-pressed=true]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
+#tld .acts2{flex-wrap:wrap}.tl-seg{display:flex;gap:6px;flex-wrap:wrap}.tl-only{display:flex;gap:8px;align-items:flex-start;font-size:.9em;line-height:1.4;cursor:pointer}.tl-only input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--ink)}.tl-seg .ib[aria-pressed=true]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
 @media (max-width:460px){.tl-row{grid-template-columns:minmax(0,1fr)}.tl-pv{width:150px;margin:0 auto}}
 #xd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #xd h2{margin:0 0 4px;font-size:1.3em}#xd p{margin:0 0 14px;opacity:.7}
@@ -559,7 +559,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tchips{display:flex;flex-wrap:wrap;gap:8px}.tchips button{border:1px solid var(--line);background:var(--bar);color:inherit;font:inherit;font-size:.9em;padding:7px 14px;border-radius:999px;min-height:38px}
 .tchips button[aria-pressed="true"]{background:var(--ink);color:var(--bar);border-color:var(--ink)}
 .tcardx .pv{position:relative}.tprice{position:absolute;top:8px;right:8px;font-size:.78em!important;font-weight:700;opacity:1!important;padding:3px 9px;border-radius:999px;background:#23407a;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.sbanner{grid-column:1/-1;position:relative;overflow:hidden;border-radius:20px;margin:0 0 18px;color:#fff;box-shadow:0 10px 30px var(--sh)}.sb-track{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.sb-slide{flex:0 0 100%;min-height:150px;display:flex;align-items:center;gap:18px;padding:24px 26px;box-sizing:border-box}.sb-emoji{font-size:3.4em;line-height:1;flex:none}.sb-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.sb-text b{font-size:1.45em;line-height:1.15}.sb-text span{opacity:.92}.sb-ends{display:inline-block;align-self:flex-start;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-weight:700;font-size:.78em}.sb-slide.sb-pic{min-height:230px}.sb-pic .sb-text{text-shadow:0 1px 3px rgba(0,0,0,.55)}.sb-pic .sb-go{box-shadow:0 4px 14px rgba(0,0,0,.35)}.bnr-pic{flex-basis:100%}.bnr-pic small{display:block;margin-top:4px;line-height:1.4}.bnr-pic .ib{margin-top:6px}.sb-go{flex:none;border:0;border-radius:999px;background:#fff;color:#1c2428;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer}.sb-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}.sb-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}.sb-dots button[aria-current="true"]{background:#fff;width:20px;border-radius:4px}@media (max-width:560px){.sb-slide,.sb-slide.sb-pic{flex-wrap:wrap;padding:20px 20px 28px;min-height:180px}.sb-emoji{font-size:2.6em}.sb-text b{font-size:1.2em}.sb-go{width:100%}}@media (prefers-reduced-motion:reduce){.sb-track{transition:none}}.tbadge{position:absolute;left:8px;bottom:8px;font-size:.72em;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}.tbadge.lim{background:#c2473a}.tbadge.new{background:#8a66d6}.aavail{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;width:100%}.abnr-pv{width:100%}.abnr-pv .sbanner{margin:8px 0 0}.aitm-pv{display:flex;flex-wrap:wrap;gap:8px;width:100%}.aitm-pv img{height:72px;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}#adm-bnr,#adm-item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}#adm-bnr>b,#adm-item>b,#adm-bnr .cmsg,#adm-item .cmsg,#adm-item>small{width:100%}.tprice.free{background:#2e7d5b}.tprice.own{background:#fff;color:#2e7d5b}.tprice.sk{background:linear-gradient(135deg,#ff7a1a,#e0a526);color:#fff}
+.sbanner{grid-column:1/-1;position:relative;overflow:hidden;border-radius:20px;margin:0 0 18px;color:#fff;box-shadow:0 10px 30px var(--sh)}.sb-track{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1)}.sb-slide{flex:0 0 100%;min-height:150px;display:flex;align-items:center;gap:18px;padding:24px 26px;box-sizing:border-box}.sb-emoji{font-size:3.4em;line-height:1;flex:none}.sb-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.sb-text b{font-size:1.45em;line-height:1.15}.sb-text span{opacity:.92}.sb-ends{display:inline-block;align-self:flex-start;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.25);font-weight:700;font-size:.78em}.sb-slide.sb-pic{min-height:230px}.sb-pic .sb-text{text-shadow:0 1px 3px rgba(0,0,0,.55)}.sb-pic .sb-go{box-shadow:0 4px 14px rgba(0,0,0,.35)}.bnr-pic{flex-basis:100%}.bnr-pic small{display:block;margin-top:4px;line-height:1.4}.bnr-pic .ib{margin-top:6px}.sb-go{flex:none;border:0;border-radius:999px;background:#fff;color:#1c2428;font:inherit;font-weight:700;padding:10px 18px;cursor:pointer}.sb-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}.sb-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}.sb-dots button[aria-current="true"]{background:#fff;width:20px;border-radius:4px}@media (max-width:560px){.sb-slide,.sb-slide.sb-pic{flex-wrap:wrap;padding:20px 20px 28px;min-height:180px}.sb-emoji{font-size:2.6em}.sb-text b{font-size:1.2em}.sb-go{width:100%}}@media (prefers-reduced-motion:reduce){.sb-track{transition:none}}.tbadge{position:absolute;left:8px;bottom:8px;font-size:.72em;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}.tbadge.lim{background:#c2473a}.tbadge.new{background:#8a66d6}.aavail{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;width:100%}.abnr-pv{width:100%}.abnr-pv .sbanner{margin:8px 0 0}.aitm-pv{display:flex;flex-wrap:wrap;gap:8px;width:100%}.aitm-pv img{height:72px;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}#adm-bnr,#adm-item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}#adm-bnr>b,#adm-item>b,#adm-bnr .cmsg,#adm-item .cmsg,#adm-item>small{width:100%}.tprice.free{background:#2e7d5b}.tprice.own{background:#fff;color:#2e7d5b}
 /* the streak (days in a row): the flame on the shelf, the streak window, Store → Streak, the rewards */
 .stkb{position:relative;display:inline-flex;align-items:center;gap:4px;padding-left:9px;padding-right:12px;font-variant-numeric:tabular-nums}.stkb b{font-weight:800}.stkb .ndot{right:1px;top:1px}
 .flm .fo{fill:#ff7a1a}.flm .fi{fill:#ffc53d}.flm .fc{fill:#fff3c4}.stkb .flm{width:20px;height:20px}
@@ -1029,7 +1029,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <h2 id="tlt">Timelapse video</h2><p id="tls">Your notebook opens and your drawing comes back stroke by stroke – a short vertical video for TikTok, Reels and Shorts.</p>
   <div class="tl-row">
     <div class="tl-pv"><canvas id="tl-pc" width="270" height="480" aria-label="Preview"></canvas><video id="tl-vid" class="hidden" playsinline muted loop></video></div>
-    <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="What the video shows"></div><p id="tl-meta"></p>
+    <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="What the video shows"></div><label class="tl-only hidden" id="tl-onlyl"><input type="checkbox" id="tl-only"><span id="tl-onlyt"></span></label><p id="tl-meta"></p>
       <div class="tl-bar hidden" id="tl-bar"><i></i></div><p id="tl-st" role="status"></p></div>
   </div>
   <div class="acts2"><button class="ib" id="tl-x">Close</button><button class="ib hidden" id="tl-save">Save video</button><button class="btn hidden" id="tl-share">Share</button><button class="btn" id="tl-go">Make the video</button></div>
@@ -3690,7 +3690,7 @@ const COVERS=[
   {id:'cov-flame',des:'flame',n:'Golden flame',p:0,sk:100,c:'#2a1630',d:'A golden flame that keeps burning, with sparks all around.'},
   {id:'cov-aurora',des:'aurora',n:'Northern lights',p:0,sk:150,c:'#0e2a48',d:'Green and violet lights over the mountains on a starry night.'},
   {id:'cov-constel',des:'constel',n:'Constellations',p:0,sk:300,c:'#16214a',d:'Gold constellations and a crescent moon on a deep blue sky.'},
-  {id:'cov-calvary',des:'calvary',n:'Calvary',p:0,sk:777,hide:1,c:'#2a1f3d',d:'Three crosses on a hill, far away against the evening light.'},
+  {id:'cov-calvary',des:'calvary',n:'Calvary',p:0,sk:777,c:'#2a1f3d',d:'Three crosses on a hill, far away against the evening light.'},
   {id:'cov-crown',des:'crown',n:'Golden crown',p:0,sk:1000,c:'#3a1a5a',d:'A golden crown under rays of light.'}
 ];
 
@@ -6134,7 +6134,7 @@ const TPL=[ // p: price in cents (0 = free) · g: shelf group · des: cover desi
   // the streak's own templates (sk = days in a row to reach; never sold): Store → Streak
   {id:'pixels',g:'life',n:'Year in pixels',d:'A square for every day of the year to colour in: mood, energy, sleep and creativity.',o:'l',c:'#2a1630',tex:'',des:'flame',pages:4,p:0,sk:100},
   {id:'gratitude',g:'life',n:'Gratitude journal',d:'Three good things, someone to thank and the best moment of the day.',o:'p',c:'#0e2a48',tex:'linen',des:'aurora',pages:10,p:0,sk:200},
-  {id:'prayer',g:'faith',n:'Prayer journal',d:'Praise, confession, thanks and requests – and a list of prayers to tick when they’re answered.',o:'p',c:'#2a1f3d',tex:'leather',des:'calvary',pages:10,p:0,sk:777,hide:1}
+  {id:'prayer',g:'faith',n:'Prayer journal',d:'Praise, confession, thanks and requests – and a list of prayers to tick when they’re answered.',o:'p',c:'#2a1f3d',tex:'leather',des:'calvary',pages:10,p:0,sk:777}
 ];
 const TF='"Bricolage Grotesque",system-ui,sans-serif',HF='Caveat,"Bricolage Grotesque",cursive';
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)}
@@ -6393,7 +6393,7 @@ async function renderTpl(force){
   (SKIND==='tpl'?TCAT:[['all','All'],['free','Free'],['paid','Paid']]).forEach(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',TFILT===k);b.onclick=()=>{TFILT=k;renderTpl(true)};chips.append(b)});
   if(SKIND==='sk'){head.append(kinds);box.append(head);const w=el('div','stk-store');stkView(w,null);box.append(w);return} // your streak, its freezes and rewards
   head.append(kinds,chips);const bn=storeBanner();if(bn)box.append(bn);box.append(head);
-  KLIST[SKIND]().filter(shopVis).filter(it=>!it.hide||ownsItem(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p&&!it.sk:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND)));
+  KLIST[SKIND]().filter(it=>!it.sk&&shopVis(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND))); // the streak's rewards: only in 🔥 Streak
 }
 /* ----- Things you add to the store from the admin panel: banners, sticker packs and covers -----
    shop/{id} = {kind:'banner'|'stk'|'cov', n, d, p (price in cents, 0 = free), pv (1 = p is the admin's own price; older items
@@ -6480,11 +6480,11 @@ function itemPreview(pv,it,k){
 function storeCard(it,k){
   const own=ownsItem(it),b=el('button','tcardx k-'+k+(k==='tpl'&&it.o==='l'?' l':'')+(own?'':' lock'));b.dataset.t=it.id;
   const pv=el('div','pv');itemPreview(pv,it,k);
-  pv.append(el('span','tprice'+(it.sk&&!own?' sk':!it.p?' free':own?' own':''),own&&(it.adm||it.sk)?'✓ Yours':it.sk?'🔥 '+it.sk+' days':!it.p?'Free':own?'✓ Yours':euro(it.p)));
+  pv.append(el('span','tprice'+(!it.p?' free':own?' own':''),own&&it.adm?'✓ Yours':!it.p?'Free':own?'✓ Yours':euro(it.p)));
   const bd=itemBadge(it);if(bd)pv.append(bd);
   b.append(pv);const n=el('div','');
-  n.append(el('b','',it.n),el('span','',itemDesc(it,k)),el('span','go',own?'Use it ›':it.sk?'A '+it.sk+'-day streak reward ›':!it.p?'Get it free ›':'Unlock for '+euro(it.p)+' ›'));
-  b.append(n);b.onclick=()=>own?ownedItem(it,k):it.sk?stkOpen():buyTpl(it);return b;
+  n.append(el('b','',it.n),el('span','',itemDesc(it,k)),el('span','go',own?'Use it ›':!it.p?'Get it free ›':'Unlock for '+euro(it.p)+' ›'));
+  b.append(n);b.onclick=()=>own?ownedItem(it,k):buyTpl(it);return b;
 }
 function bigPreview(it,k){const pv=el('div','tbuy-pv'+(k==='tpl'&&it.o==='l'?' l':'')+' k-'+k);if(k==='tpl')pv.style.backgroundImage='url('+tplThumb(it)+')';else itemPreview(pv,it,k);return pv}
 function buyTpl(it){ // works for every kind of item
@@ -7509,10 +7509,10 @@ function tlPath(c,f,d){ // the strokes of frame f, as thick round lines, up to d
     c.stroke();
   }
 }
-async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i), 'spread' (its two pages) or 'book' (the whole notebook)
-  const P=b.pages.length,pg=[],list=[];let rec=false,old=false;
+async function tlSrc(b,i,mode,only){ // what the video shows – mode 'page' (page i), 'spread' (its two pages) or 'book' (the whole notebook); only: the other pages stay out of sight (blank), the cover opens straight onto these
+  const P=b.pages.length,pg=[],list=[];let rec=false,old=false;only=!!only&&mode!=='book';
   for(let j=0;j<P;j++){
-    if(!(mode==='book'||(mode==='spread'?j>>1===i>>1:j===i))){pg.push({});continue}
+    if(!(mode==='book'||(mode==='spread'?j>>1===i>>1:j===i))){pg.push({hid:only});continue}
     const e=await tlFor(b,j),C=e?e.c:b.pages[j]?24:0,ot=[];let R=0;
     for(const o of b.objs[j]||[]){const d=o.k==='img'?.45:Math.min(4,Math.max(.6,.25+.05*(o.t||'').length));ot.push([R,d]);R+=d} // stickers & photos pop in, text writes itself (~20 letters a second)
     const cap=mode==='book'?6:10;if(R>cap){ot.forEach(q=>{q[0]*=cap/R;q[1]*=cap/R});R=cap}
@@ -7524,11 +7524,11 @@ async function tlSrc(b,i,mode){ // what the video shows – mode 'page' (page i)
   const sum=list.reduce((a,x)=>a+x.d,0);if(book&&sum>50)list.forEach(x=>{if(x.d)x.d=Math.max(1.2,x.d*50/sum)}); // a whole notebook: about a minute
   if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
   try{await document.fonts.load('700 48px "Bricolage Grotesque"')}catch(x){}
-  return {b,W,H,P,mode,pg,list,rec,old,n:pg.filter(p=>p.a).length,C:list.reduce((a,x)=>a+x.C,0),turn:list.length>10?.75:1.1,cover:list.length?await renderExport('c',b):null};
+  return {b,W,H,P,mode,only,pg,list,rec,old,n:pg.filter(p=>p.a).length,C:list.reduce((a,x)=>a+x.C,0),turn:list.length>10?.75:1.1,cover:list.length?await renderExport('c',b):null};
 }
 function tlPlan(S){ // the acts, in seconds: closed, the cover opens, then each spread – turn to it (the camera steps back first), draw, stickers & co., a pause – and the end
-  const A=[];let t=0,at=0;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
-  add('in',.8,0);add('open',1.2,0);
+  const A=[];let t=0,at;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
+  const s0=S.only&&S.list.length?S.list[0].s:0;at=s0;add('in',.8,s0);add('open',1.2,s0); // only these pages: the cover opens right onto them
   for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.r)add('rev',x.r+.7,at);add('hold',.5,at)}
   add('end',3.2,at);return {A,total:t};
 }
@@ -7565,7 +7565,7 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
   const CL=fit(0,W+m,-HM,HM,800,1250),SPR=fit(-W-m,W+m,-HM,HM,1010,1500),SD=[fit(-W,0,-H/2,H/2,960,1420),fit(0,W,-H/2,H/2,960,1420)];
   const SPN=g.createLinearGradient(-W*.06,0,W*.06,0);SPN.addColorStop(0,'rgba(0,0,0,0)');SPN.addColorStop(.5,'rgba(0,0,0,.15)');SPN.addColorStop(1,'rgba(0,0,0,0)');
   let cache=new Map(),ai=0,cam=null,CB=null;
-  const pic=async(j,full)=>{const c=cnv(W,H),x=c.getContext('2d'),st=b.ps[j];x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,W,H);await paintPage(x,full?b.pages[j]:null,full?b.objs[j]||[]:[],b.bg[j],st);return c};
+  const pic=async(j,full)=>{const c=cnv(W,H),x=c.getContext('2d'),st=b.ps[j];x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,W,H);if(!S.pg[j].hid)await paintPage(x,full?b.pages[j]:null,full?b.objs[j]||[]:[],b.bg[j],st);return c}; // a page kept out of sight: plain paper
   async function load(s){ // spread s: each page finished (fin) and, if it draws, blank (start) + its ink so far; the frames in drawing order
     const sd=await Promise.all([2*s,2*s+1].map(async j=>{
       if(j>=S.P)return null;const p=S.pg[j],x={a:!!p.a,fin:await pic(j,true)};
@@ -7731,12 +7731,15 @@ function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mod
       await new Promise(r=>setTimeout(r,Math.max(0,1000/TLV.fps-(performance.now()-t0))));
     }
   }
-  const what={page:'this page',spread:'these pages',book:'this notebook'};
+  const what={page:'this page',spread:'these pages',book:'this notebook'},onl=$('#tl-only');
+  try{onl.checked=localStorage.getItem('sb-tlonly')==='1'}catch(e){}
+  onl.onchange=()=>{try{localStorage.setItem('sb-tlonly',onl.checked?'1':'0')}catch(e){}const k=pick;pick='';choose(k)};
   async function choose(key){
     const [md,j]=key.split(':');pick=key;run++;out=null;S=null;vid.classList.add('hidden');pv.classList.remove('hidden');vid.removeAttribute('src');bar(null);st('');
     [...seg.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===key));
+    $('#tl-onlyl').classList.toggle('hidden',md==='book');$('#tl-onlyt').textContent='Hide the other pages: the video shows only the cover and '+what[md]+'.'; // privacy: nothing else of the notebook is seen
     $('#tl-meta').textContent='Getting it ready…';btns(false,false);
-    await savesDone();const s=await tlSrc(b,+j,md);if(pick!==key)return;
+    await savesDone();const s=await tlSrc(b,+j,md,onl.checked);if(pick!==key)return;
     if(!s.list.length){$('#tl-meta').textContent='There’s nothing '+(md==='book'?'in ':'on ')+what[md]+' yet. Draw on '+(md==='page'?'it':'a page')+' – Foliet records how you draw, then make the video here.';pv.getContext('2d').clearRect(0,0,pv.width,pv.height);return}
     S=s;const sec=Math.round(tlPlan(S).total);
     $('#tl-meta').textContent=md==='book'?'The whole notebook: '+(S.n===1?'1 page':S.n+' pages')+' with drawings'+(S.rec?', '+S.C+' changes recorded':'')+' · a video of about '+sec+' seconds.'
