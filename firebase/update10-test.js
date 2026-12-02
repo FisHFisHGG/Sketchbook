@@ -99,6 +99,90 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await U.reload();await ready(U);await U.waitForTimeout(1500);
   ok(await U.evaluate(id=>STPK.filter(ownsItem).some(p=>p.id===id),sid),'Una still has it');
 
+  // ======== 1b) a banner with a video or a GIF (Update 23): made small on the admin's device, saved in pieces, plays on a loop
+  // a 12-second video, 1500 × 500 (made here with the app's own encoder), and a 10-frame GIF (a tiny encoder below)
+  const clip=await A.evaluate(async()=>{const W=1500,H=500,C=document.createElement('canvas');C.width=W;C.height=H;const x=C.getContext('2d'),E=await mp4Enc(W,H,1e6,24);
+    for(let f=0;f<12*24;f++){x.fillStyle='hsl('+(f*3%360)+',60%,45%)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.beginPath();x.arc(200+f*4,250,120,0,7);x.fill();E.add(C,f*1e6/24,1e6/24,f%48===0);await E.room()}
+    const b=await E.done();E.close();return await blob64(b)}).then(s=>Buffer.from(s,'base64'));
+  const gifOf=(w,h,n,cs)=>{const pal=Buffer.alloc(128*3);[[255,255,255],[46,154,162],[226,87,76],[255,214,64]].forEach((c,i)=>c.forEach((v,j)=>pal[i*3+j]=v));
+    const u16=v=>[v&255,v>>8],out=[...Buffer.from('GIF89a'),...u16(w),...u16(h),0xF6,0,0,...pal,0x21,0xFF,11,...Buffer.from('NETSCAPE2.0'),3,1,0,0,0];
+    for(let f=0;f<n;f++){const codes=[128];let k=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(k++%100===99)codes.push(128);codes.push(x>=f*25&&x<f*25+60&&y>20&&y<80?3:f%2?1:2)}codes.push(129); // 8-bit codes, a clear code every 100: no compression needed
+      out.push(0x21,0xF9,4,0,...u16(cs),0,0,0x2C,0,0,0,0,...u16(w),...u16(h),0,7);for(let i=0;i<codes.length;i+=255){const c=codes.slice(i,i+255);out.push(c.length,...c)}out.push(0)}
+    out.push(0x3B);return Buffer.from(out)};
+  const anim=gifOf(300,100,10,10);
+  await A.fill('#bnr-t','Moving pictures');await A.fill('#bnr-d','A banner with a video');await A.fill('#bnr-e','');await A.selectOption('#bnr-act','none');await A.selectOption('#bnr-for','0');
+  ok(await A.evaluate(()=>/Picture, video or GIF/.test($('#adm-bnr').textContent)&&/a video or GIF plays on a loop, without sound, up to 10 seconds/.test($('#adm-bnr').textContent)&&/video/.test($('#bnr-img').accept)),'the banner form takes a picture, a video or a GIF (“plays on a loop, without sound, up to 10 seconds”)');
+  let t0=Date.now();await A.setInputFiles('#bnr-img',[{name:'promo.mp4',mimeType:'video/mp4',buffer:clip}]);
+  await A.waitForFunction(()=>/Preparing the video/.test($('#adm-bnr').textContent),null,{timeout:5000});
+  ok(await A.evaluate(()=>$('#adm-bnr button[type=submit]').disabled&&!!$('#adm-bnr video.bnr-prep')),'while it’s prepared: “Preparing the video… N%”, the clip plays in the form and “Add banner” waits');
+  await A.waitForFunction(()=>/Your video:/.test($('#adm-bnr').textContent),null,{timeout:40000});
+  const vinfo=await A.evaluate(()=>$('#adm-bnr .bnr-info').textContent);
+  ok(/Your video: 1500 × 500 px, 12 s → saved as a 1280 × 426 video, (9\.\d|10) s \(the first 10 s\), [\d.]+ MB\. It plays on a loop, without sound\. Good size\./.test(vinfo),'a 12-second video: “Your video: 1500 × 500 px, 12 s → saved as a 1280 × 426 video, 10 s (the first 10 s), N MB …” ('+((Date.now()-t0)/1000).toFixed(1)+' s) – '+vinfo.slice(0,110));
+  ok(await A.evaluate(()=>!$('#adm-bnr video.bnr-prep')&&!$('#adm-bnr button[type=submit]').disabled),'… the form is ready again');
+  await A.evaluate(()=>$('.abnr-pv').scrollIntoView({block:'center'})); // it plays only while it can be seen
+  await A.waitForFunction(()=>{const v=$('.abnr-pv video.sb-vid');return v&&v.classList.contains('on')&&!v.paused&&v.currentTime>0},null,{timeout:10000}).catch(()=>{});
+  ok(await A.evaluate(()=>{const s=$('.abnr-pv .sb-slide'),v=s&&s.querySelector('video.sb-vid');return !!v&&v.muted&&v.loop&&/^blob:/.test(v.src)&&!v.paused&&v.videoWidth===1280&&v.videoHeight===426&&!!s.querySelector('.sb-shade')&&/url\("data:image\/jpeg/.test(s.style.background)&&/Moving pictures/.test(s.textContent)}),'the preview plays it on a loop, without sound, under the soft shadow, with the title over it (its first frame shows until it plays)');
+  const vsize=await A.evaluate(()=>{const v=$('.abnr-pv video.sb-vid');return fetch(v.src).then(r=>r.blob()).then(b=>b.size)});
+  ok(vsize>2e4&&vsize<2.5e6,'the video is small: '+(vsize/1048576).toFixed(2)+' MB for 10 s');
+  await A.click('#adm-bnr button[type=submit]');await A.waitForFunction(()=>/🎬 Banner · Moving pictures/.test(($('#adm-shop')||{}).textContent||''),null,{timeout:20000});
+  ok(true,'“Add banner” uploads it – the list says “🎬 Banner · Moving pictures”');
+  // a GIF: the same, it becomes a small video
+  await A.fill('#bnr-t','Bouncing GIF');await A.fill('#bnr-d','A banner with a GIF');
+  await A.setInputFiles('#bnr-img',[{name:'fun.gif',mimeType:'image/gif',buffer:anim}]);
+  await A.waitForFunction(()=>/Your GIF:/.test($('#adm-bnr').textContent),null,{timeout:20000});
+  const ginfo=await A.evaluate(()=>$('#adm-bnr .bnr-info').textContent);
+  ok(/Your GIF: 300 × 100 px → saved as a 300 × 100 video, 1 s, [\d.]+ MB\..*a little small/.test(ginfo),'a GIF: “Your GIF: 300 × 100 px → saved as a 300 × 100 video, 1 s …” (and it says it’s a little small) – '+ginfo.slice(0,90));
+  ok(await A.evaluate(()=>{const v=$('.abnr-pv video.sb-vid');return !!v&&/^blob:/.test(v.src)}),'… and the preview plays it');
+  await A.click('#adm-bnr button[type=submit]');await A.waitForFunction(()=>/🎬 Banner · Bouncing GIF/.test(($('#adm-shop')||{}).textContent||''),null,{timeout:20000});
+  // a browser that can't make videos keeps a small GIF as it is
+  await A.evaluate(()=>{window._VE=window.VideoEncoder;window.VideoEncoder=undefined});
+  await A.fill('#bnr-t','Plain GIF');await A.setInputFiles('#bnr-img',[{name:'fun2.gif',mimeType:'image/gif',buffer:anim}]);
+  await A.waitForFunction(()=>/Your GIF:/.test($('#adm-bnr').textContent),null,{timeout:20000});
+  ok(await A.evaluate(()=>/kept as it is/.test($('#adm-bnr .bnr-info').textContent)&&!!$('.abnr-pv img.sb-vid')&&/^blob:/.test($('.abnr-pv img.sb-vid').src)),'a browser without a video encoder keeps a small GIF as it is (“kept as it is”), shown as a picture that moves');
+  await A.evaluate(()=>{window.VideoEncoder=window._VE;$('#adm-bnr .bnr-pic button').click()});
+  ok(await A.evaluate(()=>!$('.abnr-pv .sb-vid')&&/Best size: 1500 × 500 px/.test($('#adm-bnr .bnr-info').textContent)),'“Remove” takes it out of the form');
+  // in the cloud: the banner + its pieces, in the same collection; the Store reads only banners and items
+  const shop2=(await (await admin('shop',null,'GET')).json()).documents||[],vb=shop2.find(d=>d.fields.n&&d.fields.n.stringValue==='Moving pictures'),gb=shop2.find(d=>d.fields.n&&d.fields.n.stringValue==='Bouncing GIF');
+  const vid=f=>Object.fromEntries(Object.entries(f.vid.mapValue.fields).map(([k,v])=>[k,v.stringValue??+(v.integerValue??v.doubleValue)]));
+  const vv=vid(vb.fields),vbid=vb.name.split('/').pop(),gbid=gb.name.split('/').pop();
+  const pieces=id=>shop2.filter(d=>d.fields.kind&&d.fields.kind.stringValue==='vchunk'&&d.fields.of.stringValue===id);
+  ok(vv.type==='video/mp4'&&vv.w===1280&&vv.h===426&&vv.n===pieces(vbid).length&&vv.z===vsize&&/^data:image\/jpeg/.test(vb.fields.img.stringValue),'saved: the banner (its first frame as the picture, vid = '+vv.n+' piece(s), '+vv.z+' bytes, 1280 × 426, MP4) and its pieces next to it');
+  ok(pieces(vbid).every(d=>d.fields.s.stringValue.length<=9e5),'each piece is under 900,000 characters (a Firestore document holds 1 MB)');
+
+  // someone opens the Store: the videos come once, then play on a loop – only the one on screen
+  const CVd=await ctxOf(),Vd=await open(CVd,'Vd');await signUp(Vd,'vera10@example.com');
+  await Vd.click('#storeb');await Vd.waitForSelector('.sbanner',{timeout:15000});
+  ok(await Vd.evaluate(()=>SHOP.length>0&&SHOP.every(x=>x.kind!=='vchunk')),'the Store reads only banners and items – a video’s pieces aren’t downloaded with the list');
+  const slideOf=n=>Vd.evaluate(n=>{const sl=[...document.querySelectorAll('.sbanner .sb-slide')],k=sl.findIndex(x=>new RegExp(n).test(x.textContent));return k},n);
+  const gk=await slideOf('Bouncing GIF'),mk=await slideOf('Moving pictures');
+  await Vd.evaluate(k=>document.querySelectorAll('.sbanner .sb-dots button')[k].click(),mk); // stops the carousel too
+  await Vd.waitForFunction(k=>{const v=document.querySelectorAll('.sbanner .sb-slide')[k].querySelector('video.sb-vid');return v&&v.classList.contains('on')&&!v.paused&&v.currentTime>.2},mk,{timeout:15000}).catch(()=>{});
+  const play=await Vd.evaluate(([mk,gk])=>{const sl=document.querySelectorAll('.sbanner .sb-slide'),m=sl[mk].querySelector('video.sb-vid'),g=sl[gk].querySelector('video.sb-vid');return {m:!!m&&!m.paused&&m.videoWidth===1280&&m.muted&&m.loop,g:!g||g.paused}},[mk,gk]);
+  ok(play.m,'the video banner plays in the Store, on a loop, without sound');
+  ok(play.g,'… the other video banner (not on screen) doesn’t play');
+  const tA=await Vd.evaluate(k=>document.querySelectorAll('.sbanner .sb-slide')[k].querySelector('video.sb-vid').currentTime,mk);await Vd.waitForTimeout(600);
+  const tB=await Vd.evaluate(k=>document.querySelectorAll('.sbanner .sb-slide')[k].querySelector('video.sb-vid').currentTime,mk);
+  ok(tB!==tA,'it moves ('+tA.toFixed(2)+' s → '+tB.toFixed(2)+' s)');
+  await Vd.evaluate(k=>document.querySelectorAll('.sbanner .sb-dots button')[k].click(),gk);
+  await Vd.waitForFunction(([mk,gk])=>{const sl=document.querySelectorAll('.sbanner .sb-slide'),g=sl[gk].querySelector('video.sb-vid');return g&&!g.paused&&sl[mk].querySelector('video.sb-vid').paused},[mk,gk],{timeout:15000}).catch(()=>{});
+  ok(await Vd.evaluate(([mk,gk])=>{const sl=document.querySelectorAll('.sbanner .sb-slide'),g=sl[gk].querySelector('video.sb-vid');return !!g&&!g.paused&&sl[mk].querySelector('video.sb-vid').paused},[mk,gk]),'the next banner: the GIF (now a video) plays, the first one pauses');
+  const kept=await Vd.evaluate(async id=>{const c=await idbGet('shopv:'+id);return !!c&&c.b instanceof Blob&&c.b.size===c.z&&lsGet('sb-shopv').split(',').includes(id)},vbid);
+  ok(kept,'the video is kept on the device after the first time (it isn’t downloaded again)');
+  await Vd.click('#storex');await Vd.waitForTimeout(500);
+  ok(await Vd.evaluate(()=>[...document.querySelectorAll('.sbanner video.sb-vid')].every(v=>v.paused)),'back to the notebooks: the videos stop');
+  // reduced motion: the first frame only, nothing downloaded
+  await Vd.emulateMedia({reducedMotion:'reduce'});await Vd.click('#storeb');await Vd.waitForTimeout(800);
+  ok(await Vd.evaluate(()=>!document.querySelector('.sbanner .sb-vid')&&[...document.querySelectorAll('.sbanner .sb-slide')].some(s=>/Moving pictures/.test(s.textContent)&&/url\("data:image\/jpeg/.test(s.style.background))),'with “reduce motion”: the banner shows the video’s first frame, still');
+  await Vd.emulateMedia({reducedMotion:'no-preference'});
+  // Delete takes the pieces too; the device lets go of its copy
+  await A.click('#adm-shop .arow:has-text("Bouncing GIF") >> text=Delete');await A.click('#adm-shop .arow:has-text("Bouncing GIF") >> text=Sure? They lose it');
+  await A.waitForFunction(()=>!/Bouncing GIF/.test(($('#adm-shop')||{}).textContent||''),null,{timeout:10000});
+  const shop3=(await (await admin('shop',null,'GET')).json()).documents||[];
+  ok(!shop3.some(d=>d.name.split('/').pop().startsWith(gbid)),'Delete removes the banner and all its pieces');
+  await Vd.evaluate(()=>loadShop(true));await Vd.waitForTimeout(800);
+  ok(await Vd.evaluate(async id=>!(await idbGet('shopv:'+id))&&!lsGet('sb-shopv').split(',').includes(id),gbid),'… and the devices drop their copy of it');
+  ok(!Vd.errs.length&&!A.errs.length,'no errors in the page'+(Vd.errs.length||A.errs.length?': '+[...Vd.errs,...A.errs].join(' | '):''));
+
   // ======== 2) live links
   const CO=await ctxOf(),O=await open(CO,'O');await signUp(O,'olga10@example.com');await givePro(O);
   await O.evaluate(async()=>{const mkImg=c=>{const k=document.createElement('canvas');k.width=900;k.height=1200;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(100,100,700,300);return k.toDataURL('image/webp',.9)};
