@@ -456,6 +456,19 @@ body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-botto
 #sh-livep{display:grid;gap:8px;margin:10px 0 4px}#sh-livep .crow{display:flex;gap:8px}#sh-livep .lk-in{margin:0;text-align:left;letter-spacing:0;font-size:.85em;flex:1;min-width:0}.sh-chk{text-align:left}.sh-note{font-size:.85em;opacity:.75;margin:0}.sh-prog{opacity:1;font-weight:600;color:var(--accent)}.sh-acts{display:flex;gap:8px;flex-wrap:wrap}.sh-acts a{text-decoration:none}#shd .card,#hd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #hd .card.wide{width:min(640px,100%);max-height:88vh;overflow:auto}
 #shd h2,#hd h2{margin:0 0 4px;font-size:1.3em}#shd p{margin:0 0 14px;opacity:.7}
+#lld,#tmd{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
+#lld .card,#tmd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);min-width:0;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#lld h2,#tmd h2{margin:0 0 4px;font-size:1.3em}#lld .card>p,#tmd .card>p{margin:0 0 14px;opacity:.75}
+.ll-pts{margin:0 0 16px;padding-left:20px;line-height:1.5;font-size:.92em}.ll-pts li{margin:3px 0}#ll-make,#tm-make{width:100%}
+.xo-on{font-style:normal;font-size:.72em;font-weight:700;color:#fff;background:#2e9a62;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.ib.danger{color:#c2473a}a.ib,a.ib:visited{color:inherit;text-decoration:none}
+.tm-sec{font-size:.78em;font-weight:700;opacity:.65;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}#tm-on>.tm-sec:first-child,#tm-invw>.tm-sec:first-child{margin-top:0}
+#tmd .crow{display:flex;gap:8px;min-width:0}#tmd .lk-in{margin:0;text-align:left;letter-spacing:0;font-size:.9em;flex:1;min-width:0}#tmd .crow .ib,#tmd .crow .btn{flex:none}
+.tm-hint{margin:6px 0 0}.tm-hint .alink{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tm-msg{font-size:.88em;margin:6px 0 0;min-height:1.2em;line-height:1.4}.tm-msg.bad{color:#c2473a}.tm-msg.ok{color:#2e7d5b}
+.tm-ppl{display:grid}.tm-p{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}.tm-p:last-child{border-bottom:0}.tm-av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9em;color:#fff;background:var(--tc,#4a7fd6)}.tm-av.w{background:none;border:1.5px dashed var(--line);color:inherit;opacity:.7}.tm-p>div{flex:1;min-width:0}.tm-p b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92em}.tm-p small{display:block;opacity:.65;font-size:.8em}.tm-p .ib{flex:none;min-height:32px;padding:4px 10px;font-size:.82em}
+#tmd .sh-acts{margin-top:14px}#tm-prog{margin-top:10px}
+#lockd .card.invd{width:min(360px,100%)}.inv-k{display:block;font-size:.78em;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.05em}.inv-cov{display:block;width:min(140px,42vw);aspect-ratio:3/4;object-fit:cover;margin:12px auto 10px;border-radius:3px 9px 9px 3px;box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 0 0 1px rgba(0,0,0,.08);background:#c9d3e6}.inv-cov.l{width:min(190px,56vw);aspect-ratio:4/3}.invd h2{font-size:1.15em;line-height:1.3}.inv-t{font-weight:700;font-size:1.05em;margin:0 0 14px;overflow-wrap:anywhere}.dteam{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 14px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}.dteam:hover{border-color:var(--accent)}.dteam .ic{flex:none;width:24px;height:24px}.dteam b{display:block;font-size:.95em}.dteam small{display:block;opacity:.7;font-size:.8em;line-height:1.35}
 .xo.later{opacity:.55;pointer-events:none;border-style:dashed}
 .hsec{margin:14px 0 6px;font-weight:700;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
@@ -1009,11 +1022,38 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <h2 id="sht">Share</h2><p id="shs">Send a read-only copy of this notebook.</p>
   <button class="xo" id="sh-file"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 14h6M9 17h4"/></svg><div><b>View-only file</b><span>One .html file anyone can open in a browser. No account, no editing, works offline.</span></div></button>
   <button class="xo" id="sh-tl"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg><div><b>Timelapse video</b><span>Your notebook opens and your drawings come back stroke by stroke – a short vertical video for TikTok, Reels and Shorts.</span></div></button>
-  <button class="xo" id="sh-live"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><div><b>Live link <span class="soon" id="sh-pro">Pro</span></b><span>Anyone with the link can look, no account needed. It updates as you draw.</span></div></button>
-  <div id="sh-livep" class="hidden"><label class="lk-lbl" for="sh-url">Live link</label><div class="crow"><input class="lk-in" id="sh-url" readonly><button class="ib" id="sh-copy" type="button">Copy</button></div>
-    <label class="chk adm-chk sh-chk"><input type="checkbox" id="sh-edit"><span>People with Foliet Pro can edit it too (they sign in)</span></label>
-    <p class="sh-note" id="sh-note"></p><p class="sh-note sh-prog hidden" id="sh-prog" role="status"></p><div class="sh-acts"><a class="ib" id="sh-open" target="_blank" rel="noopener">Open</a><button class="ib" id="sh-stop" type="button">Stop sharing</button></div></div>
+  <button class="xo" id="sh-live"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><div><b>Live link <span class="soon" id="sh-pro">Pro</span><i class="xo-on hidden" id="sh-lon">On</i></b><span id="sh-lsub">Anyone with the link can look, no account needed. It updates as you draw.</span></div></button>
+  <button class="xo" id="sh-team"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.8c2.6.1 4.3 1.8 4.8 4.6"/></svg><div><b>Shared notebook <span class="soon" id="sh-tpro">Pro</span><i class="xo-on hidden" id="sh-ton">On</i></b><span id="sh-tsub">Draw and write in it together with up to 10 people. Everyone needs Foliet Pro.</span></div></button>
   <div class="acts2"><button class="ib" id="shno">Close</button></div>
+</div></div>
+<div id="lld" class="hidden" role="dialog" aria-modal="true" aria-labelledby="llt"><div class="card">
+  <h2 id="llt">Live link</h2><p id="lls">Anyone with the link can look at this notebook, no account needed.</p>
+  <div id="ll-off"><ul class="ll-pts"><li>It opens as the same 3D notebook, in any browser.</li><li>It changes by itself as you draw.</li><li>You can stop it any time – the link stops working at once.</li></ul>
+    <button class="btn" id="ll-make" type="button">Make the link</button></div>
+  <div id="sh-livep" class="hidden"><label class="lk-lbl" for="sh-url">Your link</label><div class="crow"><input class="lk-in" id="sh-url" readonly><button class="ib" id="sh-copy" type="button">Copy</button><button class="ib hidden" id="sh-send" type="button">Send</button></div>
+    <label class="chk adm-chk sh-chk"><input type="checkbox" id="sh-edit"><span>People with Foliet Pro can edit it too (they sign in)</span></label>
+    <p class="sh-note" id="sh-note"></p><p class="sh-note sh-prog hidden" id="sh-prog" role="status"></p><div class="sh-acts"><a class="ib" id="sh-open" target="_blank" rel="noopener">Open the link</a><button class="ib danger" id="sh-stop" type="button">Stop sharing</button></div></div>
+  <div class="acts2"><button class="ib" id="ll-x">Close</button></div>
+</div></div>
+<div id="tmd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tmt"><div class="card">
+  <h2 id="tmt">Shared notebook</h2><p id="tms"></p>
+  <div id="tm-off"><ul class="ll-pts"><li>Invite people with a link or by email. They say yes, and the notebook appears on their shelf too.</li><li>Everyone draws, writes and adds pages – the changes come to everyone.</li><li>Only you change the cover and the name, and delete pages.</li><li>Up to 10 people. Everyone needs Foliet Pro.</li></ul>
+    <button class="btn" id="tm-make" type="button">Share this notebook with people</button></div>
+  <div id="tm-on" class="hidden">
+    <div id="tm-invw">
+      <div class="tm-sec">Invite with a link</div>
+      <div class="crow"><input class="lk-in" id="tm-url" readonly aria-label="Invitation link"><button class="ib" id="tm-copy" type="button">Copy</button><button class="ib hidden" id="tm-send" type="button">Send</button></div>
+      <p class="sh-note tm-hint">Whoever opens it is asked to join. They need Foliet Pro. <button class="alink" id="tm-relink" type="button">New link</button></p>
+      <div class="tm-sec">Invite by email</div>
+      <form class="crow" id="tm-ef" novalidate><input class="lk-in" id="tm-em" type="email" inputmode="email" placeholder="Their Foliet account email" autocomplete="off" aria-label="Email"><button class="btn" id="tm-inv" type="submit">Invite</button></form>
+      <p class="tm-msg" id="tm-msg" role="status"></p>
+    </div>
+    <div class="tm-sec">People <span id="tm-cnt"></span></div>
+    <div id="tm-ppl" class="tm-ppl"></div>
+    <p class="sh-note sh-prog hidden" id="tm-prog" role="status"></p>
+    <div class="sh-acts"><button class="ib danger" id="tm-stop" type="button">Stop sharing</button></div>
+  </div>
+  <div class="acts2"><button class="ib" id="tm-x">Close</button></div>
 </div></div>
 <div id="hd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="card wide">
   <h2 id="hdt">Help &amp; shortcuts</h2><div id="hb"></div>
@@ -1065,6 +1105,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <div class="tplrow" id="dtpl"></div>
     <p class="dnote">Every page starts like this, and new pages you add look the same. You can change any page later with Page style.</p>
   </div>
+  <button class="dteam hidden" id="dteam" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 13.8c2.6.1 4.3 1.8 4.8 4.6"/></svg><span><b>Shared notebook <span class="soon" id="dtpro">Pro</span></b><small>Make it with up to 10 people – they draw and write in it too. Everyone needs Foliet Pro.</small></span></button>
   <div class="acts2"><button class="ib" id="dno">Cancel</button><button class="btn" id="dyes">Create</button></div>
 </div></div>
 
@@ -1274,7 +1315,7 @@ function renderShelf(){
     const w=el('div','cw');w.dataset.id=String(b.id);
     const c=el('button','cell');c.append(makeBook(b));
     const cap=el('span','cap');hl(cap,b.title||'Untitled',q);
-    const sm=el('small');sm.textContent=b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');cap.append(sm);
+    const sm=el('small');sm.textContent=(isTeam(b)?'Shared · ':'')+b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');cap.append(sm);
     if(b.tags&&b.tags.length)cap.append(tagChips(b.tags,LIB.view==='list'?6:3));
     if(m.snip){const sn=el('span','snip');sn.append('Page '+(m.page+1)+': ');hl(sn,m.snip,q,true);cap.append(sn)}
     c.append(cap);
@@ -1295,11 +1336,12 @@ function renderShelf(){
 const ownBooks=()=>data.filter(b=>!b.welcome).length; // the welcome notebook doesn't count toward the free limit
 async function newNotebook(){
   if(ownBooks()>=LIM().nb){upsell('The free plan includes '+LIM().nb+' notebooks. Upgrade to Pro for unlimited notebooks.');return}
-  const r=await askOrient('New notebook','p','Choose the orientation and how the pages look.','Create',true);if(!r)return;
+  const r=await askOrient('New notebook','p','Choose the orientation and how the pages look.','Create',true,true);if(!r)return;
   const b=mk('Notebook '+(data.length+1),data.length,r.o),T=r.pg.startsWith('tpl:')&&tplById(r.pg.slice(4));
   if(T&&ownsTpl(T)){await tplFonts();tplPages(b,T,0,1,PAPER)}
   else if(r.pg!=='blank'){b.ps[0]={...DEF,p:r.pg};cur=b;setDims(b);await rebuildPv(0)}
   catNew(b);data.push(b);persist();showBrowse(b);
+  if(r.team){openTeam(b);$('#tm-make').click()} // a shared notebook: ready to invite people at once
 }
 function closeBook(){if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
 /* ----- Recently deleted: a deleted notebook is kept 30 days and can be restored ----- */
@@ -1383,7 +1425,7 @@ function showBrowse(b){
     if(SET.oanim===false&&tg>=0){cs=tg;tg=-1;still=true}} // Settings → Opening animation off: straight to the page
   endFloat();$('#btitle').value=cur.title;
   $('#shelf').classList.add('hidden');$('#ed').classList.add('hidden');$('#bv').classList.remove('hidden');
-  docTitle();syncLockBtn();const gst=!!cur._guest||!!cur._view;$('#block').classList.toggle('hidden',gst);$('#btitle').readOnly=gst;$('#bv').classList.toggle('guest',gst);renderBrowse();
+  docTitle();syncLockBtn();guestUI();renderBrowse();
   if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){sp.offsetWidth;sp.classList.add('in')}if(tg>=0)resume(b,tg);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
 }
 /* The open book's size. It fills the free room exactly, counting the page edges and the tilt (the bottom of the book
@@ -1599,7 +1641,7 @@ $('#bnext').onclick=()=>flip(cs+1);
    and how they look (like the page before, blank, lined, grid, dots or a template). The paper color stays. */
 function npPlaces(n,n0){ // where the new pages can go, from the open spread: [{at, t (title), s (detail), ic (icon)}]
   const L=cs<0?-1:2*cs,hasR=L+1<n0,nw=n>1?['n','n']:['n'],end={at:n0,k:'end',t:'At the end',s:'After page '+n0,ic:[0,0,...nw]},out=[];
-  const guest=cur._guest,pend=PEND.has(String(cur.id)); // a shared notebook you're a guest in, or pages still on their way: only at the end
+  const guest=isGuest(cur),pend=PEND.has(String(cur.id)); // a shared notebook you're a guest in, or pages still on their way: only at the end
   if(!guest&&!pend){
     if(L<0)out.push({at:0,k:'start',t:'At the beginning',s:'Before page 1',ic:[...nw,0,0]});
     else if(n===1){
@@ -1711,7 +1753,8 @@ $('#sp').addEventListener('pointercancel',()=>release(true));
 const cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true}); // read for undo after every stroke
 function showEditor(i){
   if(cur&&cur._view)return;
-  if(flipping)return;if(cur&&cur._guest&&i<0){toast('Only the owner can change the cover.');return}pi=i;
+  if(flipping)return;if(cur&&isGuest(cur)&&i<0){toast('Only the owner can change the cover.');return}
+  if(cur&&isMem(cur)&&!ACC.pro){upsell(TEAM_PRO);return}pi=i;
   $('#bv').classList.add('hidden');$('#ed').classList.remove('hidden');
   setView(false);$('#pstyle').classList.toggle('hidden',pi<0||isPdfPg(cur,pi));$('#psheet').classList.add('hidden');$('#cc').classList.toggle('hidden',pi>=0);$('#delp').classList.toggle('hidden',pi<0);resetDel();$('#etl').innerHTML=pi<0?'Cover':'<span class="wl">Page </span><span class="ws">p.&nbsp;</span>'+(pi+1);$('#tlb').classList.toggle('hidden',pi<0||!!cur._guest);
   loadPage();
@@ -1866,7 +1909,7 @@ document.addEventListener('keydown',e=>{
 const dp=$('#delp');
 function resetDel(){dp.classList.remove('conf');delete dp.dataset.s}
 dp.onclick=async()=>{
-  if(pi<0)return;if(cur&&cur._guest){toast('Only the owner can delete pages.');return}
+  if(pi<0)return;if(cur&&isGuest(cur)){toast('Only the owner can delete pages.');return}
   if(!dp.dataset.s){dp.dataset.s=1;dp.classList.add('conf');setTimeout(resetDel,2500);return}
   resetDel();
   const e0=rtEditing();if(e0)rtFinish(e0);
@@ -3029,7 +3072,7 @@ function emojiImg(e,cb){
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
 /* Orientation dialog + PDF import */
-function askOrient(title,pre,sub,yes,pages){ // pages: also ask how the pages look → {o, pg}
+function askOrient(title,pre,sub,yes,pages,team){ // pages: also ask how the pages look → {o, pg}; team: also “Shared notebook” → {o, pg, team:1}
   return new Promise(res=>{
     const dlg=$('#dlg'),btns=[...dlg.querySelectorAll('.opts button')];let o=pre,pg='blank';
     $('#dt').textContent=title;$('#dsub').textContent=sub;$('#dyes').textContent=yes||'Create';
@@ -3041,6 +3084,7 @@ function askOrient(title,pre,sub,yes,pages){ // pages: also ask how the pages lo
     dlg.querySelectorAll('#dpats button').forEach(b=>b.onclick=()=>{pg=b.dataset.p;markP()});markP();
     const done=v=>{dlg.classList.add('hidden');res(v)};
     $('#dyes').onclick=()=>done(pages?{o,pg}:o);$('#dno').onclick=()=>done(null);
+    $('#dteam').classList.toggle('hidden',!team);$('#dtpro').classList.toggle('hidden',ACC.pro);$('#dteam').onclick=()=>{if(!ACC.pro){done(null);upsell(TEAM_PRO);return}done({o,pg,team:1})};
     $('#dmore').onclick=()=>{done(null);showStore(true)};
     dlg.classList.remove('hidden');row();
   });
@@ -3101,7 +3145,7 @@ function pgParse(t,N){ // “1-5, 8, 11–20” → the set of pages (or null if
 function pdfPlaces(b){ // where the PDF's pages can go in notebook b: around the open pages, at the beginning or at the end
   const n0=b.pages.length,open=b===cur&&!$('#bv').classList.contains('hidden')&&cs>=0,L=2*cs,out=[];
   const add=o=>{if(!out.some(x=>x.at===o.at))out.push(o)};
-  if(!b._guest&&!PEND.has(String(b.id))){ // a shared notebook you're a guest in, or pages still on their way: only at the end
+  if(!isGuest(b)&&!PEND.has(String(b.id))){ // a shared notebook you're a guest in, or pages still on their way: only at the end
     if(open){add({at:L,k:'before',t:'Before these pages',s:'Before page '+(L+1),ic:['n',0,0]});
       const a=Math.min(n0,L+2);if(a<n0)add({at:a,k:'after',t:'After these pages',s:'After page '+a,ic:[0,0,'n']})}
     add({at:0,k:'start',t:'At the beginning',s:'Before page 1',ic:['n','g','g']});
@@ -3351,7 +3395,7 @@ function initOv(){
   $('#ov-l').onclick=()=>mv(-1);$('#ov-r').onclick=()=>mv(1);
   $('#ov-dup').onclick=()=>{if(cur.pages.length>=LIM().pg){upsell('The free plan includes '+LIM().pg+' pages per notebook. Upgrade to Pro for unlimited pages.');return}const i=ovSel;cur._sv=(cur._sv||0)+1;PA().forEach((a,k)=>a.splice(i+1,0,k===1?JSON.parse(JSON.stringify(a[i]||[])):k===5?(a[i]?JSON.parse(JSON.stringify(a[i])):undefined):a[i]));ovSel=i+1;persist();renderOv()};
   $('#ov-del').onclick=()=>{
-    if(cur&&cur._guest){toast('Only the owner can delete pages.');return}
+    if(cur&&isGuest(cur)){toast('Only the owner can delete pages.');return}
     if(!ovDel){ovDel=true;$('#ov-del').textContent='Sure?';setTimeout(()=>{ovDel=false;$('#ov-del').textContent='Delete'},2500);return}
     ovDel=false;$('#ov-del').textContent='Delete';
     const i=ovSel;cur._sv=(cur._sv||0)+1;PA().forEach(a=>a.splice(i,1));ovSel=Math.min(i,cur.pages.length-1);persist();renderOv();
@@ -4108,13 +4152,14 @@ async function accUser(u){
   if(VIEWC){ACC.user=u||null;return} // looking at a live link: no library, no sign-in window
   if(ACC.unPro){ACC.unPro();ACC.unPro=null}
   if(ACC.unOwn){ACC.unOwn();ACC.unOwn=null}
-  if(ACC.unOff){ACC.unOff();ACC.unOff=null}OFFER=null;
+  if(ACC.unOff){ACC.unOff();ACC.unOff=null}OFFER=null;invWatch(null);
   syncStop();
   const had=ACC.user;ACC.user=u||null;ACC.owned=new Set();ACC.claimPro=false;ACC.docPro=false;ACC.proDoc=null;ACC.proSeen=false;ACC.tokP=null;
   ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0; // proOff: offline, the last answer from the server about Pro
   const boot=BOOT.on&&!BOOT.acct;BOOT.acct=true;
   if(u){if(boot)bootStep('lib','run');await openLibrary(u.uid);hideGate();if(boot)setTimeout(bootLib,0);
     const pq=new URLSearchParams(location.search).get('pro');if(pq){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]pro=[^&]*/,'').replace(/^&/,'?'))}catch(e){}proReady().then(()=>{if(ACC.user===u&&ACC.pro)openPro(pq==='cancelled'?'cancelled':'')})}
+    const jk=new URLSearchParams(location.search).get('join');if(jk){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]join=[^&]*/,'').replace(/^&/,'?'))}catch(e){}setTimeout(()=>teamOpenLink(jk),600)}
     const sc=new URLSearchParams(location.search).get('share');if(sc){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]share=[^&]*/,'').replace(/^&/,'?'))}catch(e){}setTimeout(()=>openShared(sc),600)}}
   else{lsSet('sb-last-uid','');if(had)ACC.mode='in';await closeLibrary();showGate();if(boot)bootDone()} // after signing out, show "Sign in" again
   if(u){
@@ -4131,6 +4176,7 @@ async function accUser(u){
     ACC.unOwn=F.onSnapshot(F.doc(ACC.db,'owned',u.uid),{includeMetadataChanges:true},s=>{setOwned(s.exists()?s.data().t:[]);if(!s.metadata.fromCache&&!ACC.ownSrv){ACC.ownSrv=true;stkPaint();stkCheck()}},()=>{});
     let first=true; // a card offer waiting for this account (codes that ask for a card)
     ACC.unOff=F.onSnapshot(F.doc(ACC.db,'offers',u.uid),s=>{OFFER=s.exists()?s.data({serverTimestamps:'estimate'}):null;offerDone();if(first){first=false;showOffer()}},()=>{});
+    invWatch(u); // invitations to shared notebooks
     touchProfile(u);checkAdmin(u);checkSurvey(u);loadPublic().then(()=>{if(ACC.user===u)checkIntro()});setTimeout(shareGoneLater,3000); // stopped links not cleaned up yet
     loadShop(Date.now()-(+lsGet('sb-shopt')||0)>6*36e5); // things added to the store from the admin panel
     stkLoad();stkSync(); // the streak: today counts
@@ -4149,6 +4195,7 @@ function setPro(){
   try{if(LIBST.ready)renderCats()}catch(e){} // the "+" for categories shows or hides its Pro badge
   if(ACC.pro&&!was)syncStart();
   if(LIBST.ready)shareListenAll();
+  if(ACC.user&&ACC.proSrv&&ACC.tokOk)dirTouch();
   if(!ACC.pro&&was)syncStop();
   if(!ACC.pro&&was&&GUEST){toast('Editing shared notebooks is part of Pro. You can still look at it.');if(cur===GUEST&&$('#ed').classList.contains('hidden'))closeBook()}
   renderAcc();
@@ -4221,6 +4268,7 @@ function applyRec(k,v){ // v=null deletes
     for(const f of Object.keys(b))if(!PK.includes(f)&&f[0]!=='_'&&!(f in v))delete b[f];
     for(const f in v)if(f!=='n')b[f]=v[f];
     const n=v.n||1;PK.forEach(a=>{if(b[a].length>n)b[a].length=n});while(b.pages.length<n)b.pages.push(null);
+    if(b.share&&shOffList().includes(b.share.code))delete b.share;else if(b.share&&ACC.pro&&LIBST.ready)setTimeout(()=>shareListen(b),0);
   }else if(k.startsWith('p:')){
     const j=k.lastIndexOf(':'),id=k.slice(2,j),i=+k.slice(j+1),b=data.find(x=>String(x.id)===id);if(!b)return;
     if(v==null)return; // a page missing from the cloud never wipes the page here: a real page deletion comes with a smaller page count in the notebook's own record (applied first); this page goes up to the cloud again
@@ -5101,9 +5149,15 @@ function whenFree(fn,tries=0){
 async function myRecords(){
   const F=ACC.F,db=ACC.db,uid=ACC.user.uid,one=async(c)=>{try{const s=await F.getDoc(F.doc(db,c,uid));return s.exists()?s.data():null}catch(e){return null}};
   const mine=async(c)=>{try{const s=await F.getDocs(F.query(F.collection(db,c),F.where('uid','==',uid)));return s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}};
-  const links=await myShares();
+  const links=await myShares(),sent=await invMine();let inbox=[],dir=null;
+  try{inbox=(await F.getDocs(F.query(F.collection(db,'invites'),F.where('to','==',uid)))).docs.map(d=>d.data())}catch(e){}
+  try{if(ACC.user.email){const d=await F.getDoc(F.doc(db,'dir',await emailHash(ACC.user.email)));dir=d.exists()?d.data():null}}catch(e){}
   return {profile:await one('profiles'),survey:await one('survey'),pro:await one('pro'),offer:await one('offers'),templates:await one('owned'),streak:await one('streak'),feedback:await mine('feedback'),activeMonths:(await mine('act')).map(a=>a.ym).sort(),
-    liveLinks:links.map(d=>({link:shareURL(d.slug,d.id),title:d.title,anyoneCanEdit:!!d.edit,pages:d.n,made:d.at}))};
+    liveLinks:links.filter(d=>!d.team).map(d=>({link:shareURL(d.slug,d.id),title:d.title,anyoneCanEdit:!!d.edit,pages:d.n,made:d.at})),
+    sharedNotebooks:{made:links.filter(d=>d.team).map(d=>({title:d.title,yourName:d.by,people:Object.values(d.mem||{}),pages:d.n,made:d.at})),
+      joined:data.filter(isMem).map(b=>({title:b.title||'Untitled',sharedBy:b.share.by||''})),
+      invitationsSent:sent.map(v=>({title:v.title,to:v.te||'(invitation link)',at:v.at})),invitationsForYou:inbox.map(v=>({title:v.title,from:v.from,at:v.at}))},
+    inviteByEmail:dir?{hasAccount:true,hasPro:!!dir.p,updated:dir.at}:null};
 }
 async function myShares(){ // the live links this account made
   const F=ACC.F;try{const s=await F.getDocs(F.query(F.collection(ACC.db,'shares'),F.where('owner','==',ACC.user.uid)));return s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}
@@ -5131,7 +5185,7 @@ function deleteAccount(){
   $('#acct').classList.add('hidden');
   lockDlg((c,close)=>{
     c.append(el('div','lk-ic del'));c.lastChild.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links, your streak, your statistics, survey answer and feedback. It can’t be undone.'));
+    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links and shared notebooks, your streak, your statistics, survey answer and feedback. It can’t be undone.'));
     const bk=el('button','ib','Download a backup first');bk.onclick=()=>backupAll();c.append(bk);
     const l=el('label','chk');const cb=el('input');cb.type='checkbox';cb.checked=true;l.append(cb,' Also remove my notebooks from this device');c.append(l);
     const google=u.providerData.some(p=>p.providerId==='google.com');
@@ -5154,7 +5208,10 @@ function deleteAccount(){
         b2.delete(F.doc(dbi,'users',uid));
         for(const c2 of ['act','feedback']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
         for(const c2 of ['profiles','survey','pro','offers','owned','streak'])b2.delete(F.doc(dbi,c2,uid));
-        for(const sh of await myShares()){ // live links: their pages, then the link
+        for(const b of data.filter(isMem)){try{await F.updateDoc(F.doc(dbi,'shares',b.share.code),{['mem.'+uid]:F.deleteField()})}catch(e){}} // out of the shared notebooks you're in
+        try{for(const q of [F.where('fu','==',uid),F.where('to','==',uid)])(await F.getDocs(F.query(F.collection(dbi,'invites'),q))).docs.forEach(d=>b2.delete(d.ref))}catch(e){} // invitations from and for you
+        if(u.email)b2.delete(F.doc(dbi,'dir',await emailHash(u.email))); // invitations by email can't find you any more
+        for(const sh of await myShares()){ // live links and shared notebooks you made: their pages, then the link
           const S=shState(sh.id);S.dead=true;shareStop(sh.id);const man=sh.m||{};
           await shWipe(sh.id,Object.keys(man).map(k=>[k,man[k].n||1]));
           b2.delete(F.doc(dbi,'shares',sh.id));
@@ -5868,6 +5925,7 @@ function forgotLock(b,c,close){
   }
 }
 /* the lock button in the notebook's top bar */
+function guestUI(){if(!cur)return;const gst=!!cur._guest||!!cur._view;$('#block').classList.toggle('hidden',gst);$('#btitle').readOnly=gst||isMem(cur);$('#bv').classList.toggle('guest',gst)} // someone else's notebook: only the owner renames it
 function syncLockBtn(){const b=$('#block');if(!b||!cur)return;const on=!!cur.lock;b.innerHTML=on?LOCK_IC:UNLOCK_IC;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Notebook lock settings':'Lock this notebook');b.title=on?'Locked – lock settings':'Lock this notebook'}
 async function lockSettings(){
   const b=cur;if(!b)return;const android=await bioAvailable(),id=String(b.id);
@@ -5992,7 +6050,7 @@ async function makeWelcome(){
       N('Pro: import a PDF and write on it, export to PDF or images.',500,1000,340,170,NC[4],-3,28),S(6,700,150,150,0)])}
   // 6 – private and yours
   {const [c,x]=page();x.strokeStyle='#e0a526';x.lineWidth=8;wave(x,90,905,500,9,30);ink.push(c);ps.push({p:'lines',c:PAPER});
-    const rows=['Lock a notebook with a PIN or a password (the padlock at the top).','On Android, open it with your fingerprint.','Saved on your device. Works offline.','Download a backup any time in Settings.','With Pro, sync across your devices and share a live link.'];
+    const rows=['Lock a notebook with a PIN or a password (the padlock at the top).','On Android, open it with your fingerprint.','Saved on your device. Works offline.','Download a backup any time in Settings.','With Pro: sync, live links, and notebooks shared with friends.'];
     const o=[T('Private and yours',80,60,760,80,{fm:'display',b:1,c:'#1d2b4a'})];
     rows.forEach((t,j)=>{o.push(S(j===4?16:22,80,195+j*116,76,0),T(t,170,185+j*116,680,32))});
     o.push(T('Now make it yours!',80,760,600,80,{fm:'hand',b:1,c:'#c0392b'}),
@@ -6886,16 +6944,18 @@ function bookMenu(b,anchor,held){
   const guard=f=>async()=>{if(b.lock&&!await unlockBook(b))return;f()};
   popMenu(anchor,[{h:b.title||'Untitled'},
     {t:'Open',ic:'open',fn:async()=>{if(!await unlockBook(b))return;showBrowse(b)}},
-    {t:'Rename',ic:'pen',fn:guard(()=>renameBook(b))},
+    {t:'Rename',ic:'pen',dis:isMem(b),fn:guard(()=>renameBook(b))},
     {t:'Tags',ic:'tag',fn:guard(()=>tagDlg(b))},
     {t:'Move to category',ic:'folder',badge:plan!=='pro'&&!cats().length?'Pro':'',fn:()=>moveMenu(b,anchor)},
     {sep:1},
     {t:'Move earlier',ic:'left',dis:q||i<=0,fn:()=>nudgeBook(b,-1)},
     {t:'Move later',ic:'right',dis:q||i<0||i>=vis.length-1,fn:()=>nudgeBook(b,1)},
     {sep:1},
+    isMem(b)?{t:'Leave',ic:'trash',danger:1,fn:guard(()=>teamLeave(b))}:
     {t:'Delete',ic:'trash',danger:1,fn:guard(async()=>{
-      const d=trashDays();if(!await askYes('Delete “'+(b.title||'Untitled')+'”?','It goes to Recently deleted, where you can restore it for '+d+(d===1?' day.':' days.'),'Delete'))return;
-      trashBook(b);toast('“'+(b.title||'Untitled')+'” moved to Recently deleted. You can restore it for '+d+(d===1?' day.':' days.'))})}],held);
+      const d=trashDays(),sh=b.share?(isTeam(b)?' It stops being shared: the people in it keep their own copy.':' Its live link stops working.'):'';
+      if(!await askYes('Delete “'+(b.title||'Untitled')+'”?','It goes to Recently deleted, where you can restore it for '+d+(d===1?' day.':' days.')+sh,'Delete'))return;
+      if(b.share&&!b._guest&&ACC.user)shareEnd(b);trashBook(b);toast('“'+(b.title||'Untitled')+'” moved to Recently deleted. You can restore it for '+d+(d===1?' day.':' days.'))})}],held);
 }
 async function renameBook(b){
   const v=await askName('Rename notebook','',b.title||'','Save',40);if(!v||v===b.title)return;
@@ -7146,7 +7206,7 @@ const shareURL=(sl,code)=>location.origin+siteRoot()+sl+'/'+code;
 const SHS={};let GUEST=null;
 const shareOf=b=>b&&(b._share||(b.share&&b.share.code))||'';
 const shState=code=>SHS[code]||(SHS[code]={h:null,man:null,n:0,busy:false,again:false,t:0,un:null});
-function shareMeta(b){const m=metaOf(b);['lock','cat','tags','share','cs','u','wu','welcome','lbl0','n'].forEach(k=>delete m[k]);return m}
+function shareMeta(b){const m=metaOf(b);['id','lock','cat','tags','share','cs','u','wu','welcome','lbl0','n'].forEach(k=>delete m[k]);return m} // the same on every copy (each copy has its own id), so a new cover or name comes to the others
 const shRef=(code,...p)=>p.length?ACC.F.doc(ACC.db,'shares',code,...p):ACC.F.doc(ACC.db,'shares',code);
 /* Send pages of a live link: several pages per write (the owner: up to 15 chunks – the rules read the link once for each
    chunk, at most 20 reads per write; someone editing: 6, their Pro is checked too), 4 writes at a time.
@@ -7187,16 +7247,16 @@ function shareCount(b){
   return {n,t,busy:!!S.prog,big:!!S.prog&&S.prog.total>=3};
 }
 function shareProg(b){
-  if(b._guest)return;const c=shareCount(b);if(!c){if(!b.share)$('#shpill').classList.add('hidden');return}const S=SHS[b.share.code],d=$('#shd'),open=b===cur&&d&&!d.classList.contains('hidden');
-  const pct=c.t?Math.round(c.n/c.t*100):100,el2=$('#sh-prog');
+  if(b._guest)return;const c=shareCount(b);if(!c){if(!b.share)$('#shpill').classList.add('hidden');return}const S=SHS[b.share.code],tm=isTeam(b),d=$(tm?'#tmd':'#lld'),open=b===cur&&d&&!d.classList.contains('hidden');
+  const pct=c.t?Math.round(c.n/c.t*100):100,el2=$(tm?'#tm-prog':'#sh-prog'),what=tm?'Shared notebook':'Live link';
   if(open&&el2){
     el2.classList.toggle('hidden',!c.t);el2.classList.toggle('ok',!c.busy&&c.n===c.t);
     el2.innerHTML='<div class="shp-bar"><i></i></div><span></span>';el2.querySelector('i').style.width=pct+'%';
-    el2.querySelector('span').textContent=c.busy?'Putting the pages online… '+c.n+' of '+c.t+' pages. Keep Foliet open until it’s done – people with the link see the pages as they arrive.'
+    el2.querySelector('span').textContent=c.busy?'Putting the pages online… '+c.n+' of '+c.t+' pages. Keep Foliet open until it’s done – '+(tm?'the others':'people with the link')+' see the pages as they arrive.'
       :c.n===c.t?'✓ All '+c.t+' page'+(c.t===1?' is':'s are')+' online.':c.n+' of '+c.t+' pages are online. The others go up while Foliet is open and online.';
   }
   const pill=$('#shpill');if(!pill)return;
-  if(c.busy&&c.big&&!open){clearTimeout(S.pillT);S.pill=true;pill.classList.remove('hidden','done');pill.querySelector('span').textContent='Live link · '+c.n+' of '+c.t+' pages online';pill.style.setProperty('--sp',pct+'%')}
+  if(c.busy&&c.big&&!open){clearTimeout(S.pillT);S.pill=true;pill.classList.remove('hidden','done');pill.querySelector('span').textContent=what+' · '+c.n+' of '+c.t+' pages online';pill.style.setProperty('--sp',pct+'%')}
   else if(!c.busy&&S.pill){S.pill=false;const all=c.n===c.t;pill.classList.add('done');pill.style.setProperty('--sp','100%');pill.querySelector('span').textContent=all?'✓ All '+c.t+' pages are online':c.n+' of '+c.t+' pages online – the others go up later';
     clearTimeout(S.pillT);S.pillT=setTimeout(()=>pill.classList.add('hidden'),all?1800:3500)}
   else if(open&&S.pill){S.pill=false;pill.classList.add('hidden')} // the Share window shows it instead
@@ -7211,9 +7271,11 @@ async function shareSync(b){
 }
 async function shareOnce(b,code,S){
   const F=ACC.F;await savesDone();
-  if(!S.man){const s=await F.getDoc(shRef(code));if(!s.exists()){if(!b._guest&&b.share){delete b.share;persist()}return}const d=s.data();S.man={...(d.m||{})};S.n=d.n||0;S.edit=!!d.edit}
+  if(!S.man){let s;try{s=await F.getDoc(shRef(code))}catch(e){if(e&&e.code==='permission-denied'&&!s)shareLost(b);throw e}
+    if(!s.exists()||s.data().on===false){if(!s.metadata.fromCache)shareLost(b);return} // stopped (on another device too): it doesn't come back
+    const d=s.data();S.man={...(d.m||{})};S.n=d.n||0;S.edit=!!d.edit;S.doc=d}
   if(!S.h)S.h=(await idbGet('share:'+code+':'+ACC.user.uid).catch(()=>null))||{};
-  const guest=!!b._guest,editing=b===cur&&!$('#ed').classList.contains('hidden')?pi:-9;
+  const guest=isGuest(b),keep=!b._guest,editing=b===cur&&!$('#ed').classList.contains('hidden')?pi:-9; // keep: saved on this device (not someone looking at a live link to edit it)
   const keys=['meta',...[...Array(Math.max(b.pages.length,S.n||0)).keys()].map(i=>'p~'+i)];
   const push=[],pull=[],drop=[];let changed=false;
   const vals=new Map(keys.map(k=>{const i=k==='meta'?-1:+k.slice(2);return [k,k==='meta'?shareMeta(b):(i<b.pages.length?pageOf(b,i):undefined)]}));
@@ -7231,11 +7293,12 @@ async function shareOnce(b,code,S){
     if(guest&&k==='meta')continue;                                                         // the cover and name stay the owner's
     push.push(k);
   }
-  for(const k of pull){const x=await shPull(code,k);if(!x)continue;
-    if(k==='meta'){for(const f in x.r)if(f!=='id')b[f]=x.r[f]}else shApplyPage(b,+k.slice(2),x.r);
-    S.h[k]=S.man[k].h;changed=true}
+  let got=0;const pd=PEND.get(String(b.id));
+  await pool(pull,8,async k=>{if(S.dead)return;const x=await shPull(code,k).catch(()=>undefined);if(!x||S.dead)return; // 8 at a time (a big shared notebook on a new device)
+    if(k==='meta'){for(const f in x.r)if(f!=='id')b[f]=x.r[f]}else{shApplyPage(b,+k.slice(2),x.r);if(pd)pendDone('p:'+b.id+':'+k.slice(2))}
+    S.h[k]=S.man[k].h;changed=true;if(keep&&++got%20===0)persist()});
   if(guest&&drop.length){const n=Math.min(...drop.map(k=>+k.slice(2)));PK.forEach(a=>{if(b[a].length>n)b[a].length=n});drop.forEach(k=>delete S.h[k]);changed=true}
-  if(changed){if(!guest)persist();if(b===cur&&!$('#bv').classList.contains('hidden'))renderBrowse();else if(!cur&&!$('#shelf').classList.contains('hidden'))renderShelf()}
+  if(changed){if(keep)persist();if(b===cur&&!$('#bv').classList.contains('hidden'))renderBrowse();else if(!cur&&!$('#shelf').classList.contains('hidden'))renderShelf()}
   // pages already up but not yet in the link's list stay in S.pend until the list is written (also after an error)
   const upd=S.pend||(S.pend={});let last=Date.now(),fail=0,stop=null,fl=null;
   const flush=async()=>{if(fl)return fl;fl=flush1();try{await fl}finally{fl=null}}; // one list write at a time
@@ -7260,17 +7323,38 @@ async function shareOnce(b,code,S){
 function shareListen(b){
   const code=shareOf(b),S=shState(code);if(!code||S.un||!ACC.F)return;
   let first=!b._guest;
-  S.un=ACC.F.onSnapshot(shRef(code),s=>{if(!s.exists()){if(b._guest)toast('This notebook isn’t shared any more.');return}const d=s.data({serverTimestamps:'estimate'});S.man={...(d.m||{})};S.n=d.n||0;S.edit=!!d.edit;
-    if(b._guest)b._edit=S.edit;if(Object.keys(S.man).some(k=>S.h&&S.man[k].h!==S.h[k]))shareSoon(b,400);
+  S.un=ACC.F.onSnapshot(shRef(code),{includeMetadataChanges:true},s=>{
+    if(!s.exists()||s.data().on===false){if(!s.metadata.fromCache)shareLost(b);return} // stopped: on every device of the owner, and for everyone in it
+    const d=s.data({serverTimestamps:'estimate'});S.man={...(d.m||{})};S.n=d.n||0;S.edit=!!d.edit;S.doc=d;
+    if(b._guest)b._edit=S.edit;if(isMem(b)&&d.by&&b.share.by!==d.by){b.share.by=d.by;persist()}
+    if(Object.keys(S.man).some(k=>S.h&&S.man[k].h!==S.h[k]))shareSoon(b,400);
     else if(first)shareSoon(b,4000); // your own link, when the app starts: pages that didn't go up last time go up now
-    first=false},()=>{});
+    const mk=Object.keys(d.mem||{}).sort().join();if(S.mk!==mk){const was=S.mk;S.mk=mk;if(TM===b&&was!==undefined&&!isMem(b))teamPend()} // someone joined / left: the invitations still waiting change too
+    first=false;if(TM===b)teamDraw()},
+    e=>{S.un=null;if(e&&e.code==='permission-denied')shareCheck(b)}); // taken out of a shared notebook, or it was stopped
+}
+// ask the server once more before deciding that a shared notebook / link is gone for you
+async function shareCheck(b){
+  const code=shareOf(b);if(!code||!ACC.F)return;
+  try{const s=await ACC.F.getDoc(shRef(code));if(s.metadata.fromCache)return;if(!s.exists()||s.data().on===false)shareLost(b);else if(shareOf(b)===code)shareListen(b)}
+  catch(e){if(e&&e.code==='permission-denied')shareLost(b)}
+}
+/* A live link was stopped, or a shared notebook stopped being shared with you (stopped, or you were taken out):
+   the notebook stays on your shelf as it is – yours now – and it doesn't come back from another device. */
+function shareLost(b){
+  const code=shareOf(b);if(!code)return;const S=shState(code);S.dead=true;clearTimeout(S.t);shareStop(code);delete SHS[code];shOff(code);
+  if(b._guest){toast('This notebook isn’t shared any more.');return}
+  const mem=isMem(b),t=b.title||'Untitled';delete b.share;persist();
+  if(mem)toast('“'+t+'” isn’t shared with you any more. Your copy stays on your shelf.');
+  if(TM===b)teamDraw();if(b===cur&&!$('#lld').classList.contains('hidden'))liveDraw();
+  if(b===cur)guestUI();else if(!cur&&!$('#shelf').classList.contains('hidden'))renderShelf();
 }
 function shareStop(code){const S=SHS[code];if(S&&S.un){S.un();S.un=null}}
 function shareListenAll(){Object.keys(SHS).forEach(c=>{if(!GUEST||c!==GUEST._share)shareStop(c)});if(!ACC.user||!ACC.pro)return;data.filter(b=>b.share&&b.share.code).forEach(shareListen)}
+async function freeCode(){let code='';for(let t=0;t<5&&!code;t++){const c=shareCode();try{if(!(await ACC.F.getDoc(shRef(c))).exists())code=c}catch(e){code=c}}return code}
 async function shareStart(b){ // make a live link for this notebook
   if(!ACC.user||!ACC.pro){upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return null}
-  const F=ACC.F;let code='';for(let t=0;t<5&&!code;t++){const c=shareCode();try{if(!(await F.getDoc(shRef(c))).exists())code=c}catch(e){code=c}}
-  const sl=shareSlug(b.title);
+  const F=ACC.F,code=await freeCode(),sl=shareSlug(b.title);
   const n=b.pages.length;await F.setDoc(shRef(code),{owner:ACC.user.uid,slug:sl,title:b.title||'Untitled',o:b.o||'p',n,edit:false,on:true,m:{},at:F.serverTimestamp(),upd:F.serverTimestamp()});
   const S=shState(code);S.man={};S.n=n;S.h={};
   b.share={code,slug:sl,edit:false};persist();shareSync(b);shareListen(b);return code; // the pages go up in the background, the link already works
@@ -7282,10 +7366,14 @@ async function shareSet(b,edit){await ACC.F.updateDoc(shRef(b.share.code),{edit:
 const shEndKey=()=>'sb-shend:'+(ACC.user?ACC.user.uid:'');
 function shEndList(){try{return JSON.parse(lsGet(shEndKey())||'[]')}catch(e){return []}}
 function shEndSet(code,on){const l=shEndList().filter(c=>c!==code);if(on)l.push(code);lsSet(shEndKey(),JSON.stringify(l))}
+// links and shared notebooks that stopped (the last 60): one of them never comes back onto a notebook from another device
+const shOffKey=()=>'sb-shoff:'+(ACC.user?ACC.user.uid:'');
+function shOffList(){try{return JSON.parse(lsGet(shOffKey())||'[]')}catch(e){return []}}
+function shOff(code){if(!ACC.user)return;const l=shOffList().filter(c=>c!==code);l.push(code);lsSet(shOffKey(),JSON.stringify(l.slice(-60)))}
 function shareEnd(b){
   const code=b.share.code,S=shState(code);S.dead=true;S.prog=null;clearTimeout(S.t);clearTimeout(S.pillT);shareStop(code);
   if(S.pill){S.pill=false;$('#shpill').classList.add('hidden')} // the "pages online" pill goes away at once
-  delete b.share;persist();shEndSet(code,true);
+  delete b.share;persist();shEndSet(code,true);shOff(code);if(TM===b)teamDraw();
   shareGone(code,S).catch(e=>console.warn('share end',e)); // in the background: nothing to wait for
 }
 /* Switch a link off right away: straight to the server (one small request), not behind the pages that are still
@@ -7307,7 +7395,7 @@ async function shareGone(code,S){
   if(srv){ // every page the link may have: its list, what this device sent, and all page numbers (so nothing is left behind)
     const m={...(srv.m||{}),...(S.man||{})},n=Math.max(srv.n||0,...Object.keys(m).map(k=>k.startsWith('p~')?+k.slice(2)+1:0));
     const keys=new Map([['meta',1]]);for(let i=0;i<n;i++)keys.set('p~'+i,1);for(const k in m)keys.set(k,Math.max(keys.get(k)||1,m[k].n||1));
-    await shWipe(code,[...keys]);await F.deleteDoc(shRef(code));
+    await shWipe(code,[...keys]);if(srv.team)await invDrop(code);await F.deleteDoc(shRef(code));
   }
   delete SHS[code];shEndSet(code,false);
 }
@@ -7418,22 +7506,33 @@ async function openShared(code){
   toast('You can edit “'+(b.title||'Untitled')+'”. Everyone with the link sees your changes.');
 }
 function initShare(){
-  const d=$('#shd'),close=()=>d.classList.add('hidden');
-  const live=()=>{const b=cur,sh=b&&b.share,g=b&&b._guest;$('#sh-live').classList.toggle('hidden',!!sh||!!g);$('#sh-pro').classList.toggle('hidden',ACC.pro);$('#sh-livep').classList.toggle('hidden',!sh&&!g);
-    if(g){const S=shState(b._share),u=shareURL(shareSlug(b._title||b.title),b._share);$('#sh-url').value=u;$('#sh-open').href=u;$('#sh-edit').closest('label').classList.add('hidden');$('#sh-stop').classList.add('hidden');$('#sh-note').textContent='Shared with you. Your changes show for everyone with the link.';return}
-    $('#sh-edit').closest('label').classList.remove('hidden');$('#sh-stop').classList.remove('hidden');
-    if(sh){const u=shareURL(sh.slug||shareSlug(b.title),sh.code);$('#sh-url').value=u;$('#sh-open').href=u;$('#sh-edit').checked=!!sh.edit;
-      $('#sh-note').textContent=sh.edit?'Anyone with the link can look. People with Pro can sign in and draw and write in it too – their changes come to your notebook.':'Anyone with the link can look, no account needed. It changes as you draw.'}
-    if(!sh)$('#sh-prog').classList.add('hidden');else shareProg(b)};
-  $('#bshare').onclick=()=>{$('#shs').textContent='Share “'+(cur.title||'Untitled')+'”.';live();d.classList.remove('hidden')};
-  $('#sh-live').onclick=async()=>{const b=cur,t=$('#sh-live');if(!ACC.pro){close();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}
-    t.disabled=true;$('#sh-live span:not(.soon)').textContent='Making the link…';try{await shareStart(b);live()}catch(e){console.warn(e);toast('Couldn’t make the link. Check your connection.')}
-    t.disabled=false;$('#sh-live div span:last-child').textContent='Anyone with the link can look, no account needed. It updates as you draw.'};
-  $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sh-url').value);toast('Link copied')}catch(e){$('#sh-url').select();toast('Select the link and copy it')}};
-  $('#sh-edit').onchange=async e=>{try{await shareSet(cur,e.target.checked);live()}catch(x){e.target.checked=!e.target.checked;toast('Couldn’t change it. Check your connection.')}};
-  $('#sh-stop').onclick=async()=>{const s2=$('#sh-stop');if(!s2.dataset.s){s2.dataset.s=1;s2.textContent='Sure? The link stops working';setTimeout(()=>{delete s2.dataset.s;s2.textContent='Stop sharing'},3000);return}
-    delete s2.dataset.s;s2.textContent='Stop sharing';shareEnd(cur);live();toast('The link doesn’t work any more.')};
+  const d=$('#shd'),close=()=>d.classList.add('hidden'),ll=$('#lld');
+  // the Share window: one card per way to share; Live link and Shared notebook open their own window
+  const cards=()=>{const b=cur,sh=b&&b.share,g=!!(b&&b._guest),tm=isTeam(b),lv=!!sh&&!tm;
+    $('#sh-pro').classList.toggle('hidden',ACC.pro||g);$('#sh-tpro').classList.toggle('hidden',ACC.pro||isMem(b));
+    $('#sh-lon').classList.toggle('hidden',!lv&&!g);$('#sh-ton').classList.toggle('hidden',!tm);
+    $('#sh-live').disabled=tm;$('#sh-lsub').textContent=tm?'A shared notebook doesn’t have a live link.':g?'Shared with you – copy the link or open it.':lv?'On – anyone with the link can look. Tap to copy it or stop it.':'Anyone with the link can look, no account needed. It updates as you draw.';
+    $('#sh-team').classList.toggle('hidden',g);$('#sh-team').disabled=lv;
+    $('#sh-tsub').textContent=lv?'Stop the live link first to share this notebook with people.':isMem(b)?'Shared with you by '+(b.share.by||'its owner')+'. See who’s in it, or leave it.':tm?'On – see who’s in it and invite more people.':'Draw and write in it together with up to 10 people. Everyone needs Foliet Pro.'};
+  window.shareCards=cards;
+  $('#bshare').onclick=()=>{$('#shs').textContent='Share “'+(cur.title||'Untitled')+'”.';cards();d.classList.remove('hidden')};
   $('#shno').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
+  $('#sh-live').onclick=()=>{if(!cur._guest&&!ACC.pro){close();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}close();openLive()};
+  $('#sh-team').onclick=()=>{if(!ACC.pro&&!isMem(cur)){close();upsell(TEAM_PRO);return}close();openTeam(cur)};
+  // the Live link window
+  const llClose=()=>{ll.classList.add('hidden');if(cur&&cur.share)shareProg(cur)};
+  $('#ll-x').onclick=llClose;ll.addEventListener('click',e=>{if(e.target===ll)llClose()});
+  $('#ll-make').onclick=async()=>{const b=cur,t=$('#ll-make');if(!ACC.pro){llClose();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}
+    t.disabled=true;t.textContent='Making the link…';try{await shareStart(b);liveDraw()}catch(e){console.warn(e);toast('Couldn’t make the link. Check your connection.')}
+    t.disabled=false;t.textContent='Make the link'};
+  $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sh-url').value);toast('Link copied')}catch(e){$('#sh-url').select();toast('Select the link and copy it')}};
+  $('#sh-send').classList.toggle('hidden',!navigator.share);
+  $('#sh-send').onclick=async()=>{try{await navigator.share({title:cur.title||'My notebook',url:$('#sh-url').value})}catch(e){}};
+  $('#sh-edit').onchange=async e=>{try{await shareSet(cur,e.target.checked);liveDraw()}catch(x){e.target.checked=!e.target.checked;toast('Couldn’t change it. Check your connection.')}};
+  // Stop sharing: a real question (before: tap twice within 3 s – on a phone the second tap often came too late, so it never stopped)
+  $('#sh-stop').onclick=async()=>{const b=cur;if(!b||!b.share)return;
+    if(!await askYes('Stop sharing?','The link stops working at once for everyone who has it. Your notebook stays as it is – you can make a new link later.','Stop sharing'))return;
+    if(!b.share)return;shareEnd(b);liveDraw();toast('The link doesn’t work any more.')};
   $('#sh-file').onclick=async()=>{
     const b=$('#sh-file');b.disabled=true;const sp=b.querySelector('span'),t0=sp.textContent;
     try{
@@ -7445,6 +7544,223 @@ function initShare(){
     }catch(e){console.error(e);toast('Could not create the file. Please try again.')}
     sp.textContent=t0;b.disabled=false;
   };
+}
+/* The Live link window (Share → Live link): no link yet → what it does + “Make the link”; a link → the link, Copy,
+   “People with Foliet Pro can edit it too”, how many pages are online, Open, Stop sharing (asks first). */
+function openLive(){liveDraw();$('#lld').classList.remove('hidden')}
+function liveDraw(){
+  const b=cur;if(!b)return;const sh=b.share,g=b._guest;
+  $('#ll-off').classList.toggle('hidden',!!sh||!!g);$('#sh-livep').classList.toggle('hidden',!sh&&!g);
+  $('#lls').textContent=g?'“'+(b._title||b.title||'Untitled')+'” is shared with you. Your changes show for everyone with the link.':'Anyone with the link can look at “'+(b.title||'Untitled')+'”, no account needed.';
+  if(g){const u=shareURL(shareSlug(b._title||b.title),b._share);$('#sh-url').value=u;$('#sh-open').href=u;$('#sh-edit').closest('label').classList.add('hidden');$('#sh-stop').classList.add('hidden');$('#sh-note').textContent='Shared with you. Your changes show for everyone with the link.';$('#sh-prog').classList.add('hidden');return}
+  $('#sh-edit').closest('label').classList.remove('hidden');$('#sh-stop').classList.remove('hidden');
+  if(sh){const u=shareURL(sh.slug||shareSlug(b.title),sh.code);$('#sh-url').value=u;$('#sh-open').href=u;$('#sh-edit').checked=!!sh.edit;
+    $('#sh-note').textContent=sh.edit?'Anyone with the link can look. People with Pro can sign in and draw and write in it too – their changes come to your notebook.':'Anyone with the link can look, no account needed. It changes as you draw.';shareProg(b)}
+  else $('#sh-prog').classList.add('hidden');
+}
+
+/* ----- Shared notebooks (Pro for everyone in it): draw and write in one notebook together, up to 10 people + you -----
+   It uses the live link's engine, but only the people in it can open it: shares/{code} has team:true, by (the owner's
+   name), mem {uid: name} (the people who said yes, max. 10), lk (the key of the invitation link). The owner's notebook
+   keeps b.share={code, slug, edit:false, team:1}; everyone else's copy (id 'team-<code>', on their shelf, saved on their
+   device and in their own cloud copy) keeps b.share={code, team:1, mem:1, by}. People in it draw, write and add pages
+   (at the end); only the owner changes the cover and the name, and deletes pages.
+   Invitations: invites/{key} = {code, fu (from uid), from (name), title, cov (a small picture of the cover), o, to (uid,
+   '' = the link), te (the email typed), at}. The link <site>/app/?join=<key> works for anyone with Pro, until the
+   notebook is full or the owner makes a new link; an email invitation only for that account, shown when they open Foliet:
+   “<name> wants to share a notebook with you” + the cover and the name – Join / Decline.
+   Email → account: dir/{sha256(email)} = {u, p (has Pro), at}, written by each account for its own email (the rules check
+   the hash and that p is true only with Pro), so “There’s no Foliet account with this email” and “… doesn’t have Pro”
+   can be said before inviting. Joining is checked again by the rules (Pro, the invitation, max. 10). */
+const TEAM_MAX=10,TEAM_PRO='Shared notebooks are part of Pro: you and everyone you invite need Foliet Pro. Looking at a live link stays free.';
+const isTeam=b=>!!(b&&b.share&&b.share.team);
+const isMem=b=>!!(b&&b.share&&b.share.team&&b.share.mem); // someone else's shared notebook, on your shelf
+const isGuest=b=>!!(b&&(b._guest||isMem(b)));               // changes the pages, not the cover, the name or the number of pages
+const myName=()=>ACC.user?String(ACC.user.displayName||ACC.user.email||'Someone').slice(0,80):'';
+const invRef=k=>ACC.F.doc(ACC.db,'invites',k);
+const joinURL=k=>location.origin+siteRoot()+'app/?join='+k;
+const randKey=(n=24)=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=A[x%A.length];return s};
+async function emailHash(e){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).trim().toLowerCase()));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+// this account in the directory (so people can invite it by email): only when something changed, or once a week
+let DIRB=false;
+async function dirTouch(){
+  const u=ACC.user;if(!u||!u.email||!ACC.F||!ACC.proSrv||!ACC.tokOk||DIRB)return;
+  const p=!!(ACC.claimPro||ACC.docPro),k='sb-dir:'+u.uid,v=(p?1:0)+':'+u.email.toLowerCase(),[lv,lt]=(lsGet(k)||'').split('|');
+  if(lv===v&&Date.now()-(+lt||0)<7*864e5)return;
+  DIRB=true;try{const F=ACC.F;await F.setDoc(F.doc(ACC.db,'dir',await emailHash(u.email)),{u:u.uid,p,at:F.serverTimestamp()});lsSet(k,v+'|'+Date.now())}catch(e){console.warn('dir',e)}finally{DIRB=false}
+}
+// a small picture of the cover, for the invitation window
+async function teamCov(b){
+  try{const c=await renderExport('c',b),w=180,h=Math.round(w*c.height/c.width),k=document.createElement('canvas');k.width=w;k.height=h;k.getContext('2d').drawImage(c,0,0,w,h);const u=k.toDataURL('image/jpeg',.75);c.width=k.width=0;return u}catch(e){return ''}
+}
+async function teamMakeInv(b,key,to,te){
+  const F=ACC.F;await F.setDoc(invRef(key),{code:b.share.code,fu:ACC.user.uid,from:myName(),title:(b.title||'Untitled').slice(0,80),cov:await teamCov(b),o:b.o==='l'?'l':'p',to:to||'',te:te||'',at:F.serverTimestamp()});
+}
+async function invMine(){try{const F=ACC.F,s=await F.getDocs(F.query(F.collection(ACC.db,'invites'),F.where('fu','==',ACC.user.uid)));return s.docs.map(d=>({k:d.id,...d.data()}))}catch(e){return []}}
+async function invDrop(code){const F=ACC.F;for(const x of await invMine())if(!code||x.code===code)await F.deleteDoc(invRef(x.k)).catch(()=>{})}
+// make a notebook shared: its copy in the cloud + the invitation link; the pages go up in the background
+async function teamStart(b){
+  if(!ACC.user||!ACC.pro){upsell(TEAM_PRO);return null}
+  const F=ACC.F,code=await freeCode(),lk=randKey(),sl=shareSlug(b.title),n=b.pages.length,by=myName();
+  await F.setDoc(shRef(code),{owner:ACC.user.uid,slug:sl,title:(b.title||'Untitled').slice(0,80),o:b.o||'p',n,edit:false,on:true,m:{},at:F.serverTimestamp(),upd:F.serverTimestamp(),team:true,by,mem:{},lk});
+  const S=shState(code);S.man={};S.n=n;S.h={};S.dead=false;S.doc={owner:ACC.user.uid,by,mem:{},lk,team:true,on:true};
+  b.share={code,slug:sl,edit:false,team:1};persist();
+  try{await teamMakeInv(b,lk,'','')}catch(e){console.warn('invite',e)}
+  shareSync(b);shareListen(b);return code;
+}
+// a new invitation link (the old one stops working)
+async function teamRelink(b){
+  const F=ACC.F,S=shState(b.share.code),old=S.doc&&S.doc.lk,lk=randKey();
+  await F.updateDoc(shRef(b.share.code),{lk});S.doc={...(S.doc||{}),lk};await teamMakeInv(b,lk,'','');if(old)await F.deleteDoc(invRef(old)).catch(()=>{});
+}
+// invite by email: only an account that exists, and has Pro
+async function teamInviteEmail(b,em){
+  em=String(em||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return {r:'bad'};
+  if(ACC.user.email&&em===ACC.user.email.toLowerCase())return {r:'self'};
+  const F=ACC.F,S=shState(b.share.code),mem=(S.doc&&S.doc.mem)||{};let d;
+  try{d=await F.getDoc(F.doc(ACC.db,'dir',await emailHash(em)))}catch(e){return {r:'net'}}
+  if(!d.exists())return {r:'none'};const x=d.data();
+  if(x.u===ACC.user.uid)return {r:'self'};if(mem[x.u])return {r:'already'};
+  const mine=(await invMine()).filter(v=>v.code===b.share.code&&v.to);
+  if(mine.some(v=>v.to===x.u))return {r:'pending'};
+  if(Object.keys(mem).length+mine.length>=TEAM_MAX)return {r:'full'};
+  if(!x.p)return {r:'nopro'};
+  try{await teamMakeInv(b,randKey(),x.u,em)}catch(e){console.warn('invite',e);return {r:'net'}}
+  return {r:'sent'};
+}
+const TEAM_MSG={bad:'That email address doesn’t look right.',self:'That’s your own account – type the email of the person you want to invite.',none:'There’s no Foliet account with this email. Ask them to sign up first – or send them the link above.',
+  nopro:'The person you’re trying to invite doesn’t have Foliet Pro. Everyone in a shared notebook needs Pro.',already:'They’re already in this notebook.',pending:'They’re already invited – they’ll see it the next time they open Foliet.',
+  full:'This notebook already has '+TEAM_MAX+' people.',net:'Couldn’t check it. Check your connection and try again.'};
+/* The Shared notebook window (Share → Shared notebook, or right after making one from New notebook):
+   not shared yet → what it does + “Share this notebook with people”; the owner → the link, invite by email, the people
+   (Remove), the invitations still waiting (Cancel), Stop sharing; someone in it → the people, Leave. */
+let TM=null,TMINV=[];
+function openTeam(b){TM=b;TMINV=[];$('#tm-msg').textContent='';$('#tm-msg').className='tm-msg';$('#tm-em').value='';teamDraw();$('#tmd').classList.remove('hidden');
+  if(isTeam(b)){const S=shState(b.share.code);if(!S.doc)ACC.F.getDoc(shRef(b.share.code)).then(s=>{if(s.exists()){S.doc=s.data();teamDraw()}}).catch(()=>{});if(!isMem(b))teamPend()}}
+async function teamPend(){const b=TM;if(!b||!isTeam(b))return;TMINV=(await invMine()).filter(v=>v.code===b.share.code&&v.to);if(TM===b)teamDraw()}
+function teamAv(n){const a=el('span','tm-av',(String(n||'?').trim()[0]||'?').toUpperCase());a.style.setProperty('--tc',tagCol(n||'?'));return a}
+function teamDraw(){
+  const b=TM;if(!b)return;const on=isTeam(b),mem=isMem(b),S=on?shState(b.share.code):null,doc=S&&S.doc,t=b.title||'Untitled';
+  $('#tms').textContent=mem?'“'+t+'” is shared with you by '+(b.share.by||'its owner')+'. Everyone in it draws and writes together.':'Draw and write in “'+t+'” together – up to '+TEAM_MAX+' people. Everyone needs Foliet Pro.';
+  $('#tm-off').classList.toggle('hidden',on);$('#tm-on').classList.toggle('hidden',!on);$('#tm-invw').classList.toggle('hidden',mem);
+  const live=!!b.share&&!on;$('#tm-make').disabled=live;$('#tm-make').textContent=live?'Stop the live link first':'Share this notebook with people';
+  if(!on)return;
+  const st=$('#tm-stop');st.textContent=mem?'Leave this notebook':'Stop sharing';
+  if(doc&&doc.lk)$('#tm-url').value=joinURL(doc.lk);
+  const ppl=$('#tm-ppl');ppl.innerHTML='';const ms=Object.entries((doc&&doc.mem)||{}).sort((x,y)=>String(x[1]).localeCompare(String(y[1])));
+  const row=(name,sub,av,btn)=>{const r=el('div','tm-p'),tx=el('div');tx.append(el('b','',name),el('small','',sub));r.append(av,tx);if(btn)r.append(btn);ppl.append(r)};
+  const me=ACC.user&&ACC.user.uid;
+  row(mem?(doc&&doc.by)||b.share.by||'The owner':myName()+' (you)','Owner – made the notebook',teamAv(mem?(doc&&doc.by)||b.share.by:myName()));
+  ms.forEach(([uid,name])=>{let bt=null;if(!mem){bt=el('button','ib','Remove');bt.type='button';bt.onclick=()=>teamRemove(b,uid,name)}
+    row(uid===me?name+' (you)':name,'Draws and writes',teamAv(name),bt)});
+  if(!mem)TMINV.filter(v=>!((doc&&doc.mem)||{})[v.to]).forEach(v=>{const bt=el('button','ib','Cancel');bt.type='button';bt.onclick=async()=>{bt.disabled=true;await ACC.F.deleteDoc(invRef(v.k)).catch(()=>{});teamPend()};
+    const av=el('span','tm-av w','@');row(v.te||'Invited','Invited – waiting for a yes',av,bt)});
+  if(!doc)ppl.append(el('p','sh-note','Loading the people…'));
+  const wt=mem?0:TMINV.filter(v=>!((doc&&doc.mem)||{})[v.to]).length;
+  $('#tm-cnt').textContent='('+ms.length+' of '+TEAM_MAX+' added'+(wt?', '+wt+' invited':'')+')';
+  const full=ms.length+wt>=TEAM_MAX;$('#tm-inv').disabled=full;$('#tm-em').disabled=full;
+  if(full&&!mem){const m=$('#tm-msg');if(!m.textContent){m.textContent='This notebook has '+TEAM_MAX+' people (or invitations). Remove someone to invite more.';m.className='tm-msg'}}
+  shareProg(b);
+}
+async function teamRemove(b,uid,name){
+  if(!await askYes('Take '+name+' out?','They keep their own copy of “'+(b.title||'Untitled')+'”, but changes stop coming to them – and theirs to you.','Take out'))return;
+  try{await ACC.F.updateDoc(shRef(b.share.code),{['mem.'+uid]:ACC.F.deleteField()});toast(name+' isn’t in this notebook any more.')}catch(e){toast('Couldn’t do it. Check your connection.')}
+}
+async function teamLeave(b){
+  const t=b.title||'Untitled';
+  if(!await askYes('Leave “'+t+'”?','It leaves your shelf (you can still get your copy back from Recently deleted for a while). The others keep it.','Leave'))return false;
+  try{await ACC.F.updateDoc(shRef(b.share.code),{['mem.'+ACC.user.uid]:ACC.F.deleteField()})}catch(e){if(!(e&&(e.code==='permission-denied'||e.code==='not-found'))){toast('Couldn’t leave it. Check your connection.');return false}}
+  const code=b.share.code,S=shState(code);S.dead=true;shareStop(code);delete SHS[code];shOff(code);delete b.share;
+  $('#tmd').classList.add('hidden');TM=null;if(cur===b)closeBook();trashBook(b);toast('You left “'+t+'”.');return true;
+}
+function initTeam(){
+  const d=$('#tmd'),close=()=>{d.classList.add('hidden');TM=null};
+  $('#tm-x').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
+  $('#tm-make').onclick=async()=>{const b=TM,t=$('#tm-make');if(!ACC.pro){close();upsell(TEAM_PRO);return}
+    t.disabled=true;t.textContent='Getting it ready…';try{await teamStart(b)}catch(e){console.warn(e);toast('Couldn’t share it. Check your connection.')}
+    t.disabled=false;teamDraw();if(window.shareCards)shareCards()};
+  $('#tm-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#tm-url').value);toast('Invitation link copied')}catch(e){$('#tm-url').select();toast('Select the link and copy it')}};
+  $('#tm-send').classList.toggle('hidden',!navigator.share);
+  $('#tm-send').onclick=async()=>{try{await navigator.share({title:'Join my notebook on Foliet',text:'Draw and write in “'+(TM.title||'Untitled')+'” with me on Foliet Sketchbook.',url:$('#tm-url').value})}catch(e){}};
+  $('#tm-relink').onclick=async()=>{const b=TM;if(!b||!isTeam(b))return;
+    if(!await askYes('Make a new link?','The old invitation link stops working. People already in the notebook stay in it.','New link'))return;
+    try{await teamRelink(b);teamDraw();toast('New link ready – the old one doesn’t work any more.')}catch(e){toast('Couldn’t do it. Check your connection.')}};
+  $('#tm-ef').onsubmit=async e=>{e.preventDefault();const b=TM,m=$('#tm-msg'),bt=$('#tm-inv'),em=$('#tm-em').value.trim();if(!b||!isTeam(b)||!em)return;
+    bt.disabled=true;bt.textContent='Checking…';m.textContent='';m.className='tm-msg';
+    const {r}=await teamInviteEmail(b,em);bt.disabled=false;bt.textContent='Invite';
+    if(r==='sent'){m.textContent='Invitation sent to '+em+'. They’ll see it the next time they open Foliet.';m.className='tm-msg ok';$('#tm-em').value='';teamPend()}
+    else{m.textContent=TEAM_MSG[r]||TEAM_MSG.net;m.className='tm-msg bad'}};
+  $('#tm-stop').onclick=async()=>{const b=TM;if(!b||!isTeam(b))return;
+    if(isMem(b)){await teamLeave(b);return}
+    if(!await askYes('Stop sharing “'+(b.title||'Untitled')+'”?','Everyone in it keeps their own copy, but changes stop coming to each other. The invitation link stops working.','Stop sharing'))return;
+    if(!b.share)return;shareEnd(b);teamDraw();if(window.shareCards)shareCards();toast('“'+(b.title||'Untitled')+'” isn’t shared any more.')};
+}
+/* Invitations for you: by email (listened to while you're signed in – a window when you're on your shelf), or a link
+   (app/?join=<key>). The window shows only who, the notebook's name and its cover. */
+let INVQ=[],INVSEEN=new Set(),INVON=false;
+function invWatch(u){
+  if(ACC.unInv){ACC.unInv();ACC.unInv=null}INVQ=[];if(!u||!ACC.F)return;const F=ACC.F;
+  ACC.unInv=F.onSnapshot(F.query(F.collection(ACC.db,'invites'),F.where('to','==',u.uid)),s=>{INVQ=s.docs.map(d=>({k:d.id,...d.data()}));invNext()},()=>{});
+}
+function invNext(){
+  if(INVON)return;const n=INVQ.find(x=>!INVSEEN.has(x.k));if(!n)return;INVON=true;
+  whenFree(async()=>{try{if(INVQ.some(x=>x.k===n.k)&&ACC.user){INVSEEN.add(n.k);await teamInvite(n.k,n)}}finally{INVON=false;setTimeout(invNext,800)}});
+}
+async function teamOpenLink(key){
+  if(!/^[A-Za-z0-9]{16,40}$/.test(key)||!ACC.user)return;
+  let inv=null;try{const s=await ACC.F.getDoc(invRef(key));inv=s.exists()?s.data():null}catch(e){}
+  if(!inv){toast('This invitation doesn’t work any more. Ask for a new link.');return}
+  if(inv.fu===ACC.user.uid){toast('This is your own shared notebook – it’s on your shelf.');return}
+  const mine=data.find(b=>isMem(b)&&b.share.code===inv.code);if(mine){showStore(false);showBrowse(mine);return}
+  whenFree(()=>teamInvite(key,inv));
+}
+function teamInvite(key,inv){
+  return lockDlg((c,close)=>{c.classList.add('invd');
+    c.append(el('span','inv-k','Shared notebook'));
+    const im=el('img','inv-cov'+(inv.o==='l'?' l':''));im.alt='The cover of “'+(inv.title||'Untitled')+'”';if(inv.cov)im.src=inv.cov;c.append(im);
+    const h=el('h2','');h.append(el('b','',inv.from||'Someone'),' wants to share a notebook with you');c.append(h);
+    c.append(el('p','inv-t','“'+(inv.title||'Untitled')+'”'));
+    const msg=el('p','lk-err');msg.setAttribute('role','alert');
+    const acts=el('div','acts2'),no=el('button','ib','Decline'),yes=el('button','btn','Join');no.type=yes.type='button';no.id='inv-no';yes.id='inv-yes';
+    no.onclick=async()=>{if(inv.to)ACC.F.deleteDoc(invRef(key)).catch(()=>{});close('no')};
+    yes.onclick=async()=>{yes.disabled=no.disabled=true;msg.textContent='';await proReady();
+      if(!ACC.pro){close('pro');teamNoPro(inv);return}
+      yes.textContent='Joining…';const r=await teamJoin(key,inv);
+      if(r===true){close('yes');return}yes.disabled=no.disabled=false;yes.textContent='Join';msg.textContent=r};
+    acts.append(no,yes);c.append(msg,acts);setTimeout(()=>yes.focus(),60);
+  });
+}
+function teamNoPro(inv){
+  lockDlg((c,close)=>{
+    c.append(el('h2','','Shared notebooks are part of Pro'),el('p','lk-sub','Everyone in a shared notebook needs Foliet Pro – '+(inv.from||'the owner')+' too. Get Pro, then open the invitation again'+(inv.to?' (it waits for you)':'')+'.'));
+    const acts=el('div','acts2'),no=el('button','ib','Not now'),go=el('button','btn','See Pro');no.type=go.type='button';
+    no.onclick=()=>close(false);go.onclick=()=>{close(true);upsell(TEAM_PRO)};acts.append(no,go);c.append(acts);
+  });
+}
+// say yes: you're added (the rules check your Pro and the invitation), then the notebook comes to your shelf
+async function teamJoin(key,inv){
+  const F=ACC.F,uid=ACC.user.uid;
+  try{const bt=F.writeBatch(ACC.db);bt.update(shRef(inv.code),{['mem.'+uid]:myName(),j:key});if(inv.to)bt.delete(invRef(key));await bt.commit()}
+  catch(e){console.warn('join',e);return e&&(e.code==='permission-denied'||e.code==='not-found')?'You can’t join it any more – the notebook may be full ('+TEAM_MAX+' people), or the invitation stopped working.':'Couldn’t join. Check your connection and try again.'}
+  try{const b=await teamFetch(inv.code);toast('“'+(b.title||'Untitled')+'” is on your shelf. Everything you draw in it, everyone sees.')}
+  catch(e){console.warn('join',e);toast('You joined. The notebook comes to your shelf in a moment.');setTimeout(()=>teamFetch(inv.code).catch(()=>{}),4000)}
+  return true;
+}
+// your copy of a shared notebook: the cover and the name at once, the pages as they arrive (“Loading page…”)
+async function teamFetch(code){
+  const F=ACC.F,s=await F.getDoc(shRef(code));if(!s.exists())throw new Error('gone');const d=s.data();
+  const S=shState(code);S.dead=false;S.man={...(d.m||{})};S.n=S.n0=d.n||0;S.edit=false;S.doc=d;S.h=S.h||{};
+  const id='team-'+code;let b=data.find(x=>String(x.id)===id);
+  if(!b){
+    const meta=await shPull(code,'meta');
+    b=ens({...((meta&&meta.r)||{title:d.title,o:d.o}),id,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
+    if(meta)S.h.meta=S.man.meta.h;for(let i=0;i<Math.max(1,S.n);i++)b.pages[i]=null;
+    b.u=Date.now();catNew(b);data.push(b);
+    const pd=new Set([...Array(S.n).keys()].filter(i=>S.man['p~'+i]));if(pd.size)PEND.set(String(b.id),pd);
+  }
+  b.share={code,team:1,mem:1,by:d.by||''};persist();
+  if(!cur&&!$('#shelf').classList.contains('hidden'))renderShelf();
+  shareListen(b);shareSync(b);return b;
 }
 
 /* Help sheet */
@@ -7473,7 +7789,7 @@ function initKeys(){
     const tg=e.target,tn=tg&&tg.tagName;
     if(/INPUT|TEXTAREA|SELECT/.test(tn)||(tg&&tg.isContentEditable))return;
     const k=e.key,lk=k.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-    const modals=['#set','#upd','#xd','#shd','#hd','#csheet'].map($).filter(x=>x&&!x.classList.contains('hidden'));
+    const modals=['#set','#upd','#xd','#shd','#lld','#tmd','#hd','#csheet'].map($).filter(x=>x&&!x.classList.contains('hidden'));
     if(k==='Escape'&&modals.length){modals[modals.length-1].classList.add('hidden');return}
     if(modals.length||!$('#tour').classList.contains('hidden')||!$('#dlg').classList.contains('hidden')||!$('#up').classList.contains('hidden'))return;
     if(k==='?'){e.preventDefault();toggleHelp(true);return}
@@ -7922,7 +8238,7 @@ function initExport(){
     }catch(e){console.error(e);busy(0,'Export failed. Please try again.')}
   };
 }
-initExport();initTimelapse();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initLib();initShare();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
+initExport();initTimelapse();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initLib();initShare();initTeam();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
 </script>
 </body>
 </html>

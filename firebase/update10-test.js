@@ -190,7 +190,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(600);
   await O.click('#bshare');await O.waitForSelector('#shd:not(.hidden)');
   ok(await O.evaluate(()=>!$('#sh-live').classList.contains('hidden')&&$('#sh-pro').classList.contains('hidden')),'Share → “Live link” (Pro: no badge)');
-  await O.click('#sh-live');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});
+  await O.click('#sh-live');await O.waitForSelector('#lld:not(.hidden)');await O.click('#ll-make');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});
   const link=await O.evaluate(()=>$('#sh-url').value),code=link.split('/').pop();
   ok(/^http:\/\/127\.0\.0\.1:5193\/Sketchbook\/trip-to-rome\/[a-z0-9]{6}$/.test(link),'a short link: <site>/trip-to-rome/<code> ('+link+'); at launch it becomes foliet.app/trip-to-rome/'+code);
   await O.waitForTimeout(2500);
@@ -247,9 +247,9 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await V.waitForFunction(()=>cur.pages.length===3&&/· 3 pages/.test($('#vlive').textContent),null,{timeout:20000});
   ok(true,'… and the open link shows 3 pages now');
   // stop sharing
-  await O.click('#shno');await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(300);await O.click('#bshare');await O.waitForSelector('#sh-livep:not(.hidden)');
-  await O.click('#sh-stop');const ts=Date.now();await O.click('#sh-stop');
-  const fast=await O.evaluate(()=>!data.find(b=>b.title==='Trip to Rome').share&&!$('#sh-live').classList.contains('hidden'))&&Date.now()-ts<1000;
+  await O.click('#ll-x');await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(300);await O.click('#bshare');await O.click('#sh-live');await O.waitForSelector('#sh-livep:not(.hidden)');
+  await O.click('#sh-stop');await O.waitForSelector('#lockd:not(.hidden)');const ts=Date.now();await O.click('#lockc .btn.danger');
+  const fast=await O.evaluate(()=>!data.find(b=>b.title==='Trip to Rome').share&&!$('#ll-off').classList.contains('hidden'))&&Date.now()-ts<1000;
   await V.waitForFunction(()=>$('#boot').classList.contains('msg')&&/isn’t shared any more/.test($('#boot').textContent),null,{timeout:15000}).catch(()=>{});const tv=Date.now()-ts;
   ok(fast&&tv<5000,'“Stop sharing” answers at once, and the open link says “This notebook isn’t shared any more” '+(tv/1000).toFixed(1)+' s later');
   let gone0=0;for(let i=0;i<50&&!gone0;i++){if((await admin('shares/'+code,null,'GET')).status===404&&(await admin('shares/'+code+'/r/p~0',null,'GET')).status===404)gone0=1;else await new Promise(r=>setTimeout(r,200))}
@@ -260,7 +260,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await U.click('#sh-live');await U.waitForTimeout(300);
   ok(await U.evaluate(()=>!$('#up').classList.contains('hidden')&&/Live links are part of Pro/.test($('#upm').textContent)),'… and opens the Pro window');
   // ---- a big notebook (40 pages from a PDF, some with writing): the link works at once and the pages go up one by one
-  await O.click('#shno');
+  await O.click('#ll-x');
   await O.evaluate(async()=>{const pg=i=>{const k=document.createElement('canvas');k.width=900;k.height=1200;const x=k.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1200);x.fillStyle='#222';x.font='bold 90px sans-serif';x.fillText('Page '+(i+1),80,160);for(let y=260;y<1100;y+=40)x.fillRect(80,y,700-(y*7%300),14);return k.toDataURL('image/webp',.8)};
     const ink=()=>{const k=document.createElement('canvas');k.width=900;k.height=1200;const x=k.getContext('2d');x.strokeStyle='#d33';x.lineWidth=12;x.beginPath();x.moveTo(100,900);x.lineTo(800,1000);x.stroke();return k.toDataURL('image/png')};
     const b=mk('Study guide',data.length,'p');b.pages=[];for(let i=0;i<40;i++){b.pages.push(i%13===2?ink():null);b.bg[i]=pg(i)}data.push(b);persist();await saveNow();showBrowse(b)});
@@ -268,7 +268,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await O.evaluate(()=>{window._pt=[];const p0=shareProg;shareProg=function(b){p0(b);const e=$('#sh-prog');if(e&&!e.classList.contains('hidden'))window._pt.push(e.textContent)};
     const f0=shPushMany;window._bad=true;shPushMany=function(c,items,guest,done){ // page 6 can't go up (a bad connection)
       if(!window._bad)return f0.call(this,c,items,guest,done);const bad=items.filter(it=>it.k==='p~5');bad.forEach(it=>done(it.k,undefined,{code:'unavailable'}));return f0.call(this,c,items.filter(it=>it.k!=='p~5'),guest,done)}});
-  const t3=Date.now();await O.click('#bshare');await O.click('#sh-live');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});const took3=Date.now()-t3;
+  const t3=Date.now();await O.click('#bshare');await O.click('#sh-live');await O.click('#ll-make');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});const took3=Date.now()-t3;
   const link3=await O.evaluate(()=>$('#sh-url').value),code3=link3.split('/').pop();
   ok(took3<4000,'a 40-page notebook: the link is ready at once ('+(took3/1000).toFixed(1)+' s) – the pages go up in the background');
   const V3=await CV.newPage();V3.errs=[];V3.on('pageerror',e=>V3.errs.push('V3: '+e.message));await V3.goto(link3+'?emu=127.0.0.1');
@@ -282,7 +282,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   ok(await O.evaluate(()=>/39 of 40 pages are online\. The others go up/.test($('#sh-prog').textContent)),'… then how many are online: “39 of 40 pages are online. The others go up…”');
   await V3.waitForFunction(()=>/39 of 40 pages online/.test($('#vlive').textContent),null,{timeout:10000}).catch(()=>{});
   ok(await V3.evaluate(()=>/39 of 40 pages online/.test($('#vlive').textContent)),'the link says how many pages are there: “39 of 40 pages online”');
-  await O.click('#shno');
+  await O.click('#ll-x');
   const pl=await O.evaluate(()=>{const S=SHS[cur.share.code];S.prog={done:0,total:9};shareProg(cur);const a=!$('#shpill').classList.contains('hidden')&&$('#shpill').textContent;S.prog=null;shareProg(cur);const b2=$('#shpill').textContent;return [a,b2]});
   ok(/Live link · 39 of 40 pages online/.test(pl[0])&&/39 of 40 pages online – the others go up later/.test(pl[1]),'with the Share window closed, a pill shows it: “'+pl[0]+'”');
   const m3=(await (await admin('shares/'+code3,null,'GET')).json()).fields.m.mapValue.fields;
@@ -308,19 +308,19 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Study guide')));await O.waitForTimeout(600);
   await O.evaluate(()=>{const f0=window._spm=shPushMany;shPushMany=async function(c,items,g,done){ // a slow connection: 3 pages at a time, with a pause
     for(let i=0;i<items.length;i+=3){if(SHS[c]&&SHS[c].dead){items.slice(i).forEach(it=>done(it.k,undefined,null));return}await new Promise(r=>setTimeout(r,400));await f0.call(this,c,items.slice(i,i+3),g,done)}}});
-  await O.click('#bshare');await O.click('#sh-live');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});
+  await O.click('#bshare');await O.click('#sh-live');await O.click('#ll-make');await O.waitForSelector('#sh-livep:not(.hidden)',{timeout:30000});
   const code4=await O.evaluate(()=>cur.share.code);await O.waitForTimeout(1500);
   const up4=await O.evaluate(()=>{const S=SHS[cur.share.code];return !!S.prog&&S.prog.done<S.prog.total});
-  await O.click('#sh-stop');const t4=Date.now();await O.click('#sh-stop');
+  await O.click('#sh-stop');await O.waitForSelector('#lockd:not(.hidden)');const t4=Date.now();await O.click('#lockc .btn.danger');
   let off4=0;for(let i=0;i<100&&!off4;i++){const r=await admin('shares/'+code4,null,'GET');if(r.status===404)off4=Date.now();else{const j=await r.json();if(j.fields&&j.fields.on&&j.fields.on.booleanValue===false)off4=Date.now()}if(!off4)await new Promise(r=>setTimeout(r,50))}
   ok(up4&&off4&&off4-t4<2000&&await O.evaluate(()=>!cur.share&&$('#shpill').classList.contains('hidden')),'stopping while the pages are still going up: the link stops at once ('+((off4-t4)/1000).toFixed(1)+' s), nothing keeps showing its progress');
   let left4=1;for(let i=0;i<100&&left4;i++){const st=await Promise.all(['','/r/meta','/r/p~0','/r/p~1','/r/p~5','/r/p~39'].map(x=>admin('shares/'+code4+x,null,'GET').then(r=>r.status)));left4=st.some(x=>x!==404);if(left4)await new Promise(r=>setTimeout(r,300))}
   ok(!left4&&await O.evaluate(()=>!JSON.parse(localStorage.getItem('sb-shend:'+ACC.user.uid)||'[]').length),'… and nothing of it is left in the cloud (the pages that went up are removed too)');
-  await O.evaluate(()=>{shPushMany=window._spm});await O.click('#shno');
+  await O.evaluate(()=>{shPushMany=window._spm});await O.click('#ll-x');
   await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(300);await O.click('#bshare');await O.waitForSelector('#shd:not(.hidden)');
   // your data (GDPR): the live links are in “Download my data” and go with “Delete my account”
-  await O.click('#shno');await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(300);await O.click('#bshare');await O.click('#sh-live');await O.waitForSelector('#sh-url',{timeout:30000});
-  await O.waitForFunction(()=>/\/trip-to-rome\//.test($('#sh-url').value),null,{timeout:30000});const code2=await O.evaluate(()=>$('#sh-url').value.split('/').pop());await O.click('#shno');await O.waitForTimeout(2500);
+  await O.click('#shno');await O.evaluate(()=>showBrowse(data.find(b=>b.title==='Trip to Rome')));await O.waitForTimeout(300);await O.click('#bshare');await O.click('#sh-live');await O.click('#ll-make');await O.waitForSelector('#sh-url',{timeout:30000});
+  await O.waitForFunction(()=>/\/trip-to-rome\//.test($('#sh-url').value),null,{timeout:30000});const code2=await O.evaluate(()=>$('#sh-url').value.split('/').pop());await O.click('#ll-x');await O.waitForTimeout(2500);
   const recs=await O.evaluate(()=>myRecords());
   ok(recs.liveLinks.length===1&&/\/trip-to-rome\//.test(recs.liveLinks[0].link)&&recs.liveLinks[0].title==='Trip to Rome','“Download my data” lists your live links');
   ok(await G.evaluate(c=>{const F=ACC.F;return F.getDocs(F.query(F.collection(ACC.db,'shares'),F.where('owner','==',c))).then(()=>'ok',e=>e.code)},await O.evaluate(()=>ACC.user.uid))==='permission-denied','nobody can list someone else’s links');
