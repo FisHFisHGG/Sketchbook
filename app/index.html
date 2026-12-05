@@ -298,6 +298,12 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 #up .alink{display:block;margin:12px auto 0;background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #srv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
 #srv .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#tmpro{position:fixed;inset:0;z-index:49;background:rgba(0,0,0,.55);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
+#tmpro .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:24px 22px 16px;width:min(400px,100%);min-width:0;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;text-align:center}
+#tmpro h2{margin:12px 0 6px;font-size:1.25em}.tmp-sub{margin:0 0 6px;opacity:.85}.tmp-note{margin:0 0 16px;font-size:.9em;opacity:.65}
+#tmpro .btn{width:100%;min-height:46px}#tmpro .alink{margin-top:12px;padding:6px;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tmp-cov{position:relative;width:96px;min-height:60px}.tmp-cov img{display:block;width:100%;border-radius:4px 8px 8px 4px;box-shadow:0 6px 18px rgba(0,0,0,.35);filter:grayscale(.5) brightness(.85)}.tmp-cov.none img{display:none}
+.tmp-lock{position:absolute;right:-12px;bottom:-10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bar);box-shadow:0 3px 10px rgba(0,0,0,.3);font-size:20px}
 #srv h2{margin:0 0 4px;font-size:1.3em}.srv-sub{opacity:.75;margin:0 0 14px}
 .srv-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .srv-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;text-align:left}
@@ -371,6 +377,14 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .pd-pg[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--bar);font-size:12px;font-weight:700;display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.pd-pg:not(.ok) i{animation:none}.pd-spin{animation-duration:2.4s}}
 #dlg .card,#up .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#up .card{max-height:calc(100dvh - 40px);overflow:auto}
+#upcmp{margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#upcmp.hidden{display:none}
+#upcmp table{width:100%;border-collapse:collapse;font-size:.9em;line-height:1.3}
+#upcmp th,#upcmp td{padding:8px 8px;text-align:center;border-top:1px solid var(--line);font-weight:400}
+#upcmp thead th{border-top:0;vertical-align:bottom;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+#upcmp tbody th{text-align:left}#upcmp td{width:26%}
+#upcmp thead b{display:block;font-size:1.05em}#upcmp .cp{display:block;font-weight:700}#upcmp thead small{display:block;opacity:.7;font-size:.85em}
+#upcmp td.pro{font-weight:600}#upcmp .y{color:#2f9e5b;font-weight:700}#upcmp .n{opacity:.45}
 #dlg h2,#up h2{margin:0 0 4px;font-size:1.3em}
 #dlg p,#up p{margin:0 0 16px;opacity:.7}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
@@ -957,12 +971,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <div id="up" class="hidden" role="dialog" aria-modal="true" aria-labelledby="upt"><div class="card">
   <h2 id="upt">Foliet Pro</h2><p id="upm"></p>
-  <ul class="upl"><li>Unlimited notebooks and pages</li><li>Your own categories, like Study</li><li>Up to 8 layers per page</li><li>PDF import</li><li>A photo on the cover</li><li>Deleted notebooks kept 30 days</li><li>Export to PDF and image</li></ul>
+  <ul class="upl"><li>Unlimited notebooks and pages</li><li>Your own categories, like Study</li><li>Up to 8 layers per page</li><li>PDF import</li><li>A photo on the cover</li><li>Deleted notebooks kept 30 days</li><li>Export to PDF and image</li><li>Live links and shared notebooks</li><li>Cloud sync across your devices</li></ul>
   <p class="upp"><b>€4.99</b> a month or <b>€29.99</b> a year</p>
   <div id="updisc" class="hidden" role="status"></div>
   <div id="upbuy" class="hidden"></div>
-  <p class="upn">Pro isn’t on sale yet. Payments open together with accounts and cloud sync. Everything you make on the free plan stays yours.</p>
-  <div class="acts2"><button class="ib" id="upno">OK</button><a class="btn" id="upgo" href="../#pricing" target="_blank" rel="noopener">Compare plans</a></div>
+  <div id="upcmp" class="hidden"></div>
+  <p class="upn">Pro isn’t on sale yet – the prices are already set. Everything you make on the free plan stays yours.</p>
+  <div class="acts2"><button class="ib" id="upno">OK</button><button class="btn" id="upgo" type="button" aria-expanded="false" aria-controls="upcmp">Compare plans</button></div>
   <button class="alink" id="upcode" type="button">Have a promo code?</button>
 </div></div>
 
@@ -1317,26 +1332,28 @@ function renderShelf(){
     const w=el('div','cw');w.dataset.id=String(b.id);
     const c=el('button','cell');c.append(makeBook(b));
     const cap=el('span','cap');hl(cap,b.title||'Untitled',q);
-    const sm=el('small');sm.textContent=(isTeam(b)?'Shared · ':'')+b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');cap.append(sm);
+    const sm=el('small');sm.textContent=(isTeam(b)?'Shared · ':'')+b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');if(isMem(b)&&plan!=='pro')sm.append(' ',el('span','soon','Pro'));cap.append(sm);
     if(b.tags&&b.tags.length)cap.append(tagChips(b.tags,LIB.view==='list'?6:3));
     if(m.snip){const sn=el('span','snip');sn.append('Page '+(m.page+1)+': ');hl(sn,m.snip,q,true);cap.append(sn)}
     c.append(cap);
     const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+(b.title||'Untitled'));x.setAttribute('aria-haspopup','menu');
     x.onclick=e=>{e.stopPropagation();bookMenu(b,x)};
-    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(typeof m.page==='number')b.cs=m.page>>1;showBrowse(b)};
+    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;showBrowse(b)};
     c.oncontextmenu=e=>{e.preventDefault();if(DRAG||Date.now()-DRAGT<900)return;bookMenu(b,x)};
     shelfDrag(w,c,b);
     w.append(c,x);g.append(w);
   });
   if(q){if(!items.length){const e=el('p','empty','No notebooks match “'+LIB.q.trim()+'”.');g.append(e)}return}
-  if(!items.length&&(LIB.tag||LIB.cat))g.append(el('p','empty',LIB.tag?'No notebooks with the tag “'+LIB.tag+'” here.':'Nothing here yet. Drag a notebook onto this tab, or tap ⋯ on a notebook → Move to category.'));
+  if(!items.length&&(LIB.tag||LIB.cat))g.append(el('p','empty',LIB.tag?'No notebooks with the tag “'+LIB.tag+'” here.':plan!=='pro'?'Nothing here. Adding notebooks to your own categories is part of Pro.':'Nothing here yet. Drag a notebook onto this tab, or tap ⋯ on a notebook → Move to category.'));
   const a=document.createElement('button');a.className='cell add';
   a.innerHTML='<div class="book"><div class="pages"></div><div class="cover"><div class="front"><span class="plus">+</span></div><div class="inside"></div></div></div><span class="cap">New notebook</span>';
+  if(plan!=='pro'&&inOwnCat()){a.querySelector('.cap').append(' ',el('span','soon','Pro'))} // free plan, in your own category
   a.onclick=newNotebook;
   g.append(a);
 }
 const ownBooks=()=>data.filter(b=>!b.welcome).length; // the welcome notebook doesn't count toward the free limit
 async function newNotebook(){
+  if(plan!=='pro'&&inOwnCat()){upsell(CAT_PRO);return} // free plan: no new notebooks in your own categories (Pro ended)
   if(ownBooks()>=LIM().nb){upsell('The free plan includes '+LIM().nb+' notebooks. Upgrade to Pro for unlimited notebooks.');return}
   const r=await askOrient('New notebook','p','Choose the orientation and how the pages look.','Create',true,true);if(!r)return;
   const b=mk('Notebook '+(data.length+1),data.length,r.o),T=r.pg.startsWith('tpl:')&&tplById(r.pg.slice(4));
@@ -1423,6 +1440,7 @@ function setImg(el,i){
   if(s){const m=new Image();m.alt='';m.src=s;el.append(m)}
 }
 function showBrowse(b){
+  const tb=b||cur;if(tb&&isMem(tb)&&plan!=='pro'){if(!b&&cur)closeBook();teamLocked(tb);return} // someone else's shared notebook needs Pro
   let tg=-1,still=false;if(b){cur=b;setDims(b);zs=0;cs=-1;tg=typeof b.cs==='number'?Math.max(-1,Math.min(b.cs,Math.max(0,(b.pages.length-1)>>1))):-1;
     if(SET.oanim===false&&tg>=0){cs=tg;tg=-1;still=true}} // Settings → Opening animation off: straight to the page
   endFloat();$('#btitle').value=cur.title;
@@ -3411,7 +3429,7 @@ let demoPlan='free';
 try{const q=new URLSearchParams(location.search).get('demo');if(q==='pro'||q==='free')localStorage.setItem('sb-plan',q);demoPlan=localStorage.getItem('sb-plan')==='pro'?'pro':'free'}catch(e){}
 let plan=demoPlan; // becomes 'pro' for real when the signed-in account has Pro
 const LIM=()=>plan==='pro'?{nb:1e9,pg:1e9,ly:8}:{nb:2,pg:20,ly:2};
-function upsell(msg){$('#upm').textContent=msg;$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden');loadDisc().then(()=>{if(!$('#up').classList.contains('hidden'))renderUpBuy()})}
+function upsell(msg){$('#upm').textContent=msg;upCmp(false);$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden');loadDisc().then(()=>{if(!$('#up').classList.contains('hidden'))renderUpBuy()})}
 function renderUpBuy(){ // buy buttons once payments are on (and the welcome offer while it lasts) – or a saved discount code: its lower price
   const b=$('#upbuy'),n=$('#up .upn'),dz=$('#updisc'),pp=$('#up .upp');if(!b)return;b.innerHTML='';
   if(DISC===null&&!DISC_AT)DISC=discLocal();
@@ -3420,18 +3438,29 @@ function renderUpBuy(){ // buy buttons once payments are on (and the welcome off
   if(pp){pp.innerHTML='';const pr=(pl,lab,on)=>{const x=el('span','');if(on)x.append(el('s','',euro(PRICE[pl])),' ');x.append(el('b','',euro(on?discPrice(pl):PRICE[pl])),' '+lab);return x};
     pp.append(pr('month','a month',dm),' or ',pr('year','a year',dy))}
   if(n){if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=dsc&&!payOn()?'Pro isn’t on sale yet. Your discount is saved on your account – it will be waiting for you here when Pro goes on sale.':n.dataset.t;n.classList.toggle('hidden',payOn()&&free)}
-  const on=free&&(payOn()||dsc);b.classList.toggle('hidden',!on);if(!on)return;
+  const on=free;b.classList.toggle('hidden',!on);if(pp)pp.classList.toggle('hidden',on);if(!on)return; // the free plan: the two plans with their prices
   const iv=introValid(),msg=el('p','off-msg');msg.setAttribute('role','status');
   const btn=(old,t,sub,fn)=>{const x=el('button','btn upb');x.type='button';const h=el('b','');if(old)h.append(el('s','',old),' ');h.append(t);x.append(h,el('small','',sub));
     x.onclick=async()=>{x.disabled=true;msg.textContent='One moment…';const r=await fn();x.disabled=false;
-      msg.textContent=r.err||(r.soon?'Pro goes on sale very soon. Your '+pct+'% discount is saved on your account – it will be waiting for you here.':r.url?(r.note||'Opening the secure payment page…'):'')};return x};
+      msg.textContent=r.err||(r.soon?(pct?'Pro goes on sale very soon. Your '+pct+'% discount is saved on your account – it will be waiting for you here.':'Pro goes on sale very soon – at these prices. Everything you make on the free plan stays yours.'):r.url?(r.note||'Opening the secure payment page…'):'')};return x};
   const D=dsc?DISC.dur:'',off=pct+'% off with your code';
   b.append(dm?btn(euro(PRICE.month),euro(discPrice('month'))+(D==='once'?' your first month':' a month'),(D==='once'?'then '+euro(PRICE.month)+' a month · ':D==='3m'?'for 3 months, then '+euro(PRICE.month)+' · ':D==='1y'?'for a year, then '+euro(PRICE.month)+' · ':'')+off+(D==='ever'?' · cancel any time':''),()=>discCheckout('month',msg))
       :btn('',euro(PRICE.month)+' a month','Cancel any time',()=>startCheckout({plan:'month'})));
   if(iv&&!(dy&&pct>introPct()))b.append(btn('',euro(introPrice())+' your first year',introPct()+'% welcome offer · ends in '+leftTxt(iv-Date.now()),()=>startCheckout({plan:'year',promo:PUB.intro.promo})));
   else if(dy)b.append(btn(euro(PRICE.year),euro(discPrice('year'))+(D==='ever'?' a year':' your first year'),(D==='ever'?'':'then '+euro(PRICE.year)+' a year · ')+off,()=>discCheckout('year',msg)));
-  else b.append(btn('',euro(PRICE.year)+' a year','Save '+savePct()+'%',()=>startCheckout({plan:'year'})));
+  else b.append(btn('',euro(PRICE.year)+' a year','Save '+savePct()+'% · '+euro(Math.round(PRICE.year/12))+' a month',()=>startCheckout({plan:'year'})));
   b.append(msg);
+}
+const CMP=[['Notebooks','2','Unlimited'],['Pages in a notebook','20','Unlimited'],['Layers on a page','2','8'],['Your own categories','',1],['PDF import, up to 500 pages','',1],
+  ['A photo on the cover','',1],['Export to PDF and image','',1],['Live links','',1],['Shared notebooks, up to 10 people','',1],['Cloud sync across your devices','',1],
+  ['Deleted notebooks kept','2 days','30 days'],['Every drawing tool, text and stickers',1,1],['Timelapse videos',1,1],['Lock notebooks with a PIN or password',1,1],['A daily streak, with rewards',1,1],['No ads',1,1]];
+function upCmp(on){ // Compare plans: Free and Pro side by side, with the prices – in the window
+  const c=$('#upcmp'),g=$('#upgo');if(!c||!g)return;c.classList.toggle('hidden',!on);g.textContent=on?'Hide the comparison':'Compare plans';g.setAttribute('aria-expanded',on);if(!on)return;
+  const t=el('table'),hd=el('thead'),hr=el('tr'),cell=(tag,v,cls)=>{const x=el(tag,cls||'');if(v===1){x.textContent='✓';x.classList.add('y');x.setAttribute('aria-label','Yes')}else if(v===''){x.textContent='–';x.classList.add('n');x.setAttribute('aria-label','No')}else x.textContent=v;return x};
+  const th=(n,p,sub,cls)=>{const x=el('th',cls||'');x.scope='col';x.append(el('b','',n),el('span','cp',p));if(sub)x.append(el('small','',sub));return x};
+  hr.append(el('th',''),th('Free','€0','forever'),th('Pro',euro(PRICE.month),'a month, or '+euro(PRICE.year)+' a year','pro'));hd.append(hr);t.append(hd);
+  const bd=el('tbody');CMP.forEach(r=>{const tr=el('tr'),h=el('th','',r[0]);h.scope='row';tr.append(h,cell('td',r[1]),cell('td',r[2],'pro'));bd.append(tr)});t.append(bd);
+  c.innerHTML='';c.append(t);setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:'smooth'}),30);
 }
 function setPlanBtn(){document.querySelectorAll('#pdfb .soon,#nppdf .soon').forEach(e=>e.classList.toggle('hidden',plan==='pro')); // Pro: just “Import PDF”
   const b=$('#plan');if(!b)return;b.textContent=ACC.pro?'Pro':plan==='pro'?'Pro (demo)':'Free plan';b.title=plan==='pro'?'Pro demo for testing. Open the app with ?demo=free to turn it off.':'See what Pro adds'}
@@ -3563,7 +3592,7 @@ async function proPortal(subId,btn){ // Stripe's own page: cancel this subscript
 function initPlan(){
   setPlanBtn();
   $('#plan').onclick=()=>{if(ACC.pro||plan==='pro'){openPro();return}upsell('')}; // Pro (or the demo): when it renews or ends, cancel
-  $('#upno').onclick=()=>$('#up').classList.add('hidden');$('#upcode').onclick=openCode;
+  $('#upno').onclick=()=>$('#up').classList.add('hidden');$('#upgo').onclick=()=>upCmp($('#upcmp').classList.contains('hidden'));$('#upcode').onclick=openCode;
 }
 
 /* Cover textures */
@@ -4213,6 +4242,8 @@ function setPro(){
   if(LIBST.ready)shareListenAll();
   if(ACC.user&&ACC.proSrv&&ACC.tokOk)dirTouch();
   if(!ACC.pro&&was)syncStop();
+  if(!ACC.pro&&was&&cur&&isMem(cur)&&$('#ed').classList.contains('hidden')){const b=cur;closeBook();teamLocked(b)}
+  if(was!==ACC.pro&&LIBST.ready&&cur===null&&!$('#shelf').classList.contains('hidden'))renderShelf(); // Pro badges on the shelf
   if(!ACC.pro&&was&&GUEST){toast('Editing shared notebooks is part of Pro. You can still look at it.');if(cur===GUEST&&$('#ed').classList.contains('hidden'))closeBook()}
   renderAcc();
 }
@@ -6884,7 +6915,9 @@ const CAT_MAX=20,TAG_MAX=10;
 const cats=()=>(SHELF.cats||[]).filter(c=>c&&c.id&&!c.x);
 const catOf=b=>b.cat&&cats().some(c=>c.id===b.cat)?b.cat:'';
 const catName=id=>{const c=id&&cats().find(c=>c.id===id);return c?c.n:'Notebooks'};
-function catNew(b){if(LIB.cat&&cats().some(c=>c.id===LIB.cat))b.cat=LIB.cat} // a new notebook goes in the open tab
+const inOwnCat=()=>!!LIB.cat&&cats().some(c=>c.id===LIB.cat); // a category of yours is the open tab
+const CAT_PRO='Adding notebooks to your own categories is part of Pro. The notebooks already in your categories stay there and still open – new notebooks go in Notebooks.';
+function catNew(b){if(!inOwnCat())return;if(plan==='pro'){b.cat=LIB.cat;return}LIB.cat='';LIB.tag=''} // a new notebook goes in the open tab – on the free plan, in Notebooks
 function shelfMerge(a,b){ // two copies of the category list → one: the newest change of each category wins
   a=a&&Array.isArray(a.cats)?a:{cats:[],u:0};b=b&&Array.isArray(b.cats)?b:{cats:[],u:0};
   const m=new Map();for(const c of [...a.cats,...b.cats]){if(!c||!c.id)continue;const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c)}
@@ -6990,14 +7023,15 @@ function catMenu(id,anchor){
       c.x=1;c.u=Date.now();data.forEach(b=>{if(b.cat===id)delete b.cat});LIB.cat='';LIB.tag='';saveLib();shelfSaved();toast('Category deleted. Its notebooks are in Notebooks.')}}]);
 }
 function moveToCat(b,id){
-  if(catOf(b)===id)return;if(id)b.cat=id;else delete b.cat;persist();renderShelf();
+  if(catOf(b)===id)return;if(id&&plan!=='pro'){renderShelf();upsell(CAT_PRO);return} // free plan: back to Notebooks only
+  if(id)b.cat=id;else delete b.cat;persist();renderShelf();
   toast('“'+(b.title||'Untitled')+'” moved to '+catName(id)+'.');
 }
 function moveMenu(b,anchor){
   if(!cats().length){addCat(b);return}
   popMenu(anchor,[{h:'Move to'},
     {t:'Notebooks',on:catOf(b)==='',fn:()=>moveToCat(b,'')},
-    ...cats().map(c=>({t:c.n,on:catOf(b)===c.id,fn:()=>moveToCat(b,c.id)})),
+    ...cats().map(c=>({t:c.n,on:catOf(b)===c.id,badge:plan!=='pro'&&catOf(b)!==c.id?'Pro':'',fn:()=>moveToCat(b,c.id)})),
     {sep:1},{t:'New category',ic:'plus',badge:plan!=='pro'?'Pro':'',fn:()=>addCat(b)}]);
 }
 // the ⋯ menu of a notebook
@@ -7791,6 +7825,23 @@ function teamInvite(key,inv){
       if(r===true){close('yes');return}yes.disabled=no.disabled=false;yes.textContent='Join';msg.textContent=r};
     acts.append(no,yes);c.append(msg,acts);setTimeout(()=>yes.focus(),60);
   });
+}
+/* Someone else's shared notebook without Pro: it doesn't open. A window that ✕, Escape or a tap beside it can't close
+   says so, with the plans and prices (the Pro window opens above it); “Back to my notebooks” only goes back to the shelf. */
+function teamLocked(b){
+  if($('#tmpro'))return;
+  const ov=el('div','');ov.id='tmpro';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','tmpt');
+  const c=el('div','card'),cv=el('div','tmp-cov'),im=document.createElement('img');im.alt='';cv.append(im,el('span','tmp-lock','🔒'));
+  const t=(b.title||'Untitled').slice(0,60),by=b.share&&b.share.by;
+  c.append(cv,el('h2','','You need Pro to use this notebook'),
+    el('p','tmp-sub','“'+t+'” is a shared notebook'+(by?' from '+by:'')+'. Everyone in a shared notebook needs Foliet Pro – without it, you can’t open it.'),
+    el('p','tmp-note','Nothing in it is lost: with Pro it opens again.'));
+  const go=el('button','btn','See plans and prices'),back=el('button','alink','Back to my notebooks');go.type=back.type='button';go.id='tmp-go';back.id='tmp-back';
+  go.onclick=()=>upsell(TEAM_PRO);back.onclick=()=>ov.remove();
+  c.append(go,back);ov.append(c);
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true); // it doesn't close
+  document.body.append(ov);setTimeout(()=>go.focus(),60);
+  teamCov(b).then(u=>{if(u)im.src=u;else cv.classList.add('none')});
 }
 function teamNoPro(inv){
   lockDlg((c,close)=>{
