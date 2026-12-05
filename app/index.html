@@ -448,7 +448,7 @@ body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-botto
 .xo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-bottom:10px;border:2px solid var(--line);border-radius:14px;background:none}
 .xo:hover{border-color:var(--accent)}.xo b{display:block}.xo span{opacity:.65;font-size:.9em}.xo:disabled{opacity:.5;pointer-events:none}
 #main{position:relative;touch-action:none;overflow:hidden}
-#paper{transform-origin:50% 50%;will-change:transform}
+#paper{transform-origin:50% 50%}#paper.zm{will-change:transform} /* a layer of its own only while zooming or panning: kept for good, Chrome drew it at half pixels on 125 %/150 % screens and a PDF page looked fuzzy while drawing */
 #zrs{position:absolute;left:10px;top:8px;z-index:6;font-weight:600;background:var(--bar)}
 .lyr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #marq{position:absolute;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none;z-index:3}
@@ -2865,8 +2865,10 @@ function initSel(){
 
 /* Zoom and pan (two fingers, trackpad pinch, ctrl + wheel) */
 const ez={k:1,x:0,y:0};let pinch=null;
+let ezT=0,ezTf='';
 function applyEz(){
-  const p=$('#paper');p.style.transform=(ez.k===1&&!ez.x&&!ez.y)?'':'translate('+ez.x+'px,'+ez.y+'px) scale('+ez.k+')';
+  const p=$('#paper'),t=(ez.k===1&&!ez.x&&!ez.y)?'':'translate('+ez.x+'px,'+ez.y+'px) scale('+ez.k+')';
+  if(t!==ezTf){ezTf=t;p.style.transform=t;p.classList.add('zm');clearTimeout(ezT);ezT=setTimeout(()=>p.classList.remove('zm'),250)} // smooth while it moves, then drawn again sharp at the new size
   const z=$('#zrs');z.classList.toggle('hidden',ez.k<=1.001);z.textContent=Math.round(ez.k*100)+'%';
 }
 function clampEz(){

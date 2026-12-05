@@ -129,7 +129,12 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
   await A.evaluate(()=>showEditor(cs*2+1));await A.waitForTimeout(700);await A.click('#lyb');await A.waitForTimeout(300);
   const lth=await A.evaluate(async()=>{const m=document.querySelector('#lylist .lyrow[aria-current] .lyth');await m.decode();return {w:m.naturalWidth,kb:Math.round(m.src.length*.75/1024)}});
   ok(lth.w===96,'Layers: the open layer\'s thumbnail is made small ('+lth.w+' px, '+lth.kb+' KB), not the whole page encoded each time');
-  await A.keyboard.press('Escape');await A.click('#back');await A.waitForTimeout(800);
+  await A.keyboard.press('Escape');await A.waitForTimeout(200);
+  // the page in the editor isn't a layer of its own at rest: one that kept will-change was drawn at half pixels on 125 %/150 % screens (a fuzzy PDF page while drawing, sharp only after the view button)
+  const wc=await A.evaluate(async()=>{const p=$('#paper'),w=()=>getComputedStyle(p).willChange,r=$('#main').getBoundingClientRect(),o={rest:w()};zoomAt(r.left+r.width/2,r.top+r.height/2,2);o.moving=w();
+    await new Promise(f=>setTimeout(f,450));o.after=w();o.tf=getComputedStyle(p).transform;resetEz();await new Promise(f=>setTimeout(f,450));o.back=w();o.tf0=getComputedStyle(p).transform;return o});
+  ok(wc.rest==='auto'&&wc.moving==='transform'&&wc.after==='auto'&&/^matrix\(2,/.test(wc.tf)&&wc.back==='auto'&&wc.tf0==='none','the page in the editor: drawn sharp at rest and after zooming (its own layer only while it moves – '+JSON.stringify(wc)+')');
+  await A.click('#back');await A.waitForTimeout(800);
   await A.evaluate(()=>closeBook());await A.waitForTimeout(400);
 
   // ---- device B, new: pages still on their way show "Loading page…", then appear
