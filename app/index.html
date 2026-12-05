@@ -546,6 +546,7 @@ html.viewing #bclose::before{content:'';display:inline-block;width:10px;height:1
 #set h2{margin:0 0 2px;font-size:1.3em}#set p{margin:0 0 14px;opacity:.7}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .upl{margin:4px 0 10px;padding-left:20px;line-height:1.6}.upp{margin:0 0 6px}.upn{opacity:.7;font-size:.9em;margin:0 0 14px}
+.upp s,.upb s{opacity:.6;font-weight:400}#updisc{display:flex;flex-direction:column;gap:2px;margin:8px 0 6px;padding:10px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,#2f9e5b 60%,transparent);background:color-mix(in srgb,#2f9e5b 12%,transparent)}#updisc.hidden{display:none}#updisc span{font-size:.9em;opacity:.85}.acc-disc{margin-top:-4px}
 .srow{display:flex;align-items:center;gap:12px;margin:10px 0}
 .chk.sopt{align-items:flex-start;margin:14px 0}.chk.sopt input{margin-top:3px}.chk.sopt b{display:block;font-weight:600}.chk.sopt small{display:block;opacity:.7;margin-top:2px}.srow>span{width:84px;flex:none;opacity:.8}
 #s-desk{gap:10px}#s-desk .sw{width:30px;height:30px}
@@ -958,6 +959,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <h2 id="upt">Foliet Pro</h2><p id="upm"></p>
   <ul class="upl"><li>Unlimited notebooks and pages</li><li>Your own categories, like Study</li><li>Up to 8 layers per page</li><li>PDF import</li><li>A photo on the cover</li><li>Deleted notebooks kept 30 days</li><li>Export to PDF and image</li></ul>
   <p class="upp"><b>€4.99</b> a month or <b>€29.99</b> a year</p>
+  <div id="updisc" class="hidden" role="status"></div>
   <div id="upbuy" class="hidden"></div>
   <p class="upn">Pro isn’t on sale yet. Payments open together with accounts and cloud sync. Everything you make on the free plan stays yours.</p>
   <div class="acts2"><button class="ib" id="upno">OK</button><a class="btn" id="upgo" href="../#pricing" target="_blank" rel="noopener">Compare plans</a></div>
@@ -3409,13 +3411,27 @@ let demoPlan='free';
 try{const q=new URLSearchParams(location.search).get('demo');if(q==='pro'||q==='free')localStorage.setItem('sb-plan',q);demoPlan=localStorage.getItem('sb-plan')==='pro'?'pro':'free'}catch(e){}
 let plan=demoPlan; // becomes 'pro' for real when the signed-in account has Pro
 const LIM=()=>plan==='pro'?{nb:1e9,pg:1e9,ly:8}:{nb:2,pg:20,ly:2};
-function upsell(msg){$('#upm').textContent=msg;$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden')}
-function renderUpBuy(){ // once payments are on: buy buttons (and the welcome offer while it lasts)
-  const b=$('#upbuy'),n=$('#up .upn');if(!b)return;b.innerHTML='';const on=payOn()&&!!ACC.user&&!ACC.pro;b.classList.toggle('hidden',!on);if(n)n.classList.toggle('hidden',on);if(!on)return;
+function upsell(msg){$('#upm').textContent=msg;$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden');loadDisc().then(()=>{if(!$('#up').classList.contains('hidden'))renderUpBuy()})}
+function renderUpBuy(){ // buy buttons once payments are on (and the welcome offer while it lasts) – or a saved discount code: its lower price
+  const b=$('#upbuy'),n=$('#up .upn'),dz=$('#updisc'),pp=$('#up .upp');if(!b)return;b.innerHTML='';
+  if(DISC===null&&!DISC_AT)DISC=discLocal();
+  const free=!!ACC.user&&!ACC.pro,dm=free&&discFor('month'),dy=free&&discFor('year'),dsc=dm||dy,pct=dsc?DISC.pct:0;
+  if(dz){dz.innerHTML='';dz.classList.toggle('hidden',!dsc);if(dsc)dz.append(el('b','','🎟️ Your code '+DISC.code),el('span','',offTxt(DISC).replace('Discount: ','')))}
+  if(pp){pp.innerHTML='';const pr=(pl,lab,on)=>{const x=el('span','');if(on)x.append(el('s','',euro(PRICE[pl])),' ');x.append(el('b','',euro(on?discPrice(pl):PRICE[pl])),' '+lab);return x};
+    pp.append(pr('month','a month',dm),' or ',pr('year','a year',dy))}
+  if(n){if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=dsc&&!payOn()?'Pro isn’t on sale yet. Your discount is saved on your account – it will be waiting for you here when Pro goes on sale.':n.dataset.t;n.classList.toggle('hidden',payOn()&&free)}
+  const on=free&&(payOn()||dsc);b.classList.toggle('hidden',!on);if(!on)return;
   const iv=introValid(),msg=el('p','off-msg');msg.setAttribute('role','status');
-  const btn=(t,sub,fn)=>{const x=el('button','btn upb');x.type='button';x.append(el('b','',t),el('small','',sub));x.onclick=async()=>{x.disabled=true;msg.textContent='One moment…';const r=await fn();x.disabled=false;msg.textContent=r.err||(r.url?'Opening the secure payment page…':'')};return x};
-  b.append(btn(euro(PRICE.month)+' a month','Cancel any time',()=>startCheckout({plan:'month'})),
-    btn(iv?euro(introPrice())+' your first year':euro(PRICE.year)+' a year',iv?introPct()+'% welcome offer · ends in '+leftTxt(iv-Date.now()):'Save '+savePct()+'%',()=>startCheckout({plan:'year',promo:iv?PUB.intro.promo:''})),msg);
+  const btn=(old,t,sub,fn)=>{const x=el('button','btn upb');x.type='button';const h=el('b','');if(old)h.append(el('s','',old),' ');h.append(t);x.append(h,el('small','',sub));
+    x.onclick=async()=>{x.disabled=true;msg.textContent='One moment…';const r=await fn();x.disabled=false;
+      msg.textContent=r.err||(r.soon?'Pro goes on sale very soon. Your '+pct+'% discount is saved on your account – it will be waiting for you here.':r.url?(r.note||'Opening the secure payment page…'):'')};return x};
+  const D=dsc?DISC.dur:'',off=pct+'% off with your code';
+  b.append(dm?btn(euro(PRICE.month),euro(discPrice('month'))+(D==='once'?' your first month':' a month'),(D==='once'?'then '+euro(PRICE.month)+' a month · ':D==='3m'?'for 3 months, then '+euro(PRICE.month)+' · ':D==='1y'?'for a year, then '+euro(PRICE.month)+' · ':'')+off+(D==='ever'?' · cancel any time':''),()=>discCheckout('month',msg))
+      :btn('',euro(PRICE.month)+' a month','Cancel any time',()=>startCheckout({plan:'month'})));
+  if(iv&&!(dy&&pct>introPct()))b.append(btn('',euro(introPrice())+' your first year',introPct()+'% welcome offer · ends in '+leftTxt(iv-Date.now()),()=>startCheckout({plan:'year',promo:PUB.intro.promo})));
+  else if(dy)b.append(btn(euro(PRICE.year),euro(discPrice('year'))+(D==='ever'?' a year':' your first year'),(D==='ever'?'':'then '+euro(PRICE.year)+' a year · ')+off,()=>discCheckout('year',msg)));
+  else b.append(btn('',euro(PRICE.year)+' a year','Save '+savePct()+'%',()=>startCheckout({plan:'year'})));
+  b.append(msg);
 }
 function setPlanBtn(){document.querySelectorAll('#pdfb .soon,#nppdf .soon').forEach(e=>e.classList.toggle('hidden',plan==='pro')); // Pro: just “Import PDF”
   const b=$('#plan');if(!b)return;b.textContent=ACC.pro?'Pro':plan==='pro'?'Pro (demo)':'Free plan';b.title=plan==='pro'?'Pro demo for testing. Open the app with ?demo=free to turn it off.':'See what Pro adds'}
@@ -4155,13 +4171,13 @@ async function accUser(u){
   if(ACC.unOff){ACC.unOff();ACC.unOff=null}OFFER=null;invWatch(null);
   syncStop();
   const had=ACC.user;ACC.user=u||null;ACC.owned=new Set();ACC.claimPro=false;ACC.docPro=false;ACC.proDoc=null;ACC.proSeen=false;ACC.tokP=null;
-  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0; // proOff: offline, the last answer from the server about Pro
+  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0;DISC=u?discLocal():null;DISC_AT=0; // proOff: offline, the last answer from the server about Pro
   const boot=BOOT.on&&!BOOT.acct;BOOT.acct=true;
   if(u){if(boot)bootStep('lib','run');await openLibrary(u.uid);hideGate();if(boot)setTimeout(bootLib,0);
-    const pq=new URLSearchParams(location.search).get('pro');if(pq){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]pro=[^&]*/,'').replace(/^&/,'?'))}catch(e){}proReady().then(()=>{if(ACC.user===u&&ACC.pro)openPro(pq==='cancelled'?'cancelled':'')})}
+    const pq=new URLSearchParams(location.search).get('pro');if(pq){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]pro=[^&]*/,'').replace(/^&/,'?'))}catch(e){}proReady().then(()=>{if(ACC.user!==u)return;if(ACC.pro)openPro(pq==='cancelled'?'cancelled':'');else if(pq==='buy')whenFree(()=>{if(ACC.user===u&&!ACC.pro)upsell('')})})} // ?pro=buy: the landing page's “Use your discount”
     const jk=new URLSearchParams(location.search).get('join');if(jk){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]join=[^&]*/,'').replace(/^&/,'?'))}catch(e){}setTimeout(()=>teamOpenLink(jk),600)}
     const sc=new URLSearchParams(location.search).get('share');if(sc){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]share=[^&]*/,'').replace(/^&/,'?'))}catch(e){}setTimeout(()=>openShared(sc),600)}}
-  else{lsSet('sb-last-uid','');if(had)ACC.mode='in';await closeLibrary();showGate();if(boot)bootDone()} // after signing out, show "Sign in" again
+  else{lsSet('sb-last-uid','');lsSet('sb-disc','');if(had)ACC.mode='in';await closeLibrary();showGate();if(boot)bootDone()} // after signing out, show "Sign in" again
   if(u){
     try{const t=await u.getIdTokenResult();ACC.claimPro=t.claims.stripeRole==='pro'}catch(e){}
     // and a fresh one in the background: Stripe gives the Pro role (stripeRole) after a payment or a card for a free trial
@@ -4451,6 +4467,8 @@ function renderAcc(){
   row('Plan',ACC.pro?'Pro'+(pu?' until '+fmtDay(pu):''):'Free');
   if(ACC.pro){const mb=el('button','alink2 acc-pro','Manage your Pro ›');mb.type='button';mb.onclick=()=>{$('#acct').classList.add('hidden');openPro()};box.append(mb)}
   row('Cloud sync',!ACC.pro?'Off (part of Pro)':ACC.busy?'Syncing…':ACC.err==='offline'?'Waiting for internet':ACC.err?'Couldn’t sync, will retry':'On · '+ago2(ACC.last));
+  if(!ACC.pro&&DISC){row('Discount',DISC.pct+'% off · '+DISC.code);p(offTxt(DISC).replace('Discount: ','')+'.','muted acc-disc');
+    if(discFor('month')||discFor('year')){const sb=el('button','alink2 acc-pro','See your price ›');sb.type='button';sb.id='acc-disc';sb.onclick=()=>{$('#acct').classList.add('hidden');upsell('')};box.append(sb)}}
   if(!ACC.pro){p('Pro isn’t on sale yet. Your notebooks are saved on this device.','muted');codeBox(box)}
   const acts=document.createElement('div');acts.className='acts2';
   if(ACC.pro){const s=document.createElement('button');s.className='ib';s.textContent='Sync now';s.onclick=()=>syncRun();acts.append(s)}
@@ -4481,7 +4499,9 @@ async function accReset(){
   renderAcc();
 }
 async function accOut(){if(ACC.pro)await syncRun();$('#acct').classList.add('hidden');await ACC.F.signOut(ACC.auth);ACC.msg=''}
-function openAcc(){$('#acct').classList.remove('hidden');renderAcc();fbLoad().then(renderAcc).catch(()=>{$('#acc-body').textContent='Can’t reach the sign-in service. Check your internet connection.'})}
+function openAcc(){$('#acct').classList.remove('hidden');renderAcc();fbLoad().then(()=>{renderAcc();const k=JSON.stringify(DISC);loadDisc().then(()=>{ // redraw only if the saved discount changed – keeping a code being typed
+    if(JSON.stringify(DISC)===k||$('#acct').classList.contains('hidden'))return;const i=$('#a-code'),v=i?i.value:'',f=i&&document.activeElement===i,bt=$('.codebox .btn');if(bt&&bt.disabled)return;
+    renderAcc();const j=$('#a-code');if(j&&v){j.value=v;if(f)j.focus()}})}).catch(()=>{$('#acc-body').textContent='Can’t reach the sign-in service. Check your internet connection.'})}
 function initAcc(){
   $('#accb').onclick=openAcc;
   $('#acc-x').onclick=()=>{if(!ACC.gate)$('#acct').classList.add('hidden')};
@@ -4798,6 +4818,7 @@ const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
 async function redeemCode(raw){
   const F=ACC.F,db=ACC.db,u=ACC.user;if(!F||!u)return {msg:'Sign in first.'};
   const code=normCode(raw);if(code.length<4)return {msg:'Type the code.'};
+  if(DISC&&DISC.code===code)return {msg:'This code is already saved on your account: '+offTxt(DISC).replace('Discount: ','')+'.',disc:true};
   const cref=F.doc(db,'codes',code),pref=F.doc(db,'pro',u.uid),oref=F.doc(db,'owned',u.uid),rref=F.doc(db,'redeem',u.uid+'_'+code);
   try{
     return await F.runTransaction(db,async tx=>{
@@ -4812,7 +4833,14 @@ async function redeemCode(raw){
         tx.set(oref,{t:[...have,c.tpl],last:code});
         return {ok:true,tpl:c.tpl};
       }
-      if(c.kind==='off')return {msg:(c.active&&c.used<c.max?'This code gives '+offTxt(c).replace('Discount: ','')+'. You can use it at checkout once Pro is on sale.':'This code has expired or has been used up.')};
+      if(c.kind==='off'){ // a discount: saved on the account (disc/{uid}) – the Pro window shows the lower price, checkout uses it
+        if(!c.active||c.used>=c.max)return {msg:'This code has expired or has been used up.'};
+        const off={code,pct:c.pct,for:c.for||'pro',dur:c.dur||'once'};
+        tx.update(cref,{used:c.used+1});
+        tx.set(rref,{uid:u.uid,code,at:F.serverTimestamp()});
+        tx.set(F.doc(db,'disc',u.uid),{...off,at:F.serverTimestamp()});
+        return {ok:true,off,msg:'This code gives '+offTxt(off).replace('Discount: ','')+'. It’s saved on your account – you’ll see your price in the Pro window, and it’s used at checkout.'};
+      }
       if(c.kind!=='pro')return {msg:'This code gives a discount. You can use it at checkout once Pro is on sale.'};
       if(!c.active||c.used>=c.max)return {msg:'This code has expired or has been used up.'};
       const ps=await tx.get(pref);if((ps.exists()&&proActiveDoc(ps.data()))||ACC.claimPro)return {msg:'You already have Pro.'};
@@ -4839,6 +4867,10 @@ function codeBox(box){
   const m=el('p','cmsg');m.setAttribute('role','status');
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;m.textContent='Checking…';const r=await redeemCode(i.value);b.disabled=false;
     if(r.ok&&r.card){m.textContent='';i.value='';cardOffer({days:r.days});return}
+    if(r.ok&&r.off){m.textContent='';i.value='';discSave(r.off);DISC_AT=Date.now();
+      if(discFor('month')||discFor('year')){$('#acct').classList.add('hidden');upsell('✓ Your discount is saved on your account. Here’s your price:')}
+      else{renderAcc();toast('Saved: '+offTxt(r.off).replace('Discount: ','')+'.')}return}
+    if(r.disc&&(discFor('month')||discFor('year'))){m.textContent='';i.value='';$('#acct').classList.add('hidden');upsell(r.msg);return}
     if(r.ok){m.textContent='';i.value='';toast(r.tpl?tplName(r.tpl)+' is yours. Find '+(r.tpl==='all'?'it all':'it')+' in the Store.':r.days?'Pro is on for '+r.days+' days. Enjoy!':'Pro is on. Enjoy!')}else m.textContent=r.msg};
   w.append(el('p','sep','Have a promo code?'),f,m);box.append(w);
 }
@@ -5082,6 +5114,31 @@ async function startCheckout(o){ // o: {plan:'month'|'year', trial: days, promo}
       un=F.onSnapshot(ref,s=>{const x=s.data()||{};if(x.url){clearTimeout(t);un();res({url:x.url});goTo(x.url)}else if(x.error){clearTimeout(t);un();res({err:x.error.message||'Something went wrong. Try again.'})}},()=>{})});
   }catch(e){return {err:'No connection. Try again when you’re online.'}}
 }
+/* A discount code (kind 'off') saved on the account: disc/{uid} = {code, pct, for, dur, at}. Redeeming it saves it (and counts
+   one use, like the other codes); the Pro window then shows the lower price with the buy buttons, the account window shows it,
+   and so does the landing page's Pro card on this device (sb-disc, the account signed in last). At checkout the code's Stripe
+   promotion code (codes/{COD}.sp, set in the admin panel) is applied; without one, the code is copied to add on Stripe's page.
+   Paying for Pro (Stripe's role) uses it up: the record is deleted. */
+let DISC=null,DISC_AT=0;
+function discLocal(){try{const d=JSON.parse(lsGet('sb-disc')||'null');return d&&ACC.user&&d.u===ACC.user.uid&&d.code?{code:d.code,pct:+d.pct||0,for:d.for||'pro',dur:d.dur||'once'}:null}catch(e){return null}}
+function discSave(d){DISC=d||null;lsSet('sb-disc',DISC&&ACC.user?JSON.stringify({u:ACC.user.uid,...DISC}):'')}
+async function loadDisc(force){
+  if(!ACC.user||!ACC.F||!ACC.db)return DISC;if(!force&&DISC_AT&&Date.now()-DISC_AT<6e4)return DISC;const u=ACC.user;
+  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'disc',u.uid));if(ACC.user!==u)return DISC;DISC_AT=Date.now();const x=s.exists()?s.data():null;
+    discSave(x&&x.code?{code:x.code,pct:+x.pct||0,for:x.for||'pro',dur:x.dur||'once'}:null);
+    if(DISC&&ACC.claimPro){ACC.F.deleteDoc(ACC.F.doc(ACC.db,'disc',u.uid)).catch(()=>{});discSave(null)}} // paid for Pro: the discount was used
+  catch(e){}
+  return DISC;
+}
+const discFor=pl=>!!DISC&&DISC.pct>0&&(DISC.for==='pro'||DISC.for==='all'||DISC.for===(pl==='month'?'pro-m':'pro-y'));
+const discPrice=pl=>Math.max(0,Math.round(PRICE[pl]*(100-DISC.pct)/100));
+async function discCheckout(pl,msg){
+  if(!payOn()||!ACC.user)return {soon:true};
+  const code=DISC.code;let sp='';try{await navigator.clipboard.writeText(code)}catch(e){}
+  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'codes',code));sp=s.exists()&&s.data().sp||''}catch(e){}
+  const note=sp?'':'Your code '+code+' is copied – add it on the payment page (“Add promotion code”).';if(note&&msg)msg.textContent=note;
+  const r=await startCheckout({plan:pl,promo:sp});return {...r,note};
+}
 const leftTxt=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min'};
 // a big window with an offer, a countdown and two buttons
 function offerWin(o){
@@ -5152,7 +5209,7 @@ async function myRecords(){
   const links=await myShares(),sent=await invMine();let inbox=[],dir=null;
   try{inbox=(await F.getDocs(F.query(F.collection(db,'invites'),F.where('to','==',uid)))).docs.map(d=>d.data())}catch(e){}
   try{if(ACC.user.email){const d=await F.getDoc(F.doc(db,'dir',await emailHash(ACC.user.email)));dir=d.exists()?d.data():null}}catch(e){}
-  return {profile:await one('profiles'),survey:await one('survey'),pro:await one('pro'),offer:await one('offers'),templates:await one('owned'),streak:await one('streak'),feedback:await mine('feedback'),activeMonths:(await mine('act')).map(a=>a.ym).sort(),
+  return {profile:await one('profiles'),survey:await one('survey'),pro:await one('pro'),offer:await one('offers'),discount:await one('disc'),templates:await one('owned'),streak:await one('streak'),feedback:await mine('feedback'),activeMonths:(await mine('act')).map(a=>a.ym).sort(),
     liveLinks:links.filter(d=>!d.team).map(d=>({link:shareURL(d.slug,d.id),title:d.title,anyoneCanEdit:!!d.edit,pages:d.n,made:d.at})),
     sharedNotebooks:{made:links.filter(d=>d.team).map(d=>({title:d.title,yourName:d.by,people:Object.values(d.mem||{}),pages:d.n,made:d.at})),
       joined:data.filter(isMem).map(b=>({title:b.title||'Untitled',sharedBy:b.share.by||''})),
@@ -5207,7 +5264,7 @@ function deleteAccount(){
         const b2=F.writeBatch(dbi);
         b2.delete(F.doc(dbi,'users',uid));
         for(const c2 of ['act','feedback']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
-        for(const c2 of ['profiles','survey','pro','offers','owned','streak'])b2.delete(F.doc(dbi,c2,uid));
+        for(const c2 of ['profiles','survey','pro','offers','disc','owned','streak'])b2.delete(F.doc(dbi,c2,uid));
         for(const b of data.filter(isMem)){try{await F.updateDoc(F.doc(dbi,'shares',b.share.code),{['mem.'+uid]:F.deleteField()})}catch(e){}} // out of the shared notebooks you're in
         try{for(const q of [F.where('fu','==',uid),F.where('to','==',uid)])(await F.getDocs(F.query(F.collection(dbi,'invites'),q))).docs.forEach(d=>b2.delete(d.ref))}catch(e){} // invitations from and for you
         if(u.email)b2.delete(F.doc(dbi,'dir',await emailHash(u.email))); // invitations by email can't find you any more
@@ -5591,35 +5648,40 @@ function adminRender(){
   const dp=el('input','lk-in');dp.type='number';dp.min=1;dp.max=100;dp.value=20;dp.id='adm-pct';
   const dfor=el('select','lk-in');dfor.id='adm-for';OFF_FOR.forEach(([v,t])=>dfor.append(new Option(t,v)));
   const ddur=el('select','lk-in');ddur.id='adm-dur';OFF_DUR.forEach(([v,t])=>ddur.append(new Option(t,v)));
+  const dsp=el('input','lk-in');dsp.id='adm-sp';dsp.placeholder='promo_… (optional)';dsp.autocomplete='off';dsp.spellcheck=false;
   const ts=tplSelect();ts.id='adm-ctpl';
   const cb=el('button','btn','Create code');cb.type='submit';const fm=el('p','cmsg');
   const l=(t,x)=>{const w=el('label','alab');w.append(el('span','',t),x);return w};
-  const lds=l('Gives Pro for',ds),lts=l('Item',ts),lpct=l('Percent off',dp),lfor=l('On',dfor),ldur=l('For',ddur);
+  const lds=l('Gives Pro for',ds),lts=l('Item',ts),lpct=l('Percent off',dp),lfor=l('On',dfor),ldur=l('For',ddur),lsp=l('Stripe promotion code ID',dsp);
   // a Pro code can ask for a card first: Pro starts when they add one (a free trial), within 24 hours
   const cc=el('input');cc.type='checkbox';cc.id='adm-card';const lcc=el('label','chk adm-chk');lcc.append(cc,el('span','','Ask for a card first – they have 24 hours to add it, then the free months start'));
   const pv=el('button','ib','Preview');pv.type='button';pv.onclick=()=>cardOffer({days:+ds.value||30},true);
   const cwarn=el('p','anote hidden','Card payments aren’t on yet (see “Payments” below). Until they are, people get the window but can’t add a card, and the offer ends after 24 hours.');
   const ccw=el('div','adm-cardw');ccw.append(lcc,pv,cwarn);
   cc.onchange=()=>cwarn.classList.toggle('hidden',!cc.checked||payOn());
-  kd.onchange=()=>{lds.classList.toggle('hidden',kd.value!=='pro');ccw.classList.toggle('hidden',kd.value!=='pro');lts.classList.toggle('hidden',kd.value!=='tpl');[lpct,lfor,ldur].forEach(x=>x.classList.toggle('hidden',kd.value!=='off'))};kd.onchange();
-  f.append(l('Code',ci),gb,l('Gives',kd),lds,ccw,lts,lpct,lfor,ldur,l('How many people',mx),l('Note',nt),cb,fm);
+  kd.onchange=()=>{lds.classList.toggle('hidden',kd.value!=='pro');ccw.classList.toggle('hidden',kd.value!=='pro');lts.classList.toggle('hidden',kd.value!=='tpl');[lpct,lfor,ldur,lsp].forEach(x=>x.classList.toggle('hidden',kd.value!=='off'))};kd.onchange();
+  f.append(l('Code',ci),gb,l('Gives',kd),lds,ccw,lts,lpct,lfor,ldur,lsp,l('How many people',mx),l('Note',nt),cb,fm);
   f.onsubmit=async e=>{e.preventDefault();const code=normCode(ci.value);if(code.length<4){fm.textContent='The code needs at least 4 letters or digits.';return}
     try{const r=F.doc(db,'codes',code);if((await F.getDoc(r)).exists()){fm.textContent='That code already exists.';return}
       const base={max:Math.max(1,+mx.value||1),used:0,active:true,note:nt.value.trim().slice(0,120),created:F.serverTimestamp()};
-      const pct=Math.max(1,Math.min(100,Math.round(+dp.value||0)));
+      const pct=Math.max(1,Math.min(100,Math.round(+dp.value||0))),sp=dsp.value.trim();
+      if(kd.value==='off'&&sp&&!/^promo_[A-Za-z0-9]{4,60}$/.test(sp)){fm.textContent='The Stripe ID starts with promo_ (Stripe → Product catalogue → Coupons → the promotion code). Or leave it empty.';return}
       if(kd.value==='pro'&&cc.checked&&!+ds.value){fm.textContent='A code that asks for a card needs a length (not Forever): the free months are a trial.';return}
-      await F.setDoc(r,kd.value==='tpl'?{kind:'tpl',tpl:ts.value,...base}:kd.value==='off'?{kind:'off',pct,for:dfor.value,dur:ddur.value,...base}:{kind:'pro',days:+ds.value,...(cc.checked?{card:true}:{}),...base});
+      await F.setDoc(r,kd.value==='tpl'?{kind:'tpl',tpl:ts.value,...base}:kd.value==='off'?{kind:'off',pct,for:dfor.value,dur:ddur.value,...(sp?{sp}:{}),...base}:{kind:'pro',days:+ds.value,...(cc.checked?{card:true}:{}),...base});
       toast('Code '+code+' created');adminLoad()}catch(e2){fm.textContent='Couldn’t create it: '+(e2.code||e2.message)}};
-  B.append(f,el('p','muted','Discount codes are typed at checkout once payments are live. Make the same code in Stripe (Product catalogue → Coupons → Promotion code) with the same percent; here you keep the list and see the uses.'));
+  B.append(f,el('p','muted','A discount code is saved on the account that types it: the Pro window then shows the lower price with the buy buttons. Make the same code in Stripe too (Product catalogue → Coupons → Promotion code, the same name and percent) and paste its ID (promo_…) here – then checkout applies it by itself. Without the ID, the person adds the code on the payment page.'));
   const cl=el('div','alist');cl.id='adm-codes';
   if(!D.codes.length)cl.append(el('p','muted','No codes yet.'));
   D.codes.sort((a,b)=>(tsMs(b.created)||0)-(tsMs(a.created)||0)).forEach(c=>{const ref=F.doc(db,'codes',c.id),r=el('div','arow'+(c.active&&c.used<c.max?'':' off'));
     const usedIn=D.redeem.filter(x=>x.code===c.id&&inR(tsMs(x.at),R)).length;
-    const t=el('div','');t.append(el('b','',c.id),el('small','',' '+(c.kind==='tpl'?'Unlocks: '+tplName(c.tpl):c.kind==='pro'?'Pro '+durTxt(c.days)+(c.card?' · needs a card (24 h)':''):offTxt(c))+' · '+c.used+' / '+c.max+' used'+(R.b!==Infinity?' ('+usedIn+' in '+R.label+')':'')+(c.note?' · '+c.note:'')));
+    const t=el('div','');t.append(el('b','',c.id),el('small','',' '+(c.kind==='tpl'?'Unlocks: '+tplName(c.tpl):c.kind==='pro'?'Pro '+durTxt(c.days)+(c.card?' · needs a card (24 h)':''):offTxt(c)+(c.sp?' · Stripe '+c.sp:' · no Stripe ID yet'))+' · '+c.used+' / '+c.max+' used'+(R.b!==Infinity?' ('+usedIn+' in '+R.label+')':'')+(c.note?' · '+c.note:'')));
     const cp=el('button','ib','Copy');cp.onclick=async()=>{try{await navigator.clipboard.writeText(c.id);toast('Copied '+c.id)}catch(e){toast(c.id)}};
     const tg=el('button','ib',c.active?'Turn off':'Turn on');tg.onclick=async()=>{await F.updateDoc(ref,{active:!c.active});adminLoad()};
+    const sx=el('button','ib asp','Stripe ID');sx.classList.toggle('hidden',c.kind!=='off');
+    sx.onclick=async()=>{const v=await askName('Stripe promotion code ID','The ID of the same code in Stripe (promo_…), so checkout applies it by itself. Empty: people add the code on the payment page.',c.sp||'','Save',64,true);if(v===null||v===undefined)return;const t=v.trim();
+      if(t&&!/^promo_[A-Za-z0-9]{4,60}$/.test(t)){toast('The Stripe ID starts with promo_');return}await F.updateDoc(ref,t?{sp:t}:{sp:F.deleteField()});adminLoad()};
     const dl=el('button','ib','Delete');dl.onclick=async()=>{if(dl.dataset.s){await F.deleteDoc(ref);adminLoad()}else{dl.dataset.s=1;dl.textContent='Sure?'}};
-    r.append(t,cp,tg,dl);cl.append(r)});
+    r.append(t,cp,sx,tg,dl);cl.append(r)});
   B.append(cl);
   {const OF=D.offers||[],wait=OF.filter(o=>offerEnd(o)>now).length;
    if(OF.length)B.append(el('p','muted','Card offers: '+wait+' waiting for a card (24 hours), '+(OF.length-wait)+' ended without one. When someone adds a card, their offer turns into Pro and leaves this list.'))}
@@ -7032,13 +7094,13 @@ function applyShelfOrder(ids){ // the notebooks you see take this order; the oth
   data=next;persist();
 }
 // small dialogs
-function askName(title,sub,val,yes,max){
+function askName(title,sub,val,yes,max,empty){ // empty: an empty answer is allowed (returns '')
   return lockDlg((c,close)=>{
     c.append(el('h2','',title));if(sub)c.append(el('p','lk-sub',sub));
     const f=el('form'),i=el('input','lk-in');i.type='text';i.id='nm-in';i.maxLength=max||40;i.value=val||'';i.autocomplete='off';f.append(i);c.append(f);
     const err=el('p','lk-err');err.setAttribute('role','alert');c.append(err);
     const acts=el('div','acts2'),no=el('button','ib','Cancel'),ok=el('button','btn',yes||'Save');no.type=ok.type='button';
-    const go=()=>{const v=i.value.replace(/\s+/g,' ').trim();if(!v){err.textContent='Type a name.';i.focus();return}close(v)};
+    const go=()=>{const v=i.value.replace(/\s+/g,' ').trim();if(!v&&!empty){err.textContent='Type a name.';i.focus();return}close(v)};
     f.onsubmit=e=>{e.preventDefault();go()};ok.onclick=go;no.onclick=()=>close(null);acts.append(no,ok);c.append(acts);
     setTimeout(()=>{i.focus();i.select()},60);
   });
@@ -7955,7 +8017,7 @@ async function tlSrc(b,i,mode,only){ // what the video shows – mode 'page' (pa
 function tlPlan(S){ // the acts, in seconds: closed, the cover opens, then each spread – turn to it (the camera steps back first), draw, stickers & co., a pause – and the end
   const A=[];let t=0,at;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
   const s0=S.only&&S.list.length?S.list[0].s:0;at=s0;add('in',.8,s0);add('open',1.2,s0); // only these pages: the cover opens right onto them
-  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.r)add('rev',x.r+.7,at);add('hold',.5,at)}
+  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.r)add('rev',x.r+.7,at);add('hold',x.h||.5,at)}
   add('end',3.2,at);return {A,total:t};
 }
 function tlBack(){ // the background, the same in every frame
@@ -8153,14 +8215,18 @@ async function tlMake(S,onProg,stop){
 }
 function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mode: 'page', 'spread' or 'book' – the window offers the others too
   const b=cur,d=$('#tld'),pv=$('#tl-pc'),vid=$('#tl-vid'),seg=$('#tl-pages'),np=b.pages.length,pair=i>=0?[i&~1,i|1].filter(j=>j<np):[];
-  let S=null,P=null,pick='',run=0,stop={v:false},out=null,url=null;
+  let S=null,pick='',run=0,stop={v:false},out=null,url=null;
   const st=t=>{$('#tl-st').textContent=t||''},bar=p=>{$('#tl-bar').classList.toggle('hidden',p==null);if(p!=null)$('#tl-bar i').style.width=Math.round(p*100)+'%'};
   const btns=(mk,done)=>{$('#tl-go').classList.toggle('hidden',!mk);$('#tl-share').classList.toggle('hidden',!done||!out||!(navigator.canShare&&navigator.canShare({files:[out]})));$('#tl-save').classList.toggle('hidden',!done)};
   const close=()=>{run++;stop.v=true;d.classList.add('hidden');vid.pause();vid.removeAttribute('src');if(url)URL.revokeObjectURL(url);url=null;d.onkeydown=null};
   async function preview(){ // the video, small and live, before it's made
-    const me=++run,g=pv.getContext('2d');P=tlPlayer(S,g,pv.width/TLV.w);let f=0;
+    // each frame is painted off screen and shown only when it's whole and still wanted – another choice in the middle of a
+    // frame (its pictures load in steps) used to leave a half-painted, frozen picture behind
+    const me=++run,g=pv.getContext('2d'),off=document.createElement('canvas');off.width=pv.width;off.height=pv.height;
+    const P=tlPlayer(S,off.getContext('2d'),pv.width/TLV.w);let f=0;
     while(me===run&&!d.classList.contains('hidden')){
-      const t0=performance.now();await P.frame(f);f++;if(f>=P.N){f=0;P.reset();await new Promise(r=>setTimeout(r,500))}
+      const t0=performance.now();await P.frame(f);if(me!==run)break;g.drawImage(off,0,0);
+      f++;if(f>=P.N){f=0;P.reset();await new Promise(r=>setTimeout(r,500))}
       await new Promise(r=>setTimeout(r,Math.max(0,1000/TLV.fps-(performance.now()-t0))));
     }
   }
@@ -8173,7 +8239,10 @@ function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mod
     $('#tl-onlyl').classList.toggle('hidden',md==='book');$('#tl-onlyt').textContent='Hide the other pages: the video shows only the cover and '+what[md]+'.'; // privacy: nothing else of the notebook is seen
     $('#tl-meta').textContent='Getting it ready…';btns(false,false);
     await savesDone();const s=await tlSrc(b,+j,md,onl.checked);if(pick!==key)return;
-    if(!s.list.length){$('#tl-meta').textContent='There’s nothing '+(md==='book'?'in ':'on ')+what[md]+' yet. Draw on '+(md==='page'?'it':'a page')+' – Foliet records how you draw, then make the video here.';pv.getContext('2d').clearRect(0,0,pv.width,pv.height);return}
+    if(!s.list.length){ // nothing drawn here yet: the preview still opens the notebook onto these pages (blank) – no video to make
+      s.list=[{s:md==='book'?0:+j>>1,C:0,r:0,d:0,h:1.6}];s.blank=true;s.cover=await renderExport('c',b);if(pick!==key)return;S=s;
+      $('#tl-meta').textContent='There’s nothing '+(md==='book'?'in ':'on ')+what[md]+' yet. Draw on '+(md==='page'?'it':'a page')+' – Foliet records how you draw, then make the video here.';
+      preview();return}
     S=s;const sec=Math.round(tlPlan(S).total);
     $('#tl-meta').textContent=md==='book'?'The whole notebook: '+(S.n===1?'1 page':S.n+' pages')+' with drawings'+(S.rec?', '+S.C+' changes recorded':'')+' · a video of about '+sec+' seconds.'
       :S.rec?S.C+(S.C===1?' change':' changes')+' recorded on '+what[md]+' · a video of about '+sec+' seconds.'
@@ -8182,7 +8251,7 @@ function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mod
     btns(true,false);preview();
   }
   $('#tl-go').onclick=async()=>{
-    if(!S)return;run++;stop={v:false};const s0=stop,[md,j]=pick.split(':');btns(false,false);bar(0);st('Making your video…');
+    if(!S||S.blank)return;run++;stop={v:false};const s0=stop,[md,j]=pick.split(':');btns(false,false);bar(0);st('Making your video…');
     try{
       const r=await tlMake(S,p=>{bar(p);st('Making your video… '+Math.round(p*100)+'%')},s0);
       if(s0.v)return;bar(null);

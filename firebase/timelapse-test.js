@@ -120,6 +120,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.evaluate(()=>showEditor(2));await A.waitForSelector('#ed:not(.hidden)');await A.click('#tlb');await A.waitForSelector('#tld:not(.hidden)');
   await A.waitForFunction(()=>/nothing on this page yet/.test($('#tl-meta').textContent),null,{timeout:10000});
   ok(await A.evaluate(()=>$('#tl-go').classList.contains('hidden')),'an empty page: “There’s nothing on this page yet…”, no button to make a video');
+  const pvSig=()=>A.evaluate(()=>{const c=$('#tl-pc'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=97)s=(s*31+d[i])%1e9;return s});
+  const moving=async()=>{const v=new Set();for(let k=0;k<8;k++){v.add(await pvSig());await A.waitForTimeout(300)}return v.size};
+  ok(await moving()>=4,'… but its preview still plays: the notebook opens onto the blank page (before: it froze)');
+  for(const t of ['Pages 3–4','Page 3']){await A.evaluate(t=>[...$('#tl-pages').children].find(x=>x.textContent===t).click(),t);await A.waitForTimeout(t==='Page 3'?1500:700)}
+  ok(await moving()>=4&&/nothing on this page yet/.test(await A.evaluate(()=>$('#tl-meta').textContent)),'picking the empty page while another preview is playing: no frozen, half-painted picture – it keeps playing');
   await A.click('#tl-x');
 
   // ======== a deleted page takes its timelapse with it

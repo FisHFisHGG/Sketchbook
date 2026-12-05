@@ -230,7 +230,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   const hd=await (await admin('codes/HALF-1',null,'GET')).json();
   ok(hd.fields.kind.stringValue==='off'&&hd.fields.pct.integerValue==='50'&&hd.fields.for.stringValue==='pro-m'&&hd.fields.dur.stringValue==='once'&&await A.evaluate(()=>/Discount: 50% off Pro monthly – the first payment/.test($('#adm-codes').textContent)),'a discount code: 50% off Pro monthly, first payment');
   const dm=await B.evaluate(()=>redeemCode('half-1').then(r=>r.msg));
-  ok(/50% off Pro monthly – the first payment\. You can use it at checkout/.test(dm),'a person typing it is told what it gives and that it works at checkout ("'+dm+'")');
+  ok(/50% off Pro monthly – the first payment\. It’s saved on your account – you’ll see your price in the Pro window, and it’s used at checkout/.test(dm),'a person typing it is told what it gives, that it is saved on the account and used at checkout ("'+dm+'")');
   await A.click('#adm-x');
 
   for(const p of [A,B])p.errs.forEach(e=>console.log('  ERR',e));

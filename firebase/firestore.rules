@@ -11,6 +11,7 @@ rules_version = '2';
 // owned/{uid}            what this person has from the Store: {t: [ids | 'all'], last: CODE | 'admin' | 'free' | 'streak'}
 // streak/{uid}           days in a row this person opened Foliet, and freezes: {n, best, d, s, f, fr, b, fz, ps, pd, pn, at, v}
 // offers/{uid}           a card offer from a code that asks for a card: {code, days, at}; 24 hours to add a card
+// disc/{uid}             a discount code saved on the account: {code, pct, for, dur, at} – the Pro window shows its price
 // shares/{code}         a live link: {owner, slug, title, o, n, edit, on, m}; shares/{code}/r/{rec} = its pages (+ pictures)
 //                        a shared notebook too, with team:true, by (the owner's name), mem {uid: name} (max. 10), lk (link key):
 //                        only the owner and the people in it can open it; they need Pro to change it
@@ -25,7 +26,8 @@ rules_version = '2';
 // feedback/{id}          messages sent from the app: {uid, email, type, text, reply, rto?, os, ver, w, at, done?} (rto = reply to)
 // admins/{uid}           exists = admin (made by hand in the console)
 // config/{id}            admin settings: config/costs = {items:[{n, c, per, at}]} (running costs)
-//                        codes/{CODE} can also be {kind:'off', pct, for, dur, …}: a discount typed at checkout (Stripe)
+//                        codes/{CODE} can also be {kind:'off', pct, for, dur, sp?, …}: a discount, saved on the account
+//                        that types it (disc/{uid}); sp = the same code's Stripe promotion code ID (promo_…), for checkout
 // customers/{uid}/...    written by the "Run Payments with Stripe" extension (payments, subscriptions)
 //
 // Only the owner can read their notebooks. Only Pro users can write them (so free users can't create costs).
@@ -66,6 +68,20 @@ service cloud.firestore {
         && d.at == request.time
         && c.active == true && c.kind == 'pro' && c.get('card', false) == true && c.used < c.max
         && d.days == c.days && d.days is int && d.days > 0
+        && getAfter(cp).data.used == c.used + 1
+        && !exists(/databases/$(database)/documents/redeem/$(uid + '_' + d.code))
+        && existsAfter(/databases/$(database)/documents/redeem/$(uid + '_' + d.code));
+    }
+    // a discount code being saved on the account in this same write (disc + codes + redeem together)
+    function validDiscRedeem(uid) {
+      let d = request.resource.data;
+      let cp = /databases/$(database)/documents/codes/$(d.code);
+      let c = get(cp).data;
+      return d.keys().hasOnly(['code', 'pct', 'for', 'dur', 'at'])
+        && d.code is string && d.code.matches('^[A-Z0-9-]{4,24}$')
+        && d.at == request.time
+        && c.active == true && c.kind == 'off' && c.used < c.max
+        && d.pct == c.pct && d.for == c.get('for', 'pro') && d.dur == c.get('dur', 'once')
         && getAfter(cp).data.used == c.used + 1
         && !exists(/databases/$(database)/documents/redeem/$(uid + '_' + d.code))
         && existsAfter(/databases/$(database)/documents/redeem/$(uid + '_' + d.code));
@@ -161,9 +177,11 @@ service cloud.firestore {
       let pp = /databases/$(database)/documents/pro/$(uid);
       let op = /databases/$(database)/documents/owned/$(uid);
       let fp = /databases/$(database)/documents/offers/$(uid);
+      let dp = /databases/$(database)/documents/disc/$(uid);
       return (existsAfter(pp) && getAfter(pp).data.get('code', '') == code)
         || (existsAfter(op) && getAfter(op).data.get('last', '') == code)
-        || (existsAfter(fp) && getAfter(fp).data.get('code', '') == code);
+        || (existsAfter(fp) && getAfter(fp).data.get('code', '') == code)
+        || (existsAfter(dp) && getAfter(dp).data.get('code', '') == code);
     }
 
     match /users/{uid} {
@@ -201,6 +219,13 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow delete: if owner(uid) || isAdmin();
       allow create, update: if owner(uid) && validOfferRedeem(uid);
+    }
+
+    match /disc/{uid} { // a discount code saved on the account – see validDiscRedeem
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if owner(uid) || isAdmin();
+      allow create, update: if owner(uid) && validDiscRedeem(uid);
     }
 
     match /codes/{code} {

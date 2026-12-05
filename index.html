@@ -477,7 +477,7 @@ h2{font-size:clamp(1.9rem,4vw,2.9rem);letter-spacing:-.03em;line-height:1.05;mar
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 56px}
 .plan h3{margin:0;font-size:1.5rem;line-height:34px}
 .price{font-size:2.2rem;font-weight:700;letter-spacing:-.03em;line-height:68px}
-.price small{font-size:1rem;font-weight:400;color:#56626c;letter-spacing:0}
+.price small{white-space:nowrap;font-size:1rem;font-weight:400;color:#56626c;letter-spacing:0}
 .plan ul{list-style:none;margin:0 0 34px;padding:0}
 .plan li{line-height:34px}
 .sheet .btn.sec{border-color:#1b2430;color:#1b2430}
@@ -489,6 +489,10 @@ h2{font-size:clamp(1.9rem,4vw,2.9rem);letter-spacing:-.03em;line-height:1.05;mar
 .bill button[aria-pressed="true"]{background:#1b2430;color:#fbfbf6}
 .save{white-space:nowrap;font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--onacc)}
 .eq{margin:0;line-height:34px;color:#56626c;font-size:.95rem}
+/* a discount code saved in the app on this device: its price on the Pro card */
+.price s{display:block;font-size:1.1rem;line-height:34px;font-weight:600;color:#8a949b;letter-spacing:0}
+.pdisc{margin:0;line-height:34px;font-weight:700;color:#1f7a45;font-size:.95rem}
+.pdisc[hidden]{display:none}
 .plan li.no{color:#8a949b;text-decoration:line-through}
 .closing{text-align:left}
 /* the Google Play badge at the bottom: not out yet, so it only says "Coming soon" (not a link) */
@@ -715,6 +719,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);f
             <h3>Pro</h3>
             <div class="price"><span id="pp">€29.99</span> <small id="pu">per year</small></div>
             <p class="eq" id="pe">That’s €2.50 a month.</p>
+            <p class="pdisc" id="pdisc" hidden></p>
             <ul><li>Unlimited notebooks and pages</li><li>Your own categories, like Study or Travel</li><li>PDF import</li><li>A photo on the cover, to draw on</li><li>Deleted notebooks kept 30 days</li><li>Export to PDF and image</li><li>Live links: anyone opens your notebook as a real book, no account needed</li><li>Shared notebooks with up to 10 people</li><li>Cloud sync across your devices</li></ul>
             <button class="btn pri" id="pbtn" disabled>Pro is coming soon</button>
           </div>
@@ -824,11 +829,21 @@ sts.forEach((el,k)=>el.addEventListener('click',()=>{if(k!==tcur)goStep(k)}));
 if('IntersectionObserver' in window){const uo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');uo.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.use').forEach(u=>uo.observe(u))}
 setStep(0);tourTop();tourPick();
 const bill={y:['€29.99','per year','That’s €2.50 a month.','Pro is coming soon'],m:['€4.99','per month','Billed monthly. Cancel any time.','Pro is coming soon']};
+// a discount code saved in the app (on this device, by the account signed in last – sb-disc): the Pro card shows its price
+const DSC=(()=>{try{const d=JSON.parse(localStorage.getItem('sb-disc')||'null');return d&&d.code&&+d.pct>0&&d.u&&d.u===localStorage.getItem('sb-last-uid')?d:null}catch(e){return null}})();
+const dOn=k=>!!DSC&&(DSC.for==='pro'||DSC.for==='all'||DSC.for===(k==='m'?'pro-m':'pro-y'));
+const eur=c=>'€'+(c/100).toFixed(2),PRC={y:2999,m:499};
 function setBill(k){
   $('#b-year').setAttribute('aria-pressed',k==='y');$('#b-month').setAttribute('aria-pressed',k==='m');
   $('#pp').textContent=bill[k][0];$('#pu').textContent=bill[k][1];$('#pe').textContent=bill[k][2];$('#pbtn').textContent=bill[k][3];
+  const on=dOn(k),pb=$('#pbtn'),pd=$('#pdisc');pd.hidden=!on;pb.disabled=!on;pb.onclick=on?()=>{location.href='app/?pro=buy'}:null;
+  if(!on)return;
+  const now=Math.max(0,Math.round(PRC[k]*(100-DSC.pct)/100)),old=document.createElement('s');old.textContent=bill[k][0];$('#pp').replaceChildren(old,eur(now));
+  const D=DSC.dur,then=' then '+bill[k][0]+(k==='y'?' a year.':' a month.');
+  $('#pe').textContent=D==='ever'?(k==='y'?'Every year':'Every month')+', with your code.':k==='y'?'Your first year,'+then:D==='once'?'Your first month,'+then:D==='3m'?'For 3 months,'+then:'For a year,'+then;
+  pd.textContent='🎟️ Your code '+DSC.code+': '+DSC.pct+'% off';pb.textContent='Use your discount';
 }
-$('#b-year').onclick=()=>setBill('y');$('#b-month').onclick=()=>setBill('m');
+$('#b-year').onclick=()=>setBill('y');$('#b-month').onclick=()=>setBill('m');if(DSC)setBill(!dOn('y')&&dOn('m')?'m':'y');
 /* hero notebook: closed → opens (inside cover + hello) → album → sketches → a Bible page (John 3:16 highlighted) + study notes → class notes → a book (PDF) + notes → planner → closes → again (pauses when not on screen) */
 (function(){
   const hb=document.getElementById('hb');if(!hb)return;
