@@ -1408,8 +1408,8 @@ const L=s=>s<0?'x':2*s,R=s=>s<0?'c':2*s+1,SM=()=>Math.max(0,(cur.pages.length-1)
 // pages that are still coming from the cloud (filled by syncOnce): notebook id → page numbers
 const PEND=new Map(),pendPg=(b,i)=>{const p=b&&PEND.get(String(b.id));return !!p&&p.has(i)};
 // the pictures a page shows, bottom to top: its composite (pv, when it has objects or a paper style), or the page's picture
-// (a PDF page) with the ink on top – shown layered, so an annotated PDF page isn't stored twice – or just one of them
-const pgParts=i=>{if(typeof i!=='number')return [];if(cur.pv[i])return [cur.pv[i]];const bg=cur.bg[i],ink=cur.pages[i];return bg&&ink?[bg,ink]:(bg||ink)?[bg||ink]:[]};
+// (a PDF page) with the ink – or its ink and objects (pv) – on top, so a PDF page stays sharp and isn't stored twice
+const pgParts=i=>{if(typeof i!=='number')return [];const bg=cur.bg[i],ink=cur.pv[i]||cur.pages[i];if(cur.pv[i]&&!isPdfPg(cur,i))return [ink];return bg&&ink?[bg,ink]:(bg||ink)?[bg||ink]:[]};
 const decodePg=j=>Promise.all(pgParts(j).map(decodeSrc));
 // pictures decoded ahead (the page that lands at the end of a turn), so they show at once – no blank flash
 const DEC=new Map();
@@ -1970,7 +1970,7 @@ async function setCoverPhoto(im){cur.cbg=im?coverFill(im):null;if(!cur.cbg)delet
    shows around the picture. b.cc = 2: set that way (1 = an earlier version took the photo's edge color). */
 function dropExtraPv(){ // stored page composites that add nothing (no objects, no paper style): the page shows its picture with the ink on top instead
   let ch=false;
-  for(const b of data)for(let i=0;i<b.pages.length;i++)if(b.pv[i]&&!needPv(b.objs[i],b.ps[i])){delete b.pv[i];ch=true}
+  for(const b of data)for(let i=0;i<b.pages.length;i++)if(b.pv[i]&&!needPv(b.objs[i],b.ps[i],isPdfPg(b,i))){delete b.pv[i];ch=true}
   if(ch)persist();
 }
 async function fixCoverColors(){ // notebooks with a cover photo from before this: paper color once (unless you picked a color)
@@ -2375,37 +2375,58 @@ async function paintObj(x,o,p,im){ // one sticker, photo, note or text box; p<1:
   }
   x.restore();
 }
-/* encode a canvas without freezing the screen (the browser does the work in the background) */
-/* Smaller page pictures. A page of a PDF that is black and white (text, line drawings – most books and documents)
-   becomes a PNG with 16 shades of grey: ~60 % smaller than WebP and sharper (no blur around the letters).
-   Colour pages and photos stay WebP. The PNG is built here (palette + deflate from the browser), no library. */
+/* PDF pages, sharp and small. A page is drawn at twice the page size (PDF_K: 1800×2400 px, ~200 dpi on A4), so small
+   print reads like the original (at 900×1200 it was grey and fuzzy). A black-and-white page (text, line drawings – most
+   books and documents) becomes a PNG with 16 shades of grey, built here (8-bit grey + the browser's deflate, no library):
+   the paper turns pure white – a scan's grey, noisy paper too – and the darkest ink black (pageLevels()). Colour pages
+   and photos: WebP at 1.5× (1350×1800). A noisy scan whose PNG would be big: 1.5×, the smaller of PNG and WebP. */
+const PDF_K=2,PNG_BIG=400000;
 const PNG_CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function pngChunk(type,data){
   const o=new Uint8Array(12+data.length),dv=new DataView(o.buffer);dv.setUint32(0,data.length);
   for(let i=0;i<4;i++)o[4+i]=type.charCodeAt(i);o.set(data,8);
   let c=0xffffffff;for(let i=4;i<8+data.length;i++)c=PNG_CRC[(c^o[i])&255]^(c>>>8);dv.setUint32(8+data.length,(c^0xffffffff)>>>0);return o;
 }
-async function grayPng(c){ // → a PNG Blob: 4-bit palette of 16 greys
-  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,rowB=(w+1)>>1,raw=new Uint8Array((rowB+1)*h);
-  for(let y=0;y<h;y++){const o=y*(rowB+1);for(let x=0;x<w;x++){const p=(y*w+x)*4,v=(d[p]*77+d[p+1]*150+d[p+2]*29+128)>>8,q=(v*15+127)/255|0;raw[o+1+(x>>1)]|=x&1?q:q<<4}}
-  const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,w);dv.setUint32(4,h);ih[8]=4;ih[9]=3;
-  const pl=new Uint8Array(48);for(let k=0;k<16;k++)pl[k*3]=pl[k*3+1]=pl[k*3+2]=k*17;
+function pageLum(c){ // one read of the page: each pixel's grey, how many of each grey, and is it a black-and-white document?
+  const w=c.width,h=c.height,n=w*h,d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8Array(n),hist=new Uint32Array(256),lim=n*.003;let col=0,mid=0;
+  for(let i=0,p=0;i<n;i++,p+=4){const r=d[p],gr=d[p+1],b=d[p+2],v=(r*77+gr*150+b*29+128)>>8;g[i]=v;hist[v]++;
+    if((r!==gr||r!==b)&&Math.max(r,gr,b)-Math.min(r,gr,b)>24&&++col>lim)return {doc:false}} // colour: no need to look further
+  for(let v=49;v<208;v++)mid+=hist[v];
+  return {w,h,g,hist,doc:mid<n*.2}; // no colour, and mostly paper with dark marks (not a grey photo)
+}
+function pageLevels(hist,n){ // grey → one of 16 shades: the paper (and its noise) white, the darkest ink black
+  let pk=128;for(let v=129;v<256;v++)if(hist[v]>hist[pk])pk=v;                     // the paper: the most common light grey
+  let wp=pk;while(wp>pk-60&&hist[wp-1]>hist[pk]/24)wp--;wp=Math.max(150,wp-2);      // with the noise around it (a scan)
+  let bp=0,s=0;for(;bp<wp-60;bp++){s+=hist[bp];if(s>n*.0005)break}                  // the darkest ink (a few dots don't count)
+  const lut=new Uint8Array(256);for(let v=0;v<256;v++)lut[v]=v>=wp?255:v<=bp?0:Math.round((v-bp)*15/(wp-bp))*17;
+  return lut;
+}
+async function grayPng(L){ // → a PNG Blob, 8-bit grey (smaller after deflate than 4-bit packed: ~10 % on text)
+  const {w,h,g}=L,lut=pageLevels(L.hist,w*h),raw=new Uint8Array((w+1)*h); // each row: filter 0, then its pixels
+  for(let y=0;y<h;y++){const o=y*(w+1)+1,r=y*w;for(let x=0;x<w;x++)raw[o+x]=lut[g[r+x]]}
+  const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,w);dv.setUint32(4,h);ih[8]=8; // colour type 0 (grey)
   const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ih),pngChunk('PLTE',pl),pngChunk('IDAT',z),pngChunk('IEND',new Uint8Array(0))],{type:'image/png'});
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),pngChunk('IHDR',ih),pngChunk('IDAT',z),pngChunk('IEND',new Uint8Array(0))],{type:'image/png'});
 }
-function isDocGray(c){ // black-and-white document? (no colour; mostly paper with dark marks – not a grey photo)
-  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let n=0,col=0,mid=0;
-  for(let p=0;p<d.length;p+=8){const r=d[p],g=d[p+1],b=d[p+2];n++;if(Math.max(r,g,b)-Math.min(r,g,b)>24)col++;const l=(r*77+g*150+b*29)>>8;if(l>48&&l<208)mid++}
-  return col<n*.003&&mid<n*.2;
-}
+function scaled(c,k){const d=document.createElement('canvas');d.width=Math.round(c.width*k);d.height=Math.round(c.height*k);const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height);return d}
 const blobURL=bl=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(bl)});
-async function pageURL(c){ // a PDF page (or a page picture): grey PNG when it's a black-and-white document, else WebP 80 %
-  try{if(window.CompressionStream&&isDocGray(c)){const bl=await grayPng(c);if(bl.size<170000)return await blobURL(bl);const u=await canvasURL(c,.8);return u.length*.75<bl.size?u:await blobURL(bl)}}catch(e){console.warn('grey page',e)}
-  return canvasURL(c,.8);
+async function pageURL(c){ // a PDF page drawn at PDF_K× → its picture (data URL)
+  let d=null;
+  try{
+    if(window.CompressionStream){
+      const L=pageLum(c);
+      if(L.doc){
+        const bl=await grayPng(L);if(bl.size<PNG_BIG)return await blobURL(bl);
+        d=scaled(c,.75);const L2=pageLum(d),b2=L2.doc?await grayPng(L2):bl,u=await canvasURL(d,.8); // a noisy scan
+        return u.length*.75<Math.min(bl.size,b2.size)?u:await blobURL(b2.size<bl.size?b2:bl);
+      }
+    }
+  }catch(e){console.warn('grey page',e)}
+  finally{if(d)d.width=d.height=0}
+  const k=scaled(c,.75);try{return await canvasURL(k,.75)}finally{k.width=k.height=0} // colour: 1.5×, WebP 75 %
 }
-function canvasURL(c,q){
-  const sync=()=>c.toDataURL('image/webp',q);
-  return new Promise(res=>{try{c.toBlob(bl=>{if(!bl){res(sync());return}const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(sync());r.readAsDataURL(bl)},'image/webp',q)}catch(e){res(sync())}});
+function canvasURL(c,q){ // encodes in the background (no frozen screen)
+  return new Promise(res=>{try{c.toBlob(bl=>{if(bl)blobURL(bl).then(res,()=>res(c.toDataURL('image/webp',q)));else res(c.toDataURL('image/webp',q))},'image/webp',q)}catch(e){res(c.toDataURL('image/webp',q))}});
 }
 const svSeq={};
 function savePage(){const p=savePage0();pend.add(p);p.finally(()=>pend.delete(p));return p}
@@ -2425,7 +2446,7 @@ async function savePage0(){
     if(svSeq[key]!==seq||b._sv!==sv)return;
   }
   if(idx<0)b.cover=ink;else{b.pages[idx]=flat;const S=TLS;if(S&&S.b===b&&S.i===idx){S.h=tlHash(flat);if(S.e){S.e.h=S.h;tlIdxSoon(b.id)}}}
-  const bg=idx<0?b.cbg:b.bg[idx],st=idx<0?null:b.ps[idx],pv=(idx<0?(objs.length||bg):needPv(objs,st))?await compose(flat,objs,bg,st,.8):null;
+  const pv=idx<0?(objs.length||b.cbg?await compose(flat,objs,b.cbg,null,.8):null):await pvOf(b,idx,flat,objs);
   if(b._sv!==sv)return;
   if(idx<0)b.cpv=pv;else if(pv)b.pv[idx]=pv;else delete b.pv[idx];
   persist();
@@ -2917,10 +2938,10 @@ async function layOp(fn){
   if(TLS){TLS.base=null;tlRec({x:0,y:0,w:W,h:H})}
 }
 function renderLay(){
-  const box=$('#lylist');box.innerHTML='';const lay=cur.lay[pi]||{a:0,L:[{n:'Layer 1',v:1,s:cv.toDataURL('image/webp',.6)}]};
+  const box=$('#lylist');box.innerHTML='';const lay=cur.lay[pi]||{a:0,L:[{n:'Layer 1',v:1}]},sm=scaled(cv,96/W),cth=sm.toDataURL('image/webp',.7);sm.width=sm.height=0; // the open layer's thumbnail, made small (not the whole page)
   for(let k=lay.L.length-1;k>=0;k--){
     const l=lay.L[k],row=document.createElement('div');row.className='lyrow';if(k===lay.a)row.setAttribute('aria-current','true');
-    const th=new Image();th.className='lyth';th.alt='';th.src=(k===lay.a?cv.toDataURL('image/webp',.4):l.s)||'';
+    const th=new Image();th.className='lyth';th.alt='';th.src=(k===lay.a?cth:l.s)||'';
     const nm=document.createElement('button');nm.className='lyn';nm.textContent=l.n;nm.onclick=()=>{if(k!==lay.a)layOp(q=>{q.a=k;q.L[k].v=1})};
     const eye=document.createElement('button');eye.className='ib i';eye.title='Show or hide';eye.setAttribute('aria-pressed',!l.v);eye.disabled=k===lay.a;
     eye.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M2 12c2.5-4.5 6-6.5 10-6.5s7.5 2 10 6.5c-2.5 4.5-6 6.5-10 6.5S4.5 16.5 2 12z"/><circle cx="12" cy="12" r="3"/>'+(l.v?'':'<path d="M4 4l16 16"/>')+'</svg>';
@@ -3116,10 +3137,10 @@ async function pdfLib(){ // the PDF reader; it reads the file in its own worker,
   pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
   return pdfjsLib;
 }
-async function renderPdfPage(doc,i,w0,h0){ // → an image of PDF page i (tries again smaller if the device runs short of memory)
+async function renderPdfPage(doc,i,w0,h0){ // → the picture of PDF page i, drawn at PDF_K× the page size (tries again smaller if the device runs short of memory)
   const pg=await doc.getPage(i),v=pg.getViewport({scale:1});let err=null;
   for(const s of [1,.7,.5]){
-    const w=Math.round((w0||W)*s),h=Math.round((h0||H)*s),c=document.createElement('canvas');c.width=w;c.height=h;
+    const w=Math.round((w0||W)*PDF_K*s),h=Math.round((h0||H)*PDF_K*s),c=document.createElement('canvas');c.width=w;c.height=h;
     try{
       const x=c.getContext('2d');if(!x)throw new Error('no canvas');
       const k=Math.min(w/v.width,h/v.height),vp=pg.getViewport({scale:k});
@@ -3134,7 +3155,7 @@ async function renderPdfPage(doc,i,w0,h0){ // → an image of PDF page i (tries 
   try{pg.cleanup()}catch(e){}
   throw err||new Error('page '+i);
 }
-const PDF_MAX=500; // pages per PDF (Pro). About 200 KB a page on the device and in the cloud.
+const PDF_MAX=500; // pages per PDF (Pro). A page of dense small print is ~240 KB, most pages less – on the device and in the cloud.
 let pdfTarget=null; // the notebook “Add pages from a PDF” was opened from, or null (Import PDF on the shelf)
 $('#pdfb').onclick=()=>{if(plan!=='pro'){upsell('PDF import is included in Pro.');return}pdfTarget=null;$('#pdff').click()};
 $('#pdff').onchange=e=>{const f=e.target.files[0],t=pdfTarget;e.target.value='';pdfTarget=null;if(f)pdfImport(f,t)};
@@ -3312,7 +3333,9 @@ const PAPER='#fdfdfa',DEF={p:'blank',c:PAPER};
 const PAPERN=[['#fdfdfa','Paper white'],['#ffffff','Bright white'],['#faf1d7','Warm white – easier on the eyes'],['#f6efe0','Cream'],['#e9e9e9','Light gray'],['#e3edf7','Light blue'],['#e7f1e3','Mint'],['#f8e6ec','Blush'],['#26292e','Dark gray'],['#000000','Black']];
 const PAPERS=PAPERN.map(x=>x[0]),paperName=c=>(PAPERN.find(x=>x[0]===c)||[0,'Your color'])[1];
 const styled=st=>!!st&&(st.p!=='blank'||st.c!==PAPER);
-const needPv=(o,st)=>!!(o&&o.length)||styled(st); // a page needs a stored composite only with objects or a paper style
+const needPv=(o,st,pdf)=>!!(o&&o.length)||(!pdf&&styled(st)); // a page needs a stored composite only with objects or a paper style (a PDF page: only with objects)
+// the composite: style, picture, ink and objects – on a PDF page only the ink and objects, transparent, shown over the page's sharp picture (pgParts)
+const pvOf=(b,i,ink,o)=>{const pdf=isPdfPg(b,i),st=b.ps[i];return needPv(o,st,pdf)?compose(ink,o,pdf?null:b.bg[i],pdf?null:st,.8):null};
 const lumOf=h=>{const v=parseInt(h.slice(1),16);return(.2126*(v>>16)+.7152*(v>>8&255)+.0722*(v&255))/255};
 function drawBg(x,st){
   x.fillStyle=st.c||PAPER;x.fillRect(0,0,W,H);
@@ -3339,8 +3362,7 @@ function syncPS(){
   $('#pcn').textContent=paperName(st.c);
 }
 async function rebuildPv(i){
-  const st=cur.ps[i],o=cur.objs[i]||[],bg=cur.bg[i];
-  if(needPv(o,st))cur.pv[i]=await compose(cur.pages[i],o,bg,st,.8);else delete cur.pv[i];
+  const pv=await pvOf(cur,i,cur.pages[i],cur.objs[i]||[]);if(pv)cur.pv[i]=pv;else delete cur.pv[i];
 }
 async function setPS(patch){
   if(pi<0)return;
@@ -7953,9 +7975,9 @@ async function saveFile(name,blob){
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true;
 }
 const slug=t=>(t||'notebook').trim().replace(/[^\w\-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'notebook';
-async function renderExport(i,bk){ // bk: another notebook than the open one (live links)
-  const cur0=bk||cur;
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function renderExport(i,bk,k){ // bk: another notebook than the open one (live links); k: drawn k× bigger (a PDF page saved as PNG stays sharp)
+  const cur0=bk||cur;k=k||1;
+  const c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');if(k!==1)x.scale(k,k);
   if(i==='c'){
     x.fillStyle=cur0.color;x.fillRect(0,0,W,H);
     if(cur0.tex&&TEX[cur0.tex]){const ti=await imgOf(texData(cur0));if(ti){x.fillStyle=x.createPattern(ti,'repeat');x.fillRect(0,0,W,H)}}
@@ -8353,7 +8375,7 @@ function initExport(){
     busy(1,'Preparing your images…');
     try{
       const vis=JSON.parse(d.dataset.vis||'[]');let ok=true;
-      for(const i of vis){const c=await renderExport(i);ok=(await saveFile(slug(cur.title)+(i==='c'?'-cover':'-page-'+(i+1))+'.png',await toBlob(c,'image/png')))&&ok}
+      for(const i of vis){const c=await renderExport(i,null,i!=='c'&&isPdfPg(cur,i)?PDF_K:1);ok=(await saveFile(slug(cur.title)+(i==='c'?'-cover':'-page-'+(i+1))+'.png',await toBlob(c,'image/png')))&&ok}
       busy(0,'Save your work outside the app.');close();
     }catch(e){console.error(e);busy(0,'Export failed. Please try again.')}
   };
