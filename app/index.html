@@ -385,10 +385,13 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .rdy-art{position:relative;display:grid;place-items:center;min-height:142px;padding-bottom:10px}
 .rdy-ok{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 12px;border-radius:999px;background:#2f9e5b;color:#fff;font-weight:700;font-size:.8em;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .rdy-art.won .rdy-ok{animation:rdyok .6s ease}@keyframes rdyok{50%{transform:translateX(-50%) scale(1.15)}}
-.rdy-pdf{position:relative;width:180px;height:138px}
-.rdy-pdf img,.rdy-pdf .mini{position:absolute;left:50%;top:2px;width:96px;height:128px;object-fit:cover;background:#fff;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.28);transform:translateX(-50%)}
-.rdy-pdf.l img{width:132px;height:99px;top:20px}
-.rdy-pdf img:nth-last-child(2){transform:translateX(-50%) translateX(-30px) rotate(-8deg)}.rdy-pdf img:nth-last-child(3){transform:translateX(-50%) translateX(30px) rotate(8deg)}
+.rdy-pdf{display:flex;gap:12px;align-items:flex-end;justify-content:center;max-width:100%;margin-bottom:18px}
+.rdy-pdf .rdy-pg{flex:0 1 84px;min-width:0}.rdy-pdf .rdy-pg.cv{flex-basis:106px;margin-right:4px}.rdy-pdf.l .rdy-pg{flex-basis:112px}.rdy-pdf.l .rdy-pg.cv{flex-basis:138px}
+.rdy-pdf .pg{width:100%;aspect-ratio:3/4;background:#fff;border-radius:3px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.22)}.rdy-pdf.l .pg{aspect-ratio:4/3}
+.rdy-pdf .rdy-book{width:100%;height:auto;aspect-ratio:3/4;background:#fff}.rdy-pdf.l .rdy-book{aspect-ratio:4/3}
+.rdy-pdf .pv{display:block;width:100%;height:100%;object-fit:contain}
+.rdy-art .rdy-pg{animation:rdyin .45s cubic-bezier(.2,.8,.3,1.2) backwards}.rdy-art .rdy-pg:nth-child(2){animation-delay:.12s}.rdy-art .rdy-pg:nth-child(3){animation-delay:.24s}
+@keyframes rdyin{from{opacity:0;transform:translateY(14px) scale(.92)}}
 .rdy-pages{display:flex;gap:12px;align-items:flex-end;margin-bottom:18px}.rdy-pg{display:flex;flex-direction:column;align-items:center;gap:4px}.rdy-pg small{font-size:.78em;opacity:.7;font-weight:600}
 .rdy-pages .mini{width:92px;box-shadow:0 6px 18px rgba(0,0,0,.22)}.rdy-pages .mini.l{width:120px;aspect-ratio:4/3}.rdy-pages.two .mini{width:80px}.rdy-pages.two .mini.l{width:104px}
 .rdy-book{width:100px;height:134px;border-radius:4px 10px 10px 4px;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden}.rdy-book.l{width:140px;height:105px}
@@ -400,7 +403,7 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 #rdy .fbn-no{border:0;background:none;box-shadow:none;opacity:.75;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
 @media (max-width:440px){#rdy .rdy-sq{padding:20px 18px 14px}#rdy h2{font-size:1.25em}}
 @media (max-height:640px){.rdy-art{transform:scale(.8);margin:-12px 0}.rdy-l{display:none}}
-@media (prefers-reduced-motion:reduce){#rdy,#rdy .rdy-sq,.rdy-art.won .rdy-ok{animation:none}}
+@media (prefers-reduced-motion:reduce){#rdy,#rdy .rdy-sq,.rdy-art.won .rdy-ok,.rdy-art .rdy-pg{animation:none}}
 #pdfd{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px}
 #pdfd .card{display:flex;flex-direction:column;background:var(--bar);color:var(--ink);border-radius:18px;padding:16px 20px 14px;width:min(600px,100%);min-width:0;max-height:calc(100dvh - 32px);box-shadow:0 20px 60px rgba(0,0,0,.5);outline:0}
 .pd-head{display:flex;align-items:center;gap:10px}.pd-head h2{margin:0;font-size:1.3em;flex:1}.pd-x{flex:none}.pd-sub{margin:2px 0 12px;opacity:.7;overflow-wrap:anywhere}
@@ -3209,8 +3212,8 @@ const PDF_MAX=500; // pages per PDF (Pro). A page of dense small print is ~240 K
 let pdfTarget=null; // the notebook “Add pages from a PDF” was opened from, or null (Import PDF on the shelf)
 $('#pdfb').onclick=()=>{pdfTarget=null;$('#pdff').click()}; // the free plan too: Pro comes right before the last pages (tease in pdfImport)
 $('#pdff').onchange=e=>{const f=e.target.files[0],t=pdfTarget;e.target.value='';pdfTarget=null;if(f)pdfImport(f,t)};
-async function pdfThumb(doc,i){ // a small picture of PDF page i for the page chooser
-  const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),k=160/v.width,vp=pg.getViewport({scale:k}),c=document.createElement('canvas');
+async function pdfThumb(doc,i,w=160){ // a small picture of PDF page i (the page chooser: 160 px wide)
+  const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),k=w/v.width,vp=pg.getViewport({scale:k}),c=document.createElement('canvas');
   c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
   try{await pg.render({canvasContext:x,viewport:vp}).promise;return c.toDataURL('image/jpeg',.72)}finally{c.width=c.height=0;try{pg.cleanup()}catch(e){}}
 }
@@ -3340,16 +3343,20 @@ async function pdfImport(f,target){use('pdf');
   // ---- the free plan (Update 29): the import runs until the last pages, then “Your PDF is ready to open, but first…”
   async function tease(sel2,isNew,b){
     busy=true;stop=false;const L=loading('Getting ready…',0);
-    const ims=[];for(const i of sel2.slice(0,3)){let u=TH[i];if(!u)try{u=await pdfThumb(doc,i)}catch(e){}if(u)ims.push(u)} // the first pages, for the picture
+    const cv=isNew&&cov,n=cv?sel2.length-1:sel2.length,wait=ms=>new Promise(r=>setTimeout(r,ms)),lo=isNew?o==='l':b.o==='l';
+    const pic=async(i,w)=>{try{return await pdfThumb(doc,i,w)}catch(e){return TH[i]||''}}; // sharper than the chooser's pictures
+    const cu=cv?await pic(sel2[0],320):'',ps=[];for(const i of sel2.slice(cv?1:0,cv?3:3))ps.push(await pic(i,lo?280:220)); // the cover and the first pages, for the picture
     kill();if(stop||shut)return null;
-    const cv=isNew&&cov,n=cv?sel2.length-1:sel2.length,wait=ms=>new Promise(r=>setTimeout(r,ms));
     if(cv){L.text('Importing the cover…');L.set(n?0:.5);await wait(n?450:900)}
     const end=n-(n>=5?Math.min(3,Math.max(2,Math.ceil(n*.08))):n>1?1:0),step=Math.max(25,Math.min(160,2600/Math.max(1,end))); // stops right before the last pages
     for(let j=0;j<end&&!stop&&!shut;j++){L.text('Importing page '+(j+1)+' of '+n+'…');L.set(j/n);await wait(step)}
     if(stop||shut)return null;
     if(n){L.text('Importing page '+(end+1)+' of '+n+'…');L.set(Math.max(.6,end/n))}else L.set(.8);
-    const art=el('div','rdy-pdf'+(o==='l'&&isNew||b&&b.o==='l'?' l':''));ims.reverse().forEach(u=>{const im=new Image();im.src=u;im.alt='';art.append(im)});
-    if(!ims.length)art.append(el('i','mini pt-blank'));
+    // the picture: the notebook with the PDF's own cover (nothing else on it), then its first pages, numbered where they land
+    const art=el('div','rdy-pdf'+(lo?' l':'')),img=(c,u)=>{const im=new Image();im.alt='';im.className='pv';if(u)im.src=u;c.append(im);return c};
+    if(cv){const g=el('div','rdy-pg cv'),bk=el('div','rdy-book'+(lo?' l':'')),f=el('div','rdy-bc');bk.append(img(f,cu));g.append(bk,el('small','','Cover'));art.append(g)}
+    const first=isNew?1:((P=>(P.find(p=>p.k===k)||P[P.length-1]).at)(pdfPlaces(b)))+1;
+    ps.forEach((u,j)=>{const g=el('div','rdy-pg');g.append(img(el('div','pg'),u),el('small','','Page '+(first+j)));art.append(g)});
     const all=sel2.length;
     return readyWall({why:'PDF import',art,ok:all+(all===1?' page':' pages')+' ready',title:'Your PDF is ready to open, but first…',
       text:'PDF import is part of Foliet Pro. With Pro, '+(all===1?'your page opens':'all '+all+' pages open')+(isNew?' in a new notebook':' in “'+(b.title||'Untitled')+'”')+' right away – ready to write and highlight on.',

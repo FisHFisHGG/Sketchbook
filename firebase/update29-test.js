@@ -34,6 +34,11 @@ const SHOTS=process.env.SHOTS||'';
   const wall=p=>p.evaluate(()=>{const r=$('#rdy');if(!r)return null;const q=s=>r.querySelector(s);
     return {h:q('h2').textContent,p:q('.rdy-p').textContent,ok:q('.rdy-ok').textContent,buy:[...r.querySelectorAll('.upb')].map(x=>x.innerText.replace(/\s+/g,' ').trim()),
       note:q('.rdy-note').textContent,code:!!q('#rdy-cb'),no:!!q('#rdy-no'),z:+getComputedStyle(r).zIndex}});
+  const pics=p=>p.evaluate(()=>[...document.querySelectorAll('#rdy .rdy-pdf .rdy-pg')].map(g=>{const im=g.querySelector('img.pv'),c=document.createElement('canvas');c.width=c.height=1;let hue=-1;
+    if(im&&im.complete&&im.naturalWidth){const x=c.getContext('2d');x.drawImage(im,im.naturalWidth*.1,im.naturalHeight*.1,1,1,0,0,1,1);const [r,gg,bb]=x.getImageData(0,0,1,1).data,mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb),d=mx-mn;
+      if(d>8){hue=mx===r?((gg-bb)/d+6)%6:mx===gg?(bb-r)/d+2:(r-gg)/d+4;hue=Math.round(hue*60)}}
+    return {n:g.querySelector('small').textContent,cover:g.classList.contains('cv')&&!!g.querySelector('.rdy-book'),label:!!g.querySelector('.rdy-bl'),w:im?im.naturalWidth:0,hue}}));
+  const near=(h,t)=>h>=0&&Math.min(Math.abs(h-t),360-Math.abs(h-t))<=12; // the test PDF's page i has the hue (i-1)*30
   const code=async(c,days)=>admin('codes/'+c,{fields:{kind:{stringValue:'pro'},days:{integerValue:String(days)},max:{integerValue:'5'},used:{integerValue:'0'},active:{booleanValue:true},note:{stringValue:'test'}}});
   // a PDF of 12 pages
   const mk=await b.newPage();
@@ -114,6 +119,9 @@ const SHOTS=process.env.SHOTS||'';
   const at=+(/page (\d+) of 11/.exec(bh.t)||[])[1];
   ok(at>=8&&at<11&&bh.bar>=60&&bh.bar<100,'… it stops right before the last pages: “'+bh.t+'” ('+bh.bar+'%)');
   ok(w.h==='Your PDF is ready to open, but first…'&&w.ok==='✓ 12 pages ready'&&/PDF import is part of Foliet Pro/.test(w.p)&&/all 12 pages open in a new notebook/.test(w.p)&&bh.imgs===3,'… then “Your PDF is ready to open, but first…” with its first pages ('+w.p+')');
+  let pc=await pics(B);
+  ok(pc.length===3&&pc[0].cover&&!pc[0].label&&pc[0].n==='Cover'&&near(pc[0].hue,0)&&pc[0].w>=300,'… the picture: the notebook with the PDF’s own cover on it, nothing else ('+JSON.stringify(pc[0])+')');
+  ok(pc[1]&&pc[2]&&!pc[1].cover&&pc[1].n==='Page 1'&&near(pc[1].hue,30)&&pc[2].n==='Page 2'&&near(pc[2].hue,60)&&pc[1].w>=200,'… next to it, the PDF’s next pages as they are, numbered Page 1 and Page 2 ('+JSON.stringify(pc.slice(1))+')');
   ok(w.z>+(await B.evaluate(()=>getComputedStyle($('#pdfd')).zIndex))&&w.buy.length===2,'… over the import window, with the two plans');
   await shot(B,'wall-pdf');
   ok(await B.evaluate(n=>data.length===n&&!data.some(b=>/u29-lecture/.test(b.title)),nb),'… nothing has been imported (the free plan)');
@@ -123,6 +131,13 @@ const SHOTS=process.env.SHOTS||'';
   await B.evaluate(async()=>{showBrowse(data[0]);await new Promise(r=>setTimeout(r,400))});await B.click('#badd');await B.waitForSelector('#npd:not(.hidden)');
   const [fc2]=await Promise.all([B.waitForEvent('filechooser',{timeout:4000}),B.click('#nppdf')]);await fc2.setFiles(pdfPath);await B.waitForSelector('#pi-grid .pd-pg',{timeout:15000});
   ok(await B.evaluate(()=>$('#pi-to').value===String(cur.id)&&$('#up').classList.contains('hidden')),'New pages → “Add pages from a PDF”: the file opens too, into this notebook');
+  // pages 3–5 only, after the open pages: the picture shows those pages, numbered where they will go
+  await B.fill('#pi-range','3-5');await B.press('#pi-range','Tab');const ex=await B.evaluate(()=>(P=>(P.find(p=>p.k==='after')||P.find(p=>p.k==='end')).at)(pdfPlaces(cur))+1);
+  await B.click('#pi-go');await B.waitForSelector('#rdy',{timeout:10000});await B.waitForTimeout(300);pc=await pics(B);w=await wall(B);
+  ok(pc.length===3&&!pc.some(x=>x.cover)&&pc.map(x=>x.n).join()===['Page '+ex,'Page '+(ex+1),'Page '+(ex+2)].join()&&near(pc[0].hue,60)&&near(pc[1].hue,90)&&near(pc[2].hue,120)&&/in “Welcome to Foliet”/.test(w.p)&&w.ok==='✓ 3 pages ready','… into this notebook: its 3 chosen pages, numbered where they go (Page '+ex+'…), no cover ('+JSON.stringify(pc)+')');
+  await shot(B,'wall-pdf-add');await B.click('#rdy-no');await B.waitForTimeout(300);
+  await B.click('#badd');await B.waitForSelector('#npd:not(.hidden)');
+  const [fc2b]=await Promise.all([B.waitForEvent('filechooser',{timeout:4000}),B.click('#nppdf')]);await fc2b.setFiles(pdfPath);await B.waitForSelector('#pi-grid .pd-pg',{timeout:15000});
   await B.click('#pi-go');await B.waitForTimeout(250);await B.click('#pi-no');await B.waitForTimeout(400);
   ok(await B.evaluate(()=>!$('#pdfd')&&!$('#rdy')),'… Stop while it imports: the window closes, no Pro window');
   // again, and a promo code: Pro starts and the PDF is imported for real
@@ -148,6 +163,14 @@ const SHOTS=process.env.SHOTS||'';
     ok(f.fit&&f.inside&&f.hs&&f.btn,'phone '+wd+' px: the window fits, nothing sticks out, the plan buttons are wide ('+JSON.stringify(f)+')');
     if(wd===390)await shot(P,'wall-phone');
     await P.tap('#rdy-no');ok(await P.evaluate(()=>!$('#rdy')&&cur.pages.length===20),'… Not now on the phone');
+    await P.evaluate(()=>closeBook());await P.waitForTimeout(300);
+    const [fp]=await Promise.all([P.waitForEvent('filechooser',{timeout:4000}),P.tap('#pdfb')]);await fp.setFiles(pdfPath);await P.waitForSelector('#pi-grid .pd-pg',{timeout:15000});
+    await P.tap('#pi-go');await P.waitForSelector('#rdy',{timeout:10000});await P.waitForTimeout(700);
+    const g=await P.evaluate(()=>{const c=$('#rdy .rdy-sq').getBoundingClientRect(),a=[...document.querySelectorAll('#rdy .rdy-pdf .rdy-pg')].map(e=>e.getBoundingClientRect());
+      return {n:a.length,inside:a.every(r=>r.left>=c.left&&r.right<=c.right&&r.width>=60),hs:document.documentElement.scrollWidth<=innerWidth}});
+    ok(g.n===3&&g.inside&&g.hs,'phone '+wd+' px: the PDF window – the cover and both pages fit side by side ('+JSON.stringify(g)+')');
+    if(wd===360)await shot(P,'wall-pdf-phone');
+    await P.tap('#rdy-no');await P.waitForTimeout(300);
     ok(!P.errs.length,'no errors ('+P.errs.join(' | ')+')');
   }
   await b.close();console.log(fails?'\n'+fails+' FAILED':'\nALL PASSED');process.exit(fails?1:0);
