@@ -8073,27 +8073,29 @@ function tlPath(c,f,d){ // the strokes of frame f, as thick round lines, up to d
   }
 }
 async function tlSrc(b,i,mode,only){ // what the video shows – mode 'page' (page i), 'spread' (its two pages) or 'book' (the whole notebook); only: the other pages stay out of sight (blank), the cover opens straight onto these
-  const P=b.pages.length,pg=[],list=[];let rec=false,old=false;only=!!only&&mode!=='book';
+  const P=b.pages.length,pg=[],list=[],book=mode==='book',sl=book?1:1.7;let rec=false,old=false;only=!!only&&!book; // sl: one or two pages play slower (asked for: “too fast”), a whole notebook keeps its pace
   for(let j=0;j<P;j++){
     if(!(mode==='book'||(mode==='spread'?j>>1===i>>1:j===i))){pg.push({hid:only});continue}
     const e=await tlFor(b,j),C=e?e.c:b.pages[j]?24:0,ot=[];let R=0;
-    for(const o of b.objs[j]||[]){const d=o.k==='img'?.45:Math.min(4,Math.max(.6,.25+.05*(o.t||'').length));ot.push([R,d]);R+=d} // stickers & photos pop in, text writes itself (~20 letters a second)
-    const cap=mode==='book'?6:10;if(R>cap){ot.forEach(q=>{q[0]*=cap/R;q[1]*=cap/R});R=cap}
+    for(const o of b.objs[j]||[]){const d=sl*(o.k==='img'?.45:Math.min(4,Math.max(.6,.25+.05*(o.t||'').length)));ot.push([R,d]);R+=d} // stickers & photos pop in, text writes itself (~20 letters a second; ~12 on one or two pages)
+    const cap=book?6:16;if(R>cap){ot.forEach(q=>{q[0]*=cap/R;q[1]*=cap/R});R=cap}
     if(e)rec=true;else if(C)old=true;
     pg.push({a:C>0||R>0,e,C,ot,R});
   }
-  const book=mode==='book',k=book?.09:.12,lo=book?2:4,hi=book?14:mode==='page'?24:28; // seconds of drawing: the changes set the pace
+  const k=book?.09:.3,lo=book?2:9,hi=book?14:mode==='page'?36:40; // seconds of drawing: the changes set the pace
   for(let s=0;2*s<P;s++){const sd=[pg[2*s],pg[2*s+1]].filter(p=>p&&p.a);if(!sd.length)continue;const C=sd.reduce((a,p)=>a+p.C,0);list.push({s,C,r:sd.reduce((a,p)=>a+p.R,0),d:C?Math.min(hi,Math.max(lo,C*k)):0})}
   const sum=list.reduce((a,x)=>a+x.d,0);if(book&&sum>50)list.forEach(x=>{if(x.d)x.d=Math.max(1.2,x.d*50/sum)}); // a whole notebook: about a minute
   if(!TLLOGO)TLLOGO=await imgOf('favicon.svg');
   try{await document.fonts.load('700 48px "Bricolage Grotesque"')}catch(x){}
-  return {b,W,H,P,mode,only,pg,list,rec,old,n:pg.filter(p=>p.a).length,C:list.reduce((a,x)=>a+x.C,0),turn:list.length>10?.75:1.1,cover:list.length?await renderExport('c',b):null};
+  return {b,W,H,P,mode,only,pg,list,rec,old,n:pg.filter(p=>p.a).length,C:list.reduce((a,x)=>a+x.C,0),turn:book?(list.length>10?.75:1.1):1.6,
+    tm:book?{in:.8,open:1.2,lead:.4,hold:.5,end:3.2,al:.13}:{in:1.5,open:2,lead:.9,hold:1.5,end:3.6,al:.07}, // seconds: closed, the cover opening, the camera getting to the page, the finished page, the end; al: how fast the camera glides
+    cover:list.length?await renderExport('c',b):null};
 }
 function tlPlan(S){ // the acts, in seconds: closed, the cover opens, then each spread – turn to it (the camera steps back first), draw, stickers & co., a pause – and the end
-  const A=[];let t=0,at;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
-  const s0=S.only&&S.list.length?S.list[0].s:0;at=s0;add('in',.8,s0);add('open',1.2,s0); // only these pages: the cover opens right onto them
-  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+.4,at);if(x.r)add('rev',x.r+.7,at);add('hold',x.h||.5,at)}
-  add('end',3.2,at);return {A,total:t};
+  const A=[],M=S.tm;let t=0,at;const add=(k,d,s,o)=>{A.push({k,t0:t,t1:t+d,s,o});t+=d};
+  const s0=S.only&&S.list.length?S.list[0].s:0;at=s0;add('in',M.in,s0);add('open',M.open,s0); // only these pages: the cover opens right onto them
+  for(const x of S.list){if(x.s!==at){add('turn',S.turn,x.s,at);at=x.s}if(x.d)add('draw',x.d+M.lead,at);if(x.r)add('rev',x.r+M.lead+.3,at);add('hold',M.hold,at)}
+  add('end',M.end,at);return {A,total:t};
 }
 function tlBack(){ // the background, the same in every frame
   const c=document.createElement('canvas');c.width=TLV.w;c.height=TLV.h;const g=c.getContext('2d');
@@ -8205,16 +8207,16 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
     if(nx>=0)need(nx); // the next spread gets ready ahead
     for(const [s,p] of cache)if(s!==F&&s!==nx&&!(pre&&s===a.o)){drop(p);cache.delete(s)} // spreads gone by: let their pictures go
     const st=s=>s<F?2:s>F?0:a.k==='draw'||a.k==='rev'?1:a.k==='hold'||a.k==='end'?2:0;
-    if(a.k==='draw'||a.k==='rev')await upto(sp,a.k==='rev'?Infinity:sp.Wt*Math.min(1,Math.max(0,(t-a.t0-.4)/(a.t1-a.t0-.4-1/TLV.fps))));
+    if(a.k==='draw'||a.k==='rev')await upto(sp,a.k==='rev'?Infinity:sp.Wt*Math.min(1,Math.max(0,(t-a.t0-S.tm.lead)/(a.t1-a.t0-S.tm.lead-1/TLV.fps))));
     // the camera: the closed book, the open spread, or the page being drawn – it glides from one to the next
-    const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0),R0=sp.sd[0]&&sp.sd[0].a?sp.sd[0].R:0,tr=t-a.t0-.4;let tg=SPR; // tr: the camera gets there first
+    const sides=sp.sd.map((x,k)=>x&&x.a?k:-1).filter(k=>k>=0),R0=sp.sd[0]&&sp.sd[0].a?sp.sd[0].R:0,tr=t-a.t0-S.tm.lead;let tg=SPR; // tr: the camera gets there first
     if(a.k==='in')tg=CL;
     else if(/draw|rev|hold/.test(a.k)||(a.k==='end'&&S.mode==='page')){
       if(sides.length===1)tg=SD[sides[0]];
       else if(a.k==='draw'&&!sp.many&&sp.M.length)tg=SD[sp.sd.indexOf(sp.last||sp.M[0].x)];
       else if(a.k==='rev')tg=SD[tr<R0?0:1]; // left page's stickers & co. first, then the right page's
     }
-    if(!cam)cam={...tg};else{const al=.13;cam.x+=(tg.x-cam.x)*al;cam.y+=(tg.y-cam.y)*al;cam.k*=Math.pow(tg.k/cam.k,al)}
+    if(!cam)cam={...tg};else{const al=S.tm.al;cam.x+=(tg.x-cam.x)*al;cam.y+=(tg.y-cam.y)*al;cam.k*=Math.pow(tg.k/cam.k,al)}
     const fi=a.k==='in'?ez(Math.min(1,t/.45)):1,k=cam.k*(.94+.06*fi);
     g.setTransform(sc,0,0,sc,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
     g.setTransform(sc*k,0,0,sc*k,sc*(540-cam.x*k),sc*(TLV.cy-cam.y*k));g.globalAlpha=fi;

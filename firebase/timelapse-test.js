@@ -152,6 +152,11 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(bk.n1===n1b+1&&bk.c0===bk.e1,'page 2, changed after page 4, is drawn in full on its own spread ('+bk.c0+' changes) – the book doesn’t turn back');
   ok(bk.mx<=3,'only the spread on screen, the one it came from and the next one are kept in memory (at most '+bk.mx+' of 5)');
   ok(bk.total<60,'a video of '+bk.total.toFixed(1)+' s ('+bk.N+' frames played through in '+(bk.ms/1000).toFixed(1)+' s at preview size)');
+  // one or two pages play slower (asked for: “too fast”); the whole notebook keeps its pace
+  const pace=await A.evaluate(async()=>{const d=async(m,i)=>{const S=await tlSrc(cur,i,m),T=tlPlan(S),g=k=>{const a=T.A.find(a=>a.k===k);return a?+(a.t1-a.t0).toFixed(2):0};
+    return {in:g('in'),open:g('open'),draw:g('draw'),hold:g('hold'),end:g('end'),al:S.tm.al,total:+T.total.toFixed(1)}};return {page:await d('page',5),spread:await d('spread',0),book:await d('book',0)}});
+  ok(pace.book.in===.8&&pace.book.open===1.2&&pace.book.hold===.5&&pace.book.end===3.2&&pace.book.al===.13,'the whole notebook keeps its pace: closed '+pace.book.in+' s, cover '+pace.book.open+' s, pause '+pace.book.hold+' s');
+  ok(pace.page.in===1.5&&pace.page.open===2&&pace.page.hold===1.5&&pace.page.draw>=9.9&&pace.spread.draw>=9.9&&pace.page.al<pace.book.al,'one page or two: slower – closed '+pace.page.in+' s, cover '+pace.page.open+' s, drawing '+pace.page.draw+' s (page) / '+pace.spread.draw+' s (both), the finished page '+pace.page.hold+' s, the camera glides slower ('+JSON.stringify(pace)+')');
   await A.evaluate(()=>{cur.cs=0;showBrowse(cur)});await A.waitForFunction(()=>!flipping&&cs===0,null,{timeout:15000});
   await A.click('#bshare');await A.click('#sh-tl');await A.waitForSelector('#tld:not(.hidden)');
   await A.evaluate(()=>[...$('#tl-pages').children].find(x=>x.textContent==='Whole notebook').click());
@@ -194,7 +199,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
       const S=await tlSrc(cur,2,'page'),T=tlPlan(S),dr=T.A.find(a=>a.k==='draw');
       const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d'),P=tlPlayer(S,g,.25);
       const dk=d=>(x,y)=>{const i=(y*270+x)*4;return d[i]<80&&d[i+1]<80&&d[i+2]<80};
-      const imgs=[],urls=[];let f=0;const ts=[dr.t0+.4+(dr.t1-dr.t0-.4)*.3,dr.t0+.4+(dr.t1-dr.t0-.4)*.6,dr.t1+.05];
+      const imgs=[],urls=[];let f=0;const L=S.tm.lead,ts=[dr.t0+L+(dr.t1-dr.t0-L)*.3,dr.t0+L+(dr.t1-dr.t0-L)*.6,dr.t1+.05];
       for(const t of ts){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);imgs.push(dk(g.getImageData(0,0,270,480).data));urls.push(c.toDataURL('image/jpeg',.8))}
       // the line's row (in the finished frame), then how far along it each frame has got – inside the page, away from the cover's edge
       let ly=0,best=0;for(let y=60;y<440;y++){let n=0;for(let x=24;x<226;x++)if(imgs[2](x,y))n++;if(n>best){best=n;ly=y}}
@@ -219,7 +224,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     const S=await tlSrc(cur,6,'page'),T=tlPlan(S),dr=T.A.find(a=>a.k==='draw');
     const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d'),P=tlPlayer(S,g,.25);
     const dk=d=>(xx,y)=>{const i=(y*270+xx)*4;return d[i]<80&&d[i+1]<80&&d[i+2]<80};
-    const imgs=[],urls=[];let f=0;const span=dr.t1-dr.t0-.4,ts=[dr.t0+.4+span*.25,dr.t0+.4+span*.75,dr.t1+.05];
+    const imgs=[],urls=[];let f=0;const L=S.tm.lead,span=dr.t1-dr.t0-L,ts=[dr.t0+L+span*.25,dr.t0+L+span*.75,dr.t1+.05];
     for(const t of ts){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);imgs.push(dk(g.getImageData(0,0,270,480).data));urls.push(c.toDataURL('image/jpeg',.8))}
     const rows=[];for(let y=40;y<460;y++){let n=0;for(let xx=24;xx<246;xx++)if(imgs[2](xx,y))n++;rows.push([y,n])}
     const top=rows.filter(r=>r[1]>40).map(r=>r[0]),y1=top[0],y2=top[top.length-1]; // the two lines' rows (top one, bottom one)
@@ -235,7 +240,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     cur.objs[0]=[{k:'note',c:'transparent',tc:'#101820',fm:'sans',b:1,i:0,al:'left',t:'Hello from my sketchbook',x:80,y:120,w:740,h:200,f:64,r:0},{k:'img',src:c.toDataURL(),x:330,y:700,w:240,h:240,r:0}];persist();
     const S=await tlSrc(cur,0,'page'),T=tlPlan(S),rv=T.A.find(a=>a.k==='rev'),cv2=document.createElement('canvas');cv2.width=270;cv2.height=480;const g=cv2.getContext('2d'),P=tlPlayer(S,g,.25);
     const dark=()=>{const d=g.getImageData(0,0,270,480).data;let n=0,r=0;for(let i=0;i<d.length;i+=4){if(d[i]<70&&d[i+1]<70&&d[i+2]<70)n++;if(d[i]>180&&d[i+1]<80&&d[i+2]<100)r++}return [n,r]};
-    const at=[rv.t0+.05,rv.t0+.5,rv.t0+1,rv.t1-.05],out=[],urls=[];let f=0;
+    const L=S.tm.lead,at=[rv.t0+.05,rv.t0+L+.3,rv.t0+L+1,rv.t1-.05],out=[],urls=[];let f=0; // the camera gets to the page first (L)
     for(const t of at){const fe=Math.round(t*TLV.fps);for(;f<=fe;f++)await P.frame(f);out.push(dark());urls.push(cv2.toDataURL('image/jpeg',.8))}
     return {acts:T.A.map(a=>a.k).join(' '),d:rv.t1-rv.t0,R:S.pg[0].R,out,urls}});
   const tx=wr.out.map(q=>q[0]),rd=wr.out.map(q=>q[1]);
