@@ -161,7 +161,7 @@ let fails=0,steps=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fa
     await A.waitForFunction(n=>document.querySelectorAll('#lylist .lyrow').length===n,n0,{timeout:8000}).catch(()=>{});const n2=await E(()=>document.querySelectorAll('#lylist .lyrow').length);
     if(!(n1===n0+1&&hid&&shown&&n2===n0))console.log('   layers:',JSON.stringify({n0,n1,hid,shown,n2,L:await E(()=>cur.lay[pi]&&cur.lay[pi].L.map(l=>l.v))}));
     await A.click('#lsx');return n1===n0+1&&hid&&shown&&n2===n0});
-  await step('+ → emoji, a sticker, a note, a label; then arrange: duplicate, to the front, delete, Done',async()=>{
+  await step('+ → emoji, a sticker, a note, a label; then arrange: duplicate, to the front, delete, back to drawing with the view button',async()=>{
     const o0=await E(()=>objList().length);
     await A.click('#plus');await A.click('#stabs [data-p="emoji"]');await W(200);await A.click('#spane .eg button');await W(500);
     await A.click('#plus');await A.click('#stabs [data-p="stick"]');await W(300);await A.click('#spane .eg.st button');await W(500);
@@ -170,7 +170,10 @@ let fails=0,steps=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fa
     const o1=await E(()=>objList().length);
     await E(()=>{const d=document.querySelector('#ol .ob');if(d)selectObj(d)});await W(200);
     if(await E(()=>!!selO)){await A.click('#o-dup');await W(200);await A.click('#o-front');await W(200);await A.click('#o-del');await W(200)}
-    await A.click('#o-done');await W(200);
+    // nothing selected now: no object row (Update 28) – the view button in the dock takes you back to drawing
+    const noRow=await E(()=>!selO&&$('#obar').classList.contains('hidden')&&!!$('#dock #eye'));
+    if(await E(()=>view))await A.click('#eye');await W(200);
+    if(!noRow)return false;
     return o1>=o0+4&&await E(()=>!view)});
   await step('Page style: lined, grid, dots, blank, every paper colour, a template, back to blank, apply to all',async()=>{
     await A.click('#pstyle');await A.waitForSelector('#psheet:not(.hidden)');
