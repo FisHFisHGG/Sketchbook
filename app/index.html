@@ -31,6 +31,10 @@
 @font-face{font-family: 'Caveat';font-style: normal;font-weight: 500;font-display: swap;src: url(fonts/caveat-latin-14ecf1.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family: 'Caveat';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/caveat-latin-ext-60fd7f.woff2) format('woff2');unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family: 'Caveat';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/caveat-latin-14ecf1.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family: 'Kalam';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/kalam-latin-ext-400.woff2) format('woff2');unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family: 'Kalam';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/kalam-latin-400.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family: 'Kalam';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/kalam-latin-ext-700.woff2) format('woff2');unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family: 'Kalam';font-style: normal;font-weight: 700;font-display: swap;src: url(fonts/kalam-latin-700.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family: 'Pacifico';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/pacifico-latin-ext-59e558.woff2) format('woff2');unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family: 'Pacifico';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/pacifico-latin-296fd2.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 @font-face{font-family: 'Permanent Marker';font-style: normal;font-weight: 400;font-display: swap;src: url(fonts/permanent-marker-latin-db42b4.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
@@ -59,6 +63,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--desk);color:var(--ink);font:400 15px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+html.hand body{font-family:"Kalam","Bricolage Grotesque",system-ui,sans-serif;font-size:16px} /* Settings → Font → Handwritten (SET.font) */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--desk);z-index:10}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -296,6 +301,22 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .alaunch-f{display:flex;flex-wrap:wrap;gap:8px}.alaunch-f .lk-in{max-width:160px;margin:0;text-align:left}.alaunch .amsg:empty{display:none}.alaunch-ok p{margin:4px 0 8px}
 .codebox .crow{display:flex;gap:8px}.codebox .lk-in{margin:0;text-align:left;text-transform:uppercase}.codebox .btn{flex:none;min-height:46px}.cmsg{min-height:1.2em;font-size:.9em;margin:6px 0 0}
 #up .alink{display:block;margin:12px auto 0;background:none;border:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#setup{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+#setup .card{background:var(--bar);color:var(--ink);border-radius:20px;padding:22px;width:min(440px,100%);min-width:0;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#setup h2{margin:0 0 4px;font-size:1.35em}.su-sub{opacity:.72;margin:0 0 14px}.su-g{margin:0 0 14px}.su-k{font-weight:700;font-size:.92em;margin:0 0 8px}
+.su-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.su-opt{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 6px;border:2px solid var(--line);border-radius:14px;background:none;color:inherit;font:inherit}
+.su-opt[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.su-mini{display:block;position:relative;width:100%;max-width:92px;aspect-ratio:4/3;border-radius:9px;border:1px solid var(--line);overflow:hidden;background:#e4e9e6}
+.su-mini b{position:absolute;border-radius:3px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}.su-mini b:nth-child(1){left:10%;top:12%;width:42%;height:11%;background:#1c2428;box-shadow:none}
+.su-mini b:nth-child(2){left:10%;top:34%;width:36%;height:50%}.su-mini b:nth-child(3){left:54%;top:34%;width:36%;height:50%}
+.su-mini.dark{background:#1b2226}.su-mini.dark b{background:#2c363b}.su-mini.dark b:nth-child(1){background:#e8eef0}
+.su-mini.auto{background:linear-gradient(135deg,#e4e9e6 50%,#1b2226 50%)}.su-mini.auto b:nth-child(1){background:#6c7a80}.su-mini.auto b:nth-child(3){background:#2c363b}
+.su-font{font-style:normal;font-size:30px;line-height:1.15;font-weight:700}
+.su-st{border-top:1px solid var(--line);padding-top:14px}.su-ex{font-size:.9em;opacity:.82;margin:0 0 10px;line-height:1.45}.su-ex a{color:var(--accent)}
+.su-yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.su-b{flex-direction:row;justify-content:center;min-height:46px;font-weight:600}
+.su-later{display:block;opacity:.6;margin:8px 0 0;font-size:.82em}#setup .btn{display:block;width:100%;min-height:48px;margin-top:8px}
+#s-font .hf{font-family:Kalam,cursive}
 #srv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
 #srv .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #tmpro{position:fixed;inset:0;z-index:49;background:rgba(0,0,0,.55);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
@@ -312,6 +333,7 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .srv-o label{display:block;font-size:.85em;opacity:.8;margin:2px 0 4px}.srv-o .lk-in{text-align:left}
 #srv .btn{width:100%;min-height:46px}#srv .btn:disabled{opacity:.45}
 .sva{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--line)}.sva small{opacity:.6}
+.aufeat{margin-top:12px}.auf{position:relative;display:flex;justify-content:space-between;gap:10px;padding:7px 0 10px;border-top:1px solid var(--line);font-size:.92em}.auf span{min-width:0}.auf em{font-style:normal;opacity:.7;white-space:nowrap}.auf i{position:absolute;left:0;bottom:3px;height:3px;border-radius:3px;background:var(--accent);opacity:.75}.aunused{display:block;margin-top:8px}
 #fbk{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
 #fbk .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(460px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #fbk h2{margin:0;font-size:1.3em}.fb-sub{opacity:.75;margin:4px 0 12px}.fb-note{opacity:.6;font-size:.82em;margin:6px 0}
@@ -473,6 +495,7 @@ body:has(#shelf:not(.hidden)) #sv{top:auto;bottom:calc(env(safe-area-inset-botto
 #lld,#tmd{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
 #lld .card,#tmd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);min-width:0;max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #lld h2,#tmd h2{margin:0 0 4px;font-size:1.3em}#lld .card>p,#tmd .card>p{margin:0 0 14px;opacity:.75}
+.dnav{margin-top:20px}.dnav .ib:last-child{margin-left:auto}#tl-back{margin-right:auto}
 .ll-pts{margin:0 0 16px;padding-left:20px;line-height:1.5;font-size:.92em}.ll-pts li{margin:3px 0}#ll-make,#tm-make{width:100%}
 .xo-on{font-style:normal;font-size:.72em;font-weight:700;color:#fff;background:#2e9a62;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .ib.danger{color:#c2473a}a.ib,a.ib:visited{color:inherit;text-decoration:none}
@@ -757,7 +780,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .dock .ib.i[data-t]:not([data-g]):not([data-t="hl"]) .cdot{display:none}
 .dsep{width:1px;height:28px;background:var(--line);margin:0 4px;flex:none}
 @media (max-width:440px){.dock{padding:4px}.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}.dock .ic{width:20px;height:20px}.dsep{margin:0 2px}}
-@media (max-width:370px){.dock .ib.i,.ed .dock .ib.i{width:36px;height:36px}.dsep{display:none}}
+@media (max-width:410px){.dock .ib.i,.ed .dock .ib.i{width:36px;height:36px}}
+@media (max-width:370px){.dock .ib.i,.ed .dock .ib.i{width:34px;height:34px}.dock .ic{width:19px;height:19px}.dsep{display:none}}
 #o-done{border-radius:999px;font-weight:600;padding:6px 14px} /* view and arrange: the tools stay; Done (or any tool) goes back to drawing */
 /* the rows that show up while you write, select or arrange: floating pills too */
 #ed .bar.bot.ed>#tbar,#ed .bar.bot.ed>#sbar,#ed .bar.bot.ed>#obar{width:auto;align-self:center;max-width:100%;padding:5px 8px;border-radius:22px;background:var(--fb);border:1px solid var(--fbl);box-shadow:0 10px 26px -12px var(--sh);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -822,7 +846,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #sheet .phb .ic{width:18px;height:18px}
 @media (pointer:coarse){.dock .ib.i,.ed .dock .ib.i{width:46px;height:46px}#tsheet #cols .sw,#tsheet #cols .cpk{width:34px;height:34px}}
 @media (pointer:coarse) and (max-width:440px){.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}}
-@media (pointer:coarse) and (max-width:370px){.dock .ib.i,.ed .dock .ib.i{width:36px;height:36px}}
+@media (pointer:coarse) and (max-width:410px){.dock .ib.i,.ed .dock .ib.i{width:36px;height:36px}}
+@media (pointer:coarse) and (max-width:370px){.dock .ib.i,.ed .dock .ib.i{width:34px;height:34px}}
 </style>
 </head>
 <body>
@@ -867,8 +892,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <button class="ib i" id="pstyle" aria-label="Page style" title="Page style (lines, grid, dots, paper color)"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     <button class="ib i" id="tlb" aria-label="Timelapse video" title="Timelapse video – how you drew this page"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg></button>
     <button class="ib i" id="lyb" aria-label="Layers" title="Layers"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg></button>
-    <button class="ib i" id="eye" style="margin-left:auto" aria-pressed="false" aria-label="View and arrange" title="View and arrange (move stickers, notes, photos)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button>
-    <span class="fgrp"><button class="ib i" id="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="ib i" id="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></span>
+    <span class="fgrp" style="margin-left:auto"><button class="ib i" id="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="ib i" id="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></span>
     <button class="ib i" id="delp" aria-label="Delete page" title="Delete page"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="cl">Sure?</span></button>
   </div>
   <div id="main"><button class="ib" id="zrs" title="Reset zoom">100%</button><div class="paper" id="paper"><div id="pbg" class="pt-blank"></div><img id="bgimg" alt=""><canvas id="cv" width="900" height="1200"></canvas><div id="marq" class="hidden"></div><div id="ol"></div></div></div>
@@ -881,7 +905,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="ib i" data-t="fill" aria-pressed="false" aria-label="Fill" title="Fill an area with color"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l6-7 8 8-7 7z"/><path d="M20 17c1 1.4 1.8 2.4 1.8 3.2a1.8 1.8 0 01-3.6 0c0-.8.8-1.8 1.8-3.2z"/></svg></button>
       <button class="ib i" data-t="sel" aria-pressed="false" aria-label="Select" title="Select, move and copy an area"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/></svg></button>
       <button class="ib i" data-t="text" aria-pressed="false" aria-label="Text" title="Text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
-    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="file" accept="image/*" hidden></div></div>
+    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib i" id="eye" aria-pressed="false" aria-label="View and arrange" title="View and arrange: move stickers, notes and photos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button><input type="file" id="file" accept="image/*" hidden></div></div>
     <div class="row hidden" id="sbar">
       <span class="hint2" id="sbh">Drag the box to move it</span>
       <button class="ib" id="s-copy">Copy</button><button class="ib" id="s-del">Delete</button><button class="ib conf2" id="s-done">Done</button>
@@ -893,7 +917,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="ib i" id="t-col" aria-label="Text color" title="Text color"><i class="csw"></i></button>
     </div>
     <div class="row" id="obar">
-      <span id="ohint" class="hint2"></span>
       <button class="ib i" id="o-edit" aria-label="Edit text" title="Edit text"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l.8-3.6L15.6 5.6a1.6 1.6 0 012.3 0l.5.5a1.6 1.6 0 010 2.3L7.6 19.2z"/><path d="M13.5 7.5l3 3"/></svg></button>
       <div class="grp" id="o-cols"></div>
       <button class="ib i" id="o-dup" aria-label="Duplicate" title="Duplicate"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg></button>
@@ -1023,8 +1046,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="set" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sett"><div class="card">
   <h2 id="sett">Settings</h2><p>Make the app feel like yours.</p>
   <div class="srow"><span>Theme</span><div class="seg2" id="s-theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+  <div class="srow"><span>Font</span><div class="seg2" id="s-font"><button data-v="default">Default</button><button data-v="hand" class="hf">Handwritten</button></div></div>
   <div class="srow"><span>Desk color</span><div class="grp" id="s-desk"></div></div>
   <label class="chk sopt"><input type="checkbox" id="s-oanim"><span><b>Opening animation</b><small>A notebook opens its cover and turns to the page where you left off. Off: it opens right at that page.</small></span></label>
+  <label class="chk sopt" id="s-statsl"><input type="checkbox" id="s-stats"><span><b>Share usage statistics</b><small>Which features you use and how long you draw – never what you draw or write. It helps us make Foliet better. Turning it off deletes what was shared. <a href="../privacy.html#stats" target="_blank" rel="noopener">Privacy Policy</a></small></span></label>
   <div class="srow"><span>Tour</span><button class="ib" id="s-tour">Show the tour again</button></div>
   <div class="srow"><span>Help</span><button class="ib" id="s-help">Shortcuts &amp; gestures</button></div>
   <div class="srow"><span>Updates</span><button class="ib" id="s-upd">What’s new<i class="ndot hidden" id="s-updd"></i></button></div>
@@ -1050,7 +1075,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div id="sh-livep" class="hidden"><label class="lk-lbl" for="sh-url">Your link</label><div class="crow"><input class="lk-in" id="sh-url" readonly><button class="ib" id="sh-copy" type="button">Copy</button><button class="ib hidden" id="sh-send" type="button">Send</button></div>
     <label class="chk adm-chk sh-chk"><input type="checkbox" id="sh-edit"><span>People with Foliet Pro can edit it too (they sign in)</span></label>
     <p class="sh-note" id="sh-note"></p><p class="sh-note sh-prog hidden" id="sh-prog" role="status"></p><div class="sh-acts"><a class="ib" id="sh-open" target="_blank" rel="noopener">Open the link</a><button class="ib danger" id="sh-stop" type="button">Stop sharing</button></div></div>
-  <div class="acts2"><button class="ib" id="ll-x">Close</button></div>
+  <div class="acts2 dnav"><button class="ib hidden" id="ll-back" type="button">‹ Back</button><button class="ib" id="ll-x" type="button">Close</button></div>
 </div></div>
 <div id="tmd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tmt"><div class="card">
   <h2 id="tmt">Shared notebook</h2><p id="tms"></p>
@@ -1070,7 +1095,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <p class="sh-note sh-prog hidden" id="tm-prog" role="status"></p>
     <div class="sh-acts"><button class="ib danger" id="tm-stop" type="button">Stop sharing</button></div>
   </div>
-  <div class="acts2"><button class="ib" id="tm-x">Close</button></div>
+  <div class="acts2 dnav"><button class="ib hidden" id="tm-back" type="button">‹ Back</button><button class="ib" id="tm-x" type="button">Close</button></div>
 </div></div>
 <div id="hd" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="card wide">
   <h2 id="hdt">Help &amp; shortcuts</h2><div id="hb"></div>
@@ -1089,7 +1114,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <div class="tl-info"><div class="tl-seg hidden" id="tl-pages" role="group" aria-label="What the video shows"></div><label class="tl-only hidden" id="tl-onlyl"><input type="checkbox" id="tl-only"><span id="tl-onlyt"></span></label><p id="tl-meta"></p>
       <div class="tl-bar hidden" id="tl-bar"><i></i></div><p id="tl-st" role="status"></p></div>
   </div>
-  <div class="acts2"><button class="ib" id="tl-x">Close</button><button class="ib hidden" id="tl-save">Save video</button><button class="btn hidden" id="tl-share">Share</button><button class="btn" id="tl-go">Make the video</button></div>
+  <div class="acts2"><button class="ib hidden" id="tl-back" type="button">‹ Back</button><button class="ib" id="tl-x">Close</button><button class="ib hidden" id="tl-save">Save video</button><button class="btn hidden" id="tl-share">Share</button><button class="btn" id="tl-go">Make the video</button></div>
 </div></div>
 <section id="admin" class="hidden" aria-label="Admin">
   <div class="bar"><button class="ib" id="adm-x">‹ Back</button><strong>Admin</strong><button class="ib" id="adm-r" style="margin-left:auto">Refresh</button></div>
@@ -1338,7 +1363,7 @@ function renderShelf(){
     c.append(cap);
     const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+(b.title||'Untitled'));x.setAttribute('aria-haspopup','menu');
     x.onclick=e=>{e.stopPropagation();bookMenu(b,x)};
-    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;showBrowse(b)};
+    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');showBrowse(b)};
     c.oncontextmenu=e=>{e.preventDefault();if(DRAG||Date.now()-DRAGT<900)return;bookMenu(b,x)};
     shelfDrag(w,c,b);
     w.append(c,x);g.append(w);
@@ -1359,7 +1384,7 @@ async function newNotebook(){
   const b=mk('Notebook '+(data.length+1),data.length,r.o),T=r.pg.startsWith('tpl:')&&tplById(r.pg.slice(4));
   if(T&&ownsTpl(T)){await tplFonts();tplPages(b,T,0,1,PAPER)}
   else if(r.pg!=='blank'){b.ps[0]={...DEF,p:r.pg};cur=b;setDims(b);await rebuildPv(0)}
-  catNew(b);data.push(b);persist();showBrowse(b);
+  catNew(b);data.push(b);persist();showBrowse(b);use('book_new');
   if(r.team){openTeam(b);$('#tm-make').click()} // a shared notebook: ready to invite people at once
 }
 function closeBook(){if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
@@ -1370,7 +1395,7 @@ function trashBook(b,remote){
   if(!data.length)data=[mk('Sketches',0)];
   persist();if(!$('#shelf').classList.contains('hidden'))renderShelf();
 }
-async function restoreTrash(t){
+async function restoreTrash(t){use('restore');
   let b=null;try{b=await loadBook(t.id)}catch(e){}
   TRASH=TRASH.filter(x=>x.id!==t.id);
   if(!b){persist();renderShelf();toast('“'+t.title+'” can’t be restored any more.');return false}
@@ -1654,7 +1679,7 @@ function applyZoom(){
   const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6);
   t.style.transform='rotateX(6deg) scale('+k+') translateX('+(-off)+'px)';t.style.translate='0 '+(-Math.round((q.b-q.t)/2))+'px';
 }
-$('#bzoom').onclick=()=>{zs=cs<0?(zs?0:2):(zs+1)%3;$('#bzoom').setAttribute('aria-pressed',zs>0);applyZoom()};
+$('#bzoom').onclick=()=>{use('zoom');zs=cs<0?(zs?0:2):(zs+1)%3;$('#bzoom').setAttribute('aria-pressed',zs>0);applyZoom()};
 $('#bprev').onclick=()=>flip(cs-1);
 $('#bnext').onclick=()=>flip(cs+1);
 /* New pages (Update 16): how many (1 or 2), where (on the left or right of the open pages, before or after them, or at the end)
@@ -1713,7 +1738,7 @@ $('#badd').onclick=async()=>{
   const c0=(ref&&ref.c)||PAPER;
   // make room: every list of pages gets n empty places at “at” (the pages after it move on)
   await savesDone();cur._sv=(cur._sv||0)+1;
-  PA().forEach((a,j)=>a.splice(at,0,...Array(n).fill(j===0?null:undefined)));
+  use('pages_new');PA().forEach((a,j)=>a.splice(at,0,...Array(n).fill(j===0?null:undefined)));
   if(T){await tplFonts();tplPages(cur,T,at,n,c0)} // template pages, numbered after the ones before
   else{
     const base=isTplPg(ref)||isPdfPg(cur,Math.max(0,at-1))?{...DEF,c:c0}:ref; // like a template or a PDF page: its paper, no lines
@@ -1771,7 +1796,7 @@ $('#sp').addEventListener('pointercancel',()=>release(true));
 
 /* Editor (pi=-1 means the cover) */
 const cv=$('#cv'),ctx=cv.getContext('2d',{willReadFrequently:true}); // read for undo after every stroke
-function showEditor(i){
+function showEditor(i){use('page_open');
   if(cur&&cur._view)return;
   if(flipping)return;if(cur&&isGuest(cur)&&i<0){toast('Only the owner can change the cover.');return}
   if(cur&&isMem(cur)&&!ACC.pro){upsell(TEAM_PRO);return}pi=i;
@@ -1919,7 +1944,7 @@ function histAdd(){
   let bytes=0;for(const e of hist)bytes+=(e instanceof ImageData?e:e.d).data.length;
   while(hist.length>1&&(hist.length>H_MAX||bytes>H_BYTES)){const e=hist.shift();bytes-=(e instanceof ImageData?e:e.d).data.length}
 }
-$('#undo').onclick=()=>{if(hist.length){const r=tlArea(hist);redo.push(histSwap(hist.pop()));tlAfter(r);savePage()}};
+$('#undo').onclick=()=>{use('undo');if(hist.length){const r=tlArea(hist);redo.push(histSwap(hist.pop()));tlAfter(r);savePage()}};
 $('#redo').onclick=()=>{if(redo.length){const r=tlArea(redo);hist.push(histSwap(redo.pop()));tlAfter(r);savePage()}};
 document.addEventListener('keydown',e=>{
   if($('#ed').classList.contains('hidden')||/TEXTAREA|INPUT/.test(e.target.tagName))return;
@@ -1940,7 +1965,7 @@ dp.onclick=async()=>{
 };
 $('#trashb').onclick=openTrash;
 /* The Store has its own button at the top; the tabs under the title are your categories */
-function showStore(on){
+function showStore(on){if(on)use('store');
   on=!!on;$('#storeb').setAttribute('aria-pressed',on);
   $('#cats').classList.toggle('hidden',on);$('#storehd').classList.toggle('hidden',!on);
   $('#grid').classList.toggle('hidden',on);$('#lib').classList.toggle('hidden',on);$('#tpl').classList.toggle('hidden',!on);
@@ -2048,8 +2073,7 @@ function objDown(e,d){
 }
 function syncBar(){
   const has=!!selO,note=has&&selO._o.k==='note';
-  const hint=$('#ohint');hint.classList.toggle('hidden',has||!view);$('#obar').classList.toggle('hidden',!view&&!has);
-  hint.textContent=objList().length?'Tap an object to select it. Drag to move, corner to resize, top dot to rotate.':'Nothing here yet. Add photos, stickers or notes with +';
+  $('#obar').classList.toggle('hidden',!has); // view and arrange with nothing picked: no row at all – the tools stay, and the view button in the dock (or any tool) goes back to drawing
   ['o-dup','o-front','o-del'].forEach(i=>$('#'+i).classList.toggle('hidden',!has));$('#o-done').classList.toggle('hidden',!view);
   $('#o-edit').classList.toggle('hidden',!note&&!(has&&selO._o.lb));$('#o-cols').classList.toggle('hidden',!note||selO._o.c==='transparent');syncText();
 }
@@ -2069,13 +2093,13 @@ function shrink(im,max){ // a photo for a page: at most `max` px, WebP 80 % (loo
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/webp',.8);
 }
-function placePhoto(im,fr){
+function placePhoto(im,fr){use(!fr?'photo':fr<.29?'emoji':'sticker');
   const q=im.naturalHeight/im.naturalWidth,full=!fr;
   let w=W*(fr||.6),h=w*q,x=(W-w)/2,y=H*.3;
   if(pi<0&&full){const qq=1/q;w=Math.max(W,H*qq);h=w/qq;x=(W-w)/2;y=(H-h)/2}
   addObj({k:'img',src:full?shrink(im,1280):im.src,x,y,w,h,r:0});
 }
-function newText(e){
+function newText(e){use('text');
   const r=$('#paper').getBoundingClientRect(),u=r.width/W,f=size*4+30,w=W*.5,h=f*1.3+w*.12;
   const x=Math.max(0,Math.min(W-w,(e.clientX-r.left)/u-30)),y=Math.max(0,Math.min(H-h,(e.clientY-r.top)/u-h/2));
   const d=addObj({k:'note',c:'transparent',tc:color,fm:tdef.fm,b:tdef.b,i:tdef.i,al:tdef.al,t:'',x,y,w,h,f,r:0},true);editNote(d);
@@ -2085,7 +2109,7 @@ function recolor(c){const d=selText();if(tool==='text'&&d)rtApply(d,{c})}
 const LTH={};
 function lblThumb(L,t){const k=L.id+'|'+t;if(!LTH[k]){const c=lblDraw(L,t),q=document.createElement('canvas'),s=Math.min(260/c.width,120/c.height);q.width=Math.round(c.width*s);q.height=Math.round(c.height*s);q.getContext('2d').drawImage(c,0,0,q.width,q.height);LTH[k]=q.toDataURL()}return LTH[k]}
 function lblBox(L){const w=W*L.w*(L.a>1?1:(W>H?.75:1)),h=w*L.a,k=Math.min(1,H*.86/h);return {w:w*k,h:h*k}}
-async function addLabel(L,text){
+async function addLabel(L,text){use('label');
   await lblFonts();const t=(text||cur.title||'Untitled').slice(0,60),{w,h}=lblBox(L),cy=objList().some(o=>o.lb)?.62:.4; // a second label goes lower
   return addObj({k:'img',src:labelURL(L.id,t),lb:{id:L.id,t},x:(W-w)/2,y:Math.max(0,Math.min(H-h,H*cy-h/2)),w,h,r:0});
 }
@@ -2111,7 +2135,7 @@ async function ensureCoverLabel(){ // first time a plain cover is edited, its na
   const L=LABELS[0],{w,h}=lblBox(L),t=b.title||'Untitled';
   b.cobjs=b.cobjs||[];b.cobjs.push({k:'img',src:labelURL(L.id,t),lb:{id:L.id,t},x:(W-w)/2,y:H*.4-h/2,w,h,r:0});renderObjs();savePage();
 }
-function placeNote(c){const d=addObj({k:'note',c,t:'',x:W*.27,y:H*.3,w:W*.45,h:W*.45,f:40,r:0});editNote(d)}
+function placeNote(c){use('note');const d=addObj({k:'note',c,t:'',x:W*.27,y:H*.3,w:W*.45,h:W*.45,f:40,r:0});editNote(d)}
 /* Rich text boxes. The text is a list of runs: [{t:'abc', c:color, f:size, b:1, i:1, fm:'serif'}].
    A run only stores what differs from the box default (o.tc, o.f, o.b, o.i, o.fm). o.t keeps the plain text (search). */
 const RK=['c','f','b','i','fm'],RM={c:'tc',f:'f',b:'b',i:'i',fm:'fm'};
@@ -2668,7 +2692,7 @@ function fillRef(){ // what you see on the page, for finding the edges: the page
   [...lys,cv].forEach(e=>{try{x.drawImage(e,0,0,W,H)}catch(e2){}});
   const d=x.getImageData(0,0,W,H);c.width=c.height=0;return d;
 }
-function floodFill(px,py){
+function floodFill(px,py){use('d_fill');
   const sx=clampN(Math.round(px),0,W-1),sy=clampN(Math.round(py),0,H-1);
   const img=fillRef(),d=img.data,i0=(sy*W+sx)*4,r0=d[i0],g0=d[i0+1],b0=d[i0+2],a0=d[i0+3];
   const mask=new Uint8Array(W*H);
@@ -2823,7 +2847,7 @@ function end(e){
   const n=pts.length;
   if(!asst&&tool!=='hl'&&tool!=='shape'&&n>=2&&optOf(tool).tip!=='chisel'){const g=sl?slx:ctx;style(g);g.globalAlpha=sl?1:al();g.lineWidth=wd(pts[n-1].p);const a=mid(pts[n-2],pts[n-1]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(pts[n-1].x,pts[n-1].y);g.stroke();g.globalAlpha=1}
   if(!asst)slFlush();
-  tlPts(pts);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
+  tlPts(pts);use('d_'+tool);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
 }
 cv.addEventListener('pointerup',end);
 cv.addEventListener('pointercancel',end);
@@ -2961,7 +2985,7 @@ function renderLay(){
   }
 }
 function initLayers(){
-  $('#lyb').onclick=async()=>{
+  $('#lyb').onclick=async()=>{use('layers');
     if(pi<0)return;closeSheet();endFloat();await savePage();renderLay();$('#lsheet').classList.remove('hidden');
   };
   $('#lsx').onclick=()=>$('#lsheet').classList.add('hidden');
@@ -3200,7 +3224,7 @@ function pdfPlaces(b){ // where the PDF's pages can go in notebook b: around the
    then shows every page (all ticked – tap one to leave it out, or type pages like 1-5, 8), where the pages go
    (a new notebook, or a notebook you have: before or after the open pages, at the beginning or at the end) and,
    in the same window, the import with its progress. target = the notebook it was opened from, or null. */
-async function pdfImport(f,target){
+async function pdfImport(f,target){use('pdf');
   let prog=0,p0=null;const rd=readFile(f,x=>{prog=x;if(p0)p0(x)});rd.catch(()=>{}); // read it now: some phones stop letting a page read a picked file after a while
   const ov=el('div','');ov.id='pdfd';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','pd-h');
   const c=el('div','card');ov.append(c);
@@ -3366,7 +3390,7 @@ function syncPS(){
 async function rebuildPv(i){
   const pv=await pvOf(cur,i,cur.pages[i],cur.objs[i]||[]);if(pv)cur.pv[i]=pv;else delete cur.pv[i];
 }
-async function setPS(patch){
+async function setPS(patch){use('page_style');
   if(pi<0)return;
   const all=$('#pall').checked,b=cur,idx=pi,t=all?[...Array(b.pages.length).keys()]:[idx];
   const T=patch.p==='tpl'?tplById(patch.t):null;if(patch.p==='tpl'&&!T)return;
@@ -3432,7 +3456,7 @@ function closeOv(){
   cs=Math.max(-1,Math.min(cs,SM()));cur.cs=cs;persist();renderBrowse();
 }
 function initOv(){
-  $('#bgrid').onclick=()=>{ovSel=cs<0?'c':2*cs;ovDel=false;$('#ov-del').textContent='Delete';renderOv();$('#ov').classList.remove('hidden');const t=$('#ovg .th[aria-pressed="true"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})};
+  $('#bgrid').onclick=()=>{use('all_pages');ovSel=cs<0?'c':2*cs;ovDel=false;$('#ov-del').textContent='Delete';renderOv();$('#ov').classList.remove('hidden');const t=$('#ovg .th[aria-pressed="true"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})};
   $('#ovx').onclick=closeOv;
   $('#ov-open').onclick=()=>{cs=ovSel==='c'?-1:ovSel>>1;closeOv()};
   const mv=d=>{const i=ovSel,j=i+d;cur._sv=(cur._sv||0)+1;PA().forEach(a=>{const t=a[i];a[i]=a[j];a[j]=t});ovSel=j;persist();renderOv()};
@@ -3453,7 +3477,7 @@ let demoPlan='free';
 try{const q=new URLSearchParams(location.search).get('demo');if(q==='pro'||q==='free')localStorage.setItem('sb-plan',q);demoPlan=localStorage.getItem('sb-plan')==='pro'?'pro':'free'}catch(e){}
 let plan=demoPlan; // becomes 'pro' for real when the signed-in account has Pro
 const LIM=()=>plan==='pro'?{nb:1e9,pg:1e9,ly:8}:{nb:2,pg:20,ly:2};
-function upsell(msg){$('#upm').textContent=msg;upCmp(false);$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden');loadDisc().then(()=>{if(!$('#up').classList.contains('hidden'))renderUpBuy()})}
+function upsell(msg){useUp(msg);$('#upm').textContent=msg;upCmp(false);$('#upm').classList.toggle('hidden',!msg);renderUpBuy();$('#up').classList.remove('hidden');loadDisc().then(()=>{if(!$('#up').classList.contains('hidden'))renderUpBuy()})}
 function renderUpBuy(){ // buy buttons once payments are on (and the welcome offer while it lasts) – or a saved discount code: its lower price
   const b=$('#upbuy'),n=$('#up .upn'),dz=$('#updisc'),pp=$('#up .upp');if(!b)return;b.innerHTML='';
   if(DISC===null&&!DISC_AT)DISC=discLocal();
@@ -4054,7 +4078,7 @@ function initCover(){
   [['','Plain'],['leather','Leather'],['linen','Linen'],['kraft','Kraft'],['dots','Dots'],['stripes','Stripes']].forEach(([k,n])=>{
     const b=document.createElement('button');b.dataset.k=k;b.innerHTML='<i></i>'+n;
     b.onclick=()=>{if(k)cur.tex=k;else delete cur.tex;applyPS();syncCov();persist()};tx.append(b)});
-  $('#cst').onclick=()=>{const t=$('#csheet');if(!t.classList.contains('hidden')){t.classList.add('hidden');return}closeSheet();buildDes();syncCov();t.classList.remove('hidden')};
+  $('#cst').onclick=()=>{use('cover_style');const t=$('#csheet');if(!t.classList.contains('hidden')){t.classList.add('hidden');return}closeSheet();buildDes();syncCov();t.classList.remove('hidden')};
   $('#csx').onclick=()=>$('#csheet').classList.add('hidden');
   $('#cph').onclick=()=>{if(!coverPhotoPro())return;photoCover=true;$('#file').click()};
   $('#cphx').onclick=()=>setCoverPhoto(null);
@@ -4074,7 +4098,7 @@ function syncCov(){
 }
 
 /* Settings: theme, desk, sound, tour */
-let SET={theme:'auto',desk:'sage',oanim:true};
+let SET={theme:'auto',desk:'sage',oanim:true,font:'default'}; // font: 'default' or 'hand' (Kalam – Settings → Font)
 try{Object.assign(SET,JSON.parse(localStorage.getItem('sb-set')||'{}'))}catch(e){}
 function saveSet(){try{localStorage.setItem('sb-set',JSON.stringify(SET))}catch(e){}}
 /* light / dark: the sun–moon buttons switch to the other look; matching the device again means "auto" */
@@ -4091,6 +4115,7 @@ function applySet(){
   const r=document.documentElement;
   if(SET.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',SET.theme);
   if(SET.desk==='sage')r.removeAttribute('data-desk');else r.setAttribute('data-desk',SET.desk);
+  r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
 }
@@ -4246,11 +4271,11 @@ async function accUser(u){
     let first=true; // a card offer waiting for this account (codes that ask for a card)
     ACC.unOff=F.onSnapshot(F.doc(ACC.db,'offers',u.uid),s=>{OFFER=s.exists()?s.data({serverTimestamps:'estimate'}):null;offerDone();if(first){first=false;showOffer()}},()=>{});
     invWatch(u); // invitations to shared notebooks
-    touchProfile(u);checkAdmin(u);checkSurvey(u);loadPublic().then(()=>{if(ACC.user===u)checkIntro()});setTimeout(shareGoneLater,3000); // stopped links not cleaned up yet
+    touchProfile(u);checkAdmin(u);checkSurvey(u).then(()=>checkSetup(u));loadPublic().then(()=>{if(ACC.user===u)checkIntro()});setTimeout(shareGoneLater,3000); // stopped links not cleaned up yet
     loadShop(Date.now()-(+lsGet('sb-shopt')||0)>6*36e5); // things added to the store from the admin panel
     stkLoad();stkSync(); // the streak: today counts
   }
-  else stkPaint();
+  else{stkPaint();STATS.on=false;STATS.uid='';STATS.b=null}
   setPro();
 }
 /* Pro on this device, as the server said it the last time (sb-pro:<uid> = {p:1, u: until (ms) or 0} or {p:0}).
@@ -4836,7 +4861,7 @@ function stkView(box,close){ // the streak: used by the streak window and by Sto
   else gr.append(el('span','stk-st'+(mine?' ok':''),mine?'✓ '+mine+(mine===1?' medal':' medals'):'🔒 '+(MEDAL_FROM-n)+' to go'));
   road.append(gr);box.append(road);
 }
-function stkOpen(){
+function stkOpen(){use('streak');
   if(!stkUid())return;stkSync();menuOpen(false);
   return lockDlg((c,close)=>{c.classList.add('stkdlg');
     const x=el('button','ib i stk-x','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=()=>close(false);c.append(x);
@@ -5056,6 +5081,117 @@ function askSurvey(u){
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);
 }
 
+/* ----- Make Foliet yours: the window after a new account (Update 28) -----
+   Theme (Auto / Light / Dark), the app's font (Default / Handwritten – Kalam) and one question: share usage statistics or not.
+   Shown once per account (the account is new – made in the last 7 days – and has no consent/{uid} yet), on the shelf,
+   after “How did you find Foliet?”. The theme and the font change at once while you choose; both stay in Settings. */
+function askSetup(u){
+  if(document.querySelector('#setup'))return;
+  const ov=el('div','');ov.id='setup';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','sut');
+  const c=el('div','card');ov.append(c);
+  c.append(el('h2','','Make Foliet yours'));c.lastChild.id='sut';
+  c.append(el('p','su-sub','Choose how it looks. You can change it any time in Settings.'));
+  const group=(t,opts,cur,on)=>{const w=el('div','su-g');w.append(el('div','su-k',t));const r=el('div','su-row');r.setAttribute('role','radiogroup');r.setAttribute('aria-label',t);
+    opts.forEach(([v,n,pv])=>{const b=el('button','su-opt');b.type='button';b.setAttribute('role','radio');b.dataset.v=v;b.append(pv,el('span','',n));
+      b.onclick=()=>{r.querySelectorAll('.su-opt').forEach(x=>x.setAttribute('aria-checked',x===b));on(v)};b.setAttribute('aria-checked',v===cur);r.append(b)});
+    w.append(r);return w};
+  const mini=k=>{const m=el('i','su-mini '+k);m.setAttribute('aria-hidden','true');m.append(el('b'),el('b'),el('b'));return m};
+  const font=k=>{const m=el('i','su-font');m.setAttribute('aria-hidden','true');m.textContent='Aa';if(k==='hand')m.style.fontFamily='Kalam,cursive';return m};
+  c.append(group('Theme',[['auto','Auto',mini('auto')],['light','Light',mini('light')],['dark','Dark',mini('dark')]],SET.theme,v=>setTheme(v)));
+  c.append(group('Font',[['default','Default',font('default')],['hand','Handwritten',font('hand')]],SET.font==='hand'?'hand':'default',v=>setFont(v)));
+  // usage statistics: a real choice (nothing picked for you), as GDPR asks for consent
+  const st=el('div','su-st');st.append(el('div','su-k','Help us make Foliet better'));
+  const ex=el('p','su-ex','Share usage statistics: which features you use and how long you draw. Never what you draw or write, never your notebooks. ');
+  const pl=el('a','','Privacy Policy');pl.href='../privacy.html#stats';pl.target='_blank';pl.rel='noopener';ex.append(pl);st.append(ex);
+  let pick=null;const yn=el('div','su-yn');yn.setAttribute('role','radiogroup');yn.setAttribute('aria-label','Share usage statistics');
+  [['1','Yes, share'],['0','No, thanks']].forEach(([v,t])=>{const b=el('button','su-opt su-b',t);b.type='button';b.setAttribute('role','radio');b.dataset.v=v;b.setAttribute('aria-checked','false');
+    b.onclick=()=>{pick=v==='1';yn.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));go.disabled=false;err.textContent=''};yn.append(b)});
+  st.append(yn,el('small','su-later','You can change this any time in Settings.'));c.append(st);
+  const err=el('p','lk-err');err.setAttribute('role','alert');
+  const go=el('button','btn','Continue');go.id='su-go';go.disabled=true;
+  go.onclick=async()=>{if(pick===null){err.textContent='Please choose yes or no.';return}
+    go.disabled=true;lsSet('sb-setup:'+u.uid,'1');ov.remove();toast('All set! Enjoy Foliet.');statsSet(pick,u)};
+  c.append(err,go);document.body.append(ov);setTimeout(()=>{const f=c.querySelector('.su-opt[aria-checked="true"]');if(f)f.focus({preventScroll:true})},60);
+  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);
+}
+function setFont(v){SET.font=v==='hand'?'hand':'default';saveSet();applySet();if(typeof syncSet==='function')syncSet()}
+
+/* ----- Usage statistics – only with consent (Update 28, GDPR) -----
+   consent/{uid} = {stats: true|false, at, v:1} – asked in the window above, changeable in Settings → Share usage statistics.
+   use/{YYYY-MM_uid} = {uid, ym, f:{feature: count}, m: active minutes, n: sessions, d:{day: 1}, h:{hour: minutes}, w:{weekday: minutes}, dev, exp, at}
+   Counts only – which features and for how long; never what is drawn or written, never notebook names or pictures.
+   Gathered on the device (sb-use:<uid>, one bucket a month) and sent at most once an hour (and when you leave, 10 min after the last send),
+   in a transaction that adds to what other devices sent. Turning it off deletes what was sent (useWipe()). The admin panel shows only
+   totals and shares, never one person. Kept 14 months: exp (a TTL policy in the Firestore console) – the admin panel also deletes older months. */
+const STATS={on:false,uid:'',b:null,last:0,act:0,hid:0,busy:false,t:0};
+const useKey=()=>'sb-use:'+STATS.uid;
+function useBuf(){ // this month's counts on this device
+  if(!STATS.b){try{STATS.b=JSON.parse(lsGet(useKey())||'null')}catch(e){}STATS.b=STATS.b&&typeof STATS.b==='object'?STATS.b:{}}
+  const ym=ymOf(new Date());return STATS.b[ym]||(STATS.b[ym]={f:{},m:0,n:0,d:{},h:{},w:{}});
+}
+function useSave(){clearTimeout(STATS.t);STATS.t=setTimeout(()=>{if(STATS.uid&&STATS.b)lsSet(useKey(),JSON.stringify(STATS.b))},1500)}
+function use(k,n=1){if(!STATS.on||!STATS.uid)return;const f=useBuf().f;f[k]=(f[k]||0)+n;useSave()} // a feature was used
+const UPK=[[/PDF/i,'pdf'],[/live link/i,'live'],[/shared notebook|together|others share/i,'team'],[/categor/i,'cat'],[/export/i,'export'],[/cover/i,'cover'],[/layers/i,'layers'],[/notebooks\./i,'books'],[/pages per/i,'pages'],[/discount/i,'disc']];
+function useUp(msg){use('pro_win');const k=(UPK.find(x=>x[0].test(msg||''))||[0,msg?'other':'button'])[1];use('pro_'+k)} // the Pro window opened – and why
+const devKind=()=>window.matchMedia&&matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)<600?'phone':'tablet'):'computer';
+function statsTick(){ // every 30 s: active time (the app on screen and touched in the last 90 s), by hour and weekday
+  if(!STATS.on||!STATS.uid||document.visibilityState!=='visible'||Date.now()-STATS.act>9e4)return;
+  const b=useBuf(),t=new Date(),h=String(t.getHours()),w=String(t.getDay());
+  b.m=+(b.m+.5).toFixed(1);b.h[h]=+((b.h[h]||0)+.5).toFixed(1);b.w[w]=+((b.w[w]||0)+.5).toFixed(1);b.d[String(t.getDate())]=1;useSave();useFlush(false);
+}
+function statsStart(){ // a session begins (the app opened, or back after 30 min away)
+  if(!STATS.on||!STATS.uid)return;useBuf().n++;STATS.act=Date.now();useSave();
+}
+async function useFlush(force){
+  const u=ACC.user;if(!STATS.on||!u||!ACC.F||STATS.busy||u.uid!==STATS.uid||navigator.onLine===false)return;
+  useBuf();const yms=Object.keys(STATS.b).filter(ym=>{const b=STATS.b[ym];return b.n||b.m||Object.keys(b.f).length});if(!yms.length)return;
+  if(Date.now()-STATS.last<(force?6e5:36e5))return;
+  STATS.busy=true;const F=ACC.F,add=(a,b)=>{const r={...(a||{})};for(const k in b)r[k]=+((r[k]||0)+b[k]).toFixed(1);return r};
+  try{
+    for(const ym of yms){
+      const sent=JSON.parse(JSON.stringify(STATS.b[ym])),ref=F.doc(ACC.db,'use',ym+'_'+u.uid),[y,m]=ym.split('-').map(Number);
+      await F.runTransaction(ACC.db,async tx=>{const s=await tx.get(ref),o=s.exists()?s.data():{};
+        tx.set(ref,{uid:u.uid,ym,f:add(o.f,sent.f),m:+((o.m||0)+sent.m).toFixed(1),n:(o.n||0)+sent.n,d:{...(o.d||{}),...sent.d},h:add(o.h,sent.h),w:add(o.w,sent.w),
+          dev:devKind(),exp:F.Timestamp.fromMillis(+new Date(y,m+14,1)),at:F.serverTimestamp()})});
+      const b=STATS.b[ym]; // take away what was sent (more may have come in meanwhile)
+      for(const k in sent.f){b.f[k]-=sent.f[k];if(b.f[k]<=0)delete b.f[k]}
+      for(const k of ['h','w'])for(const x in sent[k]){b[k][x]=+(b[k][x]-sent[k][x]).toFixed(1);if(b[k][x]<=0)delete b[k][x]}
+      b.m=+Math.max(0,b.m-sent.m).toFixed(1);b.n=Math.max(0,b.n-sent.n);for(const x in sent.d)delete b.d[x];
+      if(ym!==ymOf(new Date()))delete STATS.b[ym];
+    }
+    STATS.last=Date.now();lsSet(useKey()+':t',String(STATS.last));lsSet(useKey(),JSON.stringify(STATS.b));
+  }catch(e){console.warn('usage statistics',e&&e.code||e)}finally{STATS.busy=false}
+}
+async function useWipe(uid){ // turned off (or the account is deleted): what was sent goes
+  const F=ACC.F;try{const q=await F.getDocs(F.query(F.collection(ACC.db,'use'),F.where('uid','==',uid)));for(const d of q.docs)await F.deleteDoc(d.ref)}catch(e){console.warn(e)}
+}
+async function statsSet(on,u=ACC.user){ // yes / no – saved in the cloud (consent/{uid}); offline it waits on the device
+  if(!u)return;const k='sb-stats:'+u.uid;lsSet(k,on?'1':'0');STATS.on=!!on;
+  if(!on){STATS.b={};lsSet('sb-use:'+u.uid,'')}else{STATS.uid=u.uid;statsStart()}
+  lsSet(k+':p',on?'1':'0'); // waits on the device until the cloud has it (offline, or the app closed first)
+  try{await ACC.F.setDoc(ACC.F.doc(ACC.db,'consent',u.uid),{stats:!!on,at:ACC.F.serverTimestamp(),v:1});lsSet(k+':p','')}catch(e){}
+  if(!on)useWipe(u.uid);
+  if(typeof syncSet==='function')syncSet();
+}
+async function checkSetup(u){ // at sign-in: is usage statistics on? and should the setup window show?
+  STATS.uid=u.uid;STATS.b=null;STATS.last=+lsGet('sb-use:'+u.uid+':t')||0;const k='sb-stats:'+u.uid;
+  STATS.on=lsGet(k)==='1';statsStart();
+  const pend=lsGet(k+':p');if(pend){try{await ACC.F.setDoc(ACC.F.doc(ACC.db,'consent',u.uid),{stats:pend==='1',at:ACC.F.serverTimestamp(),v:1});lsSet(k+':p','')}catch(e){}return}
+  let doc;try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'consent',u.uid));doc=s.exists()?s.data():null}catch(e){return} // offline: the answer kept on the device
+  if(ACC.user!==u)return;
+  if(doc){const was=STATS.on;STATS.on=!!doc.stats;lsSet(k,STATS.on?'1':'0');if(STATS.on&&!was)statsStart();if(!STATS.on){STATS.b={};lsSet('sb-use:'+u.uid,'')}if(typeof syncSet==='function')syncSet();return}
+  STATS.on=false;
+  const made=Date.parse(u.metadata&&u.metadata.creationTime)||Date.now();
+  if(Date.now()-made>7*864e5||lsGet('sb-setup:'+u.uid)==='1')return; // older accounts: Settings → Share usage statistics
+  const wait=()=>{if(ACC.user!==u)return;if(document.querySelector('#srv'))return setTimeout(wait,400);whenFree(()=>{if(ACC.user===u&&lsGet('sb-setup:'+u.uid)!=='1')askSetup(u)})};wait();
+}
+['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{STATS.act=Date.now()},{passive:true,capture:true}));
+setInterval(statsTick,3e4);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){STATS.hid=Date.now();if(STATS.uid&&STATS.b)lsSet(useKey(),JSON.stringify(STATS.b));useFlush(true)}
+  else if(STATS.hid&&Date.now()-STATS.hid>18e5)statsStart();
+});
+
 /* ----- Feedback (menu → Send feedback) -----
    feedback/{id} = {uid, email, type: idea|problem|other, text, reply, os, ver, w, at, done?}
    Read and marked done only in the admin panel. One message a minute per device, so nobody floods it. */
@@ -5097,7 +5233,7 @@ function fbNudge(tries=0){
   ov._esc=e=>{if(e.key==='Escape'){e.stopPropagation();fbNudgeClose()}};document.addEventListener('keydown',ov._esc,true);
   document.body.append(ov);go.focus();
 }
-function openFeedback(){
+function openFeedback(){use('feedback');
   menuOpen(false);
   const ov=el('div','');ov.id='fbk';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','fbkt');
   const c=el('div','card');ov.append(c);
@@ -5265,6 +5401,7 @@ async function myRecords(){
   try{inbox=(await F.getDocs(F.query(F.collection(db,'invites'),F.where('to','==',uid)))).docs.map(d=>d.data())}catch(e){}
   try{if(ACC.user.email){const d=await F.getDoc(F.doc(db,'dir',await emailHash(ACC.user.email)));dir=d.exists()?d.data():null}}catch(e){}
   return {profile:await one('profiles'),survey:await one('survey'),pro:await one('pro'),offer:await one('offers'),discount:await one('disc'),templates:await one('owned'),streak:await one('streak'),feedback:await mine('feedback'),activeMonths:(await mine('act')).map(a=>a.ym).sort(),
+    usageStatistics:{consent:await one('consent'),months:(await mine('use')).map(({id,uid,...u})=>u).sort((a,b)=>a.ym<b.ym?-1:1)},
     liveLinks:links.filter(d=>!d.team).map(d=>({link:shareURL(d.slug,d.id),title:d.title,anyoneCanEdit:!!d.edit,pages:d.n,made:d.at})),
     sharedNotebooks:{made:links.filter(d=>d.team).map(d=>({title:d.title,yourName:d.by,people:Object.values(d.mem||{}),pages:d.n,made:d.at})),
       joined:data.filter(isMem).map(b=>({title:b.title||'Untitled',sharedBy:b.share.by||''})),
@@ -5297,7 +5434,7 @@ function deleteAccount(){
   $('#acct').classList.add('hidden');
   lockDlg((c,close)=>{
     c.append(el('div','lk-ic del'));c.lastChild.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links and shared notebooks, your streak, your statistics, survey answer and feedback. It can’t be undone.'));
+    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links and shared notebooks, your streak, your usage statistics, survey answer and feedback. It can’t be undone.'));
     const bk=el('button','ib','Download a backup first');bk.onclick=()=>backupAll();c.append(bk);
     const l=el('label','chk');const cb=el('input');cb.type='checkbox';cb.checked=true;l.append(cb,' Also remove my notebooks from this device');c.append(l);
     const google=u.providerData.some(p=>p.providerId==='google.com');
@@ -5318,8 +5455,8 @@ function deleteAccount(){
         for(let i=0;i<rs.docs.length;i+=400){const b=F.writeBatch(dbi);rs.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
         const b2=F.writeBatch(dbi);
         b2.delete(F.doc(dbi,'users',uid));
-        for(const c2 of ['act','feedback']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
-        for(const c2 of ['profiles','survey','pro','offers','disc','owned','streak'])b2.delete(F.doc(dbi,c2,uid));
+        for(const c2 of ['act','feedback','use']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
+        for(const c2 of ['profiles','survey','pro','offers','disc','owned','streak','consent'])b2.delete(F.doc(dbi,c2,uid));
         for(const b of data.filter(isMem)){try{await F.updateDoc(F.doc(dbi,'shares',b.share.code),{['mem.'+uid]:F.deleteField()})}catch(e){}} // out of the shared notebooks you're in
         try{for(const q of [F.where('fu','==',uid),F.where('to','==',uid)])(await F.getDocs(F.query(F.collection(dbi,'invites'),q))).docs.forEach(d=>b2.delete(d.ref))}catch(e){} // invitations from and for you
         if(u.email)b2.delete(F.doc(dbi,'dir',await emailHash(u.email))); // invitations by email can't find you any more
@@ -5371,10 +5508,13 @@ async function adminFetch(){
   const pub=await F.getDoc(F.doc(db,'config','public')).then(s=>s.exists()?s.data():{}).catch(()=>({}));
   const offers=await safe(all('offers'));
   const streak=await safe(all('streak'));
+  const [use,consent]=await Promise.all([safe(all('use')),safe(all('consent'))]);
+  const oldYm=ymOf(new Date(new Date().getFullYear(),new Date().getMonth()-14,1)); // usage statistics are kept 14 months
+  use.filter(x=>x.ym&&x.ym<oldYm).forEach(x=>F.deleteDoc(F.doc(db,'use',x.id)).catch(()=>{}));
   const launch=await F.getDoc(F.doc(db,'config','launch')).then(s=>s.exists()?s.data():null).catch(()=>null);
   const shop=await safe(F.getDocs(shopQ(F,db)).then(s=>s.docs.map(d=>({id:d.id,...d.data()})))).then(L=>L.map(x=>({...x,from:tsN(x.from),until:tsN(x.until),created:tsN(x.created)})));applyShop(shop);
   if(pub.pay)Object.assign(PUB.pay,pub.pay);if(pub.intro)Object.assign(PUB.intro,pub.intro);
-  ADM.data={profiles,act,pro,codes,redeem,payments,subs,survey,feedback,owned,costs,offers,shop,launch,streak,at:Date.now()};
+  ADM.data={profiles,act,pro,codes,redeem,payments,subs,survey,feedback,owned,costs,offers,shop,launch,streak,use:use.filter(x=>!x.ym||x.ym>=oldYm),consent,at:Date.now()};
 }
 function openAdmin(){$('#acct').classList.add('hidden');const A=$('#admin');A.classList.remove('hidden');A.style.setProperty('--abh',($('#admin .bar').offsetHeight||48)+'px');adminLoad()}
 async function adminLoad(){
@@ -5448,7 +5588,7 @@ function adminRender(){
   bar.append(seg,sel,rf);B.append(launchBox(D),bar,el('p','aplabel','Showing: '+R.label));
   // categories: jump to a part of the panel
   const nav=el('nav','acats');nav.setAttribute('aria-label','Admin sections');
-  [['ov','Overview'],['money','Money & profit'],['acc','Accounts'],['who','Who uses it'],['found','Found us'],['fb','Feedback'],['codes','Codes & discounts'],['pro','Pro members'],['store','Store'],['search','Find an account']]
+  [['ov','Overview'],['money','Money & profit'],['acc','Accounts'],['who','Who uses it'],['found','Found us'],['use','Behaviour'],['fb','Feedback'],['codes','Codes & discounts'],['pro','Pro members'],['store','Store'],['search','Find an account']]
     .forEach(([k,n])=>{const b=el('button','',n);b.type='button';b.dataset.k=k;b.onclick=()=>{ADM.tab=k;admShow();$('#admin').scrollTo({top:0})};nav.append(b)});
   B.append(nav);
   // money figures (used by the overview and by Money & profit)
@@ -5669,6 +5809,52 @@ function adminRender(){
   if(!others.length)ob.append(el('small','muted','None in this period.'));
   others.slice(0,200).forEach(a=>{const r=el('div','sva');r.append(el('span','',a.other),el('small','',fmtDay(a.t)+(email[a.id]?' · '+email[a.id]:'')));ob.append(r)});
   sg.append(sb,ob);B.append(sg);
+  /* What people do in Foliet (Update 28) – only accounts that said yes to usage statistics (consent/{uid}.stats);
+     counts only (which features, how long, at what hours), never what is in the notebooks; deleted after 14 months. */
+  sec('Behaviour','use');
+  {const UF={book_new:'New notebook',book_tpl:'Notebook from a template',book_open:'Open a notebook',page_open:'Open a page to draw',pages_new:'Add pages',pdf:'Import a PDF',
+      export_pdf:'Export PDF',export_png:'Export PNG',share_file:'View-only file',share_live:'Live link',share_team:'Shared notebook',timelapse:'Timelapse video',
+      store:'Open the Store',store_get:'Get a free Store item',streak:'Open the streak',backup:'Back up',restore:'Restore a backup',lock:'Lock a notebook',cat_new:'New category',
+      tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
+      photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
+      undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom'};
+   const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
+   const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
+      books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
+   const ymA=ym=>{const [y,m]=String(ym).split('-').map(Number);return +new Date(y,(m||1)-1,1)};
+   const U=(D.use||[]).filter(x=>x&&x.uid&&/^\d{4}-\d{2}$/.test(x.ym||'')),UIn=U.filter(x=>R.b===Infinity||inR(ymA(x.ym),R));
+   const CO=D.consent||[],yes=CO.filter(c=>c.stats===true).length,no=CO.filter(c=>c.stats===false).length,notAsked=Math.max(0,P.length-yes-no);
+   const num=v=>+v||0,people=new Set(UIn.map(x=>x.uid)),np=people.size;
+   const mins=UIn.reduce((s,x)=>s+num(x.m),0),sess=UIn.reduce((s,x)=>s+num(x.n),0),days=UIn.reduce((s,x)=>s+Object.keys(x.d||{}).length,0);
+   const hm=v=>{v=Math.round(v);return v<60?v+' min':Math.floor(v/60)+' h'+(v%60?' '+v%60+' min':'')};
+   const ug=el('div','astats');ug.id='adm-use';
+   card(ug,yes,'Said yes',CO.length?Math.round(yes/Math.max(1,yes+no)*100)+'% of those who answered':'nobody has answered yet');
+   card(ug,no,'Said no','nothing is collected from them');card(ug,notAsked,'Not asked yet','older accounts can turn it on in Settings');
+   card(ug,np,'People in this period','with usage statistics on');card(ug,hm(mins),'Time in Foliet','active time, all of them');
+   card(ug,np?hm(mins/np):'0 min','Per person','in this period');card(ug,sess,'Visits','opened Foliet (or came back after 30 min)');
+   card(ug,sess?hm(mins/sess):'0 min','Average visit','active time');card(ug,np?Math.round(days/np*10)/10:0,'Active days','per person, in this period');
+   B.append(ug);
+   const tot={},users={};UIn.forEach(x=>Object.entries(x.f||{}).forEach(([k,v])=>{if(!(v>0))return;tot[k]=(tot[k]||0)+num(v);(users[k]=users[k]||new Set()).add(x.uid)}));
+   // the features, most used first: how many of these people used each one, and how many times
+   const fl=el('div','abrk aufeat');fl.id='adm-feat';fl.append(el('b','','What people use'),el('small','muted',np?'Share of the '+np+' '+(np===1?'person':'people')+' with statistics on who used it at least once · times in all':'Nothing yet in this period.'));
+   const fk=Object.keys(tot).filter(k=>UF[k]).sort((a,b)=>users[b].size-users[a].size||tot[b]-tot[a]);
+   fk.forEach(k=>{const p=Math.round(users[k].size/np*100),r=el('div','auf');const bar=el('i','');bar.style.width=Math.max(2,p)+'%';
+     r.append(el('span','',UF[k]),el('em','',p+'% · '+Math.round(tot[k])+'×'),bar);fl.append(r)});
+   const unused=Object.keys(UF).filter(k=>!tot[k]);
+   if(np&&unused.length)fl.append(el('small','muted aunused','Not used by anyone in this period: '+unused.map(k=>UF[k]).join(', ')+'.'));
+   const ucg=el('div','acharts');
+   ucg.append(donutChart('Drawing tools','lines drawn with each tool',Object.keys(UT).map(k=>({n:UT[k],v:num(tot[k])})).sort((a,b)=>b.v-a.v),v=>String(Math.round(v)),{unit:'lines',empty:'No drawing in this period yet.'}));
+   const hrs=[...Array(24)].map((_,h)=>UIn.reduce((s,x)=>s+num((x.h||{})[h]),0)),wdN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wo=[1,2,3,4,5,6,0];
+   ucg.append(barChart('When people draw','active minutes by hour of the day (their own time)',hrs.map((_,h)=>({l:String(h).padStart(2,'0')+':00–'+String(h).padStart(2,'0')+':59',s:h%6?'':String(h)})),hrs,v=>hm(v),{c:'#8a66d6',name:'Active time'}));
+   ucg.append(barChart('Days of the week','active minutes',wo.map(d=>({l:wdN[d],s:wdN[d]})),wo.map(d=>UIn.reduce((s,x)=>s+num((x.w||{})[d]),0)),v=>hm(v),{c:'#2e9aa2',name:'Active time'}));
+   const pw=num(tot.pro_win),pp=Object.keys(UP).map(k=>({n:UP[k],v:num(tot['pro_'+k])}));
+   ucg.append(donutChart('Where people meet Pro',pw?pw+' time'+(pw===1?'':'s')+' the Pro window opened':'the Pro window, and why it opened',pp.sort((a,b)=>b.v-a.v),v=>String(Math.round(v)),{unit:'opened',empty:'The Pro window hasn’t opened in this period.'}));
+   if(unit==='month')ucg.append(lineChart('Time in Foliet','month by month',LB,[{n:'Active time',c:C_BLUE,v:BK.map(k=>U.filter(x=>ymA(x.ym)===k.a).reduce((s,x)=>s+num(x.m),0)),fill:1},
+     {n:'People',c:'#ee8a2f',v:BK.map(k=>new Set(U.filter(x=>ymA(x.ym)===k.a).map(x=>x.uid)).size),dash:1}],v=>String(Math.round(v)),{int:1}));
+   const dv={};UIn.forEach(x=>{const k=x.dev||'computer';dv[k]=(dv[k]||0)+num(x.m)});
+   ucg.append(donutChart('Time by device','active time',[['phone','Phone'],['tablet','Tablet'],['computer','Computer']].map(([k,n])=>({n,v:num(dv[k])})),v=>hm(v),{unit:'active',empty:'Nothing in this period yet.'}));
+   B.append(fl,ucg,el('p','muted anote','Only accounts that said yes to “Share usage statistics” are counted – when they made their account or later in Settings. Only counts are kept: which features, how long and at what hours, never what is in a notebook. People can turn it off at any time (what was sent is deleted), it is in “Download my data”, and anything older than 14 months is deleted on its own.'));
+  }
   sec('Feedback','fb');
   const FB=D.feedback.map(f=>({...f,t:tsMs(f.at)})).filter(f=>R.b===Infinity||inR(f.t,R)).sort((a,b)=>(b.t||0)-(a.t||0));
   const fbBar=el('div','aper');const fseg=el('div','seg3');
@@ -6044,7 +6230,7 @@ function forgotLock(b,c,close){
 /* the lock button in the notebook's top bar */
 function guestUI(){if(!cur)return;const gst=!!cur._guest||!!cur._view;$('#block').classList.toggle('hidden',gst);$('#btitle').readOnly=gst||isMem(cur);$('#bv').classList.toggle('guest',gst)} // someone else's notebook: only the owner renames it
 function syncLockBtn(){const b=$('#block');if(!b||!cur)return;const on=!!cur.lock;b.innerHTML=on?LOCK_IC:UNLOCK_IC;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Notebook lock settings':'Lock this notebook');b.title=on?'Locked – lock settings':'Lock this notebook'}
-async function lockSettings(){
+async function lockSettings(){use('lock');
   const b=cur;if(!b)return;const android=await bioAvailable(),id=String(b.id);
   await lockDlg((c,close)=>{
     c.append(el('div','lk-ic'));c.lastChild.innerHTML=LOCK_IC;
@@ -6167,7 +6353,7 @@ async function makeWelcome(){
       N('Pro: import a PDF and write on it, export to PDF or images.',500,1000,340,170,NC[4],-3,28),S(6,700,150,150,0)])}
   // 6 – private and yours
   {const [c,x]=page();x.strokeStyle='#e0a526';x.lineWidth=8;wave(x,90,905,500,9,30);ink.push(c);ps.push({p:'lines',c:PAPER});
-    const rows=['Lock a notebook with a PIN or a password (the padlock at the top).','On Android, open it with your fingerprint.','Saved on your device. Works offline.','Download a backup any time in Settings.','With Pro: sync, live links, and notebooks shared with friends.'];
+    const rows=['Lock a notebook with a PIN or a password (the padlock at the top).','On Android, open it with your fingerprint.','Saved on your device. Works offline.','In Settings: light or dark, a handwritten font, and backups.','With Pro: sync, live links, and notebooks shared with friends.'];
     const o=[T('Private and yours',80,60,760,80,{fm:'display',b:1,c:'#1d2b4a'})];
     rows.forEach((t,j)=>{o.push(S(j===4?16:22,80,195+j*116,76,0),T(t,170,185+j*116,680,32))});
     o.push(T('Now make it yours!',80,760,600,80,{fm:'hand',b:1,c:'#c0392b'}),
@@ -6234,7 +6420,7 @@ function initUpd(){
   syncUpdDot();
 }
 /* Backup: one .json file with every notebook. Restore adds the notebooks from such a file. */
-async function backupAll(){
+async function backupAll(){use('backup');
   if(!$('#ed').classList.contains('hidden'))await savePage();
   await savesDone();
   const clean=(k,v)=>k&&k[0]==='_'?undefined:v,parts=['{"app":"foliet","v":1,"saved":',JSON.stringify(new Date().toISOString()),',"shelf":',JSON.stringify(SHELF),',"books":['];
@@ -6264,7 +6450,9 @@ function initSettings(){
   const d=$('#set'),box=$('#s-desk');
   DESKS.forEach(([k,c])=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.k=k;b.setAttribute('aria-label',k+' desk');
     b.onclick=()=>{SET.desk=k;saveSet();applySet();syncSet()};box.append(b)});
-  document.querySelectorAll('#s-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();syncSet()});
+  document.querySelectorAll('#s-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();syncSet();use('theme')});
+  document.querySelectorAll('#s-font button').forEach(b=>b.onclick=()=>{setFont(b.dataset.v);use('font')});
+  $('#s-stats').onchange=e=>statsSet(e.target.checked);
   $('#s-oanim').onchange=e=>{SET.oanim=e.target.checked;saveSet()};
   $('#s-tour').onclick=()=>{tourSave(0);d.classList.add('hidden');toast('Open a notebook to start the tour')};
   $('#setb').onclick=()=>{syncSet();storeInfo();d.classList.remove('hidden')};
@@ -6277,6 +6465,8 @@ function syncSet(){
   document.querySelectorAll('#s-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===SET.theme));syncThemeBtns();
   document.querySelectorAll('#s-desk .sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===SET.desk));
   $('#s-oanim').checked=SET.oanim!==false;
+  document.querySelectorAll('#s-font button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(SET.font==='hand'?'hand':'default')));
+  $('#s-stats').checked=!!STATS.on;$('#s-statsl').classList.toggle('hidden',!ACC.user);
 }
 
 /* Guided tour */
@@ -6748,7 +6938,7 @@ function bannerGo(bn){
   if(bn.act==='url'&&/^https:\/\//.test(bn.av))window.open(bn.av,'_blank','noopener');
 }
 // "Get it free": a free item from the admin panel becomes yours (owned/{uid}), so you keep it after it leaves the store
-async function claimFree(it){
+async function claimFree(it){use('store_get');
   const F=ACC.F,db=ACC.db,u=ACC.user;if(!F||!u)return 'Sign in first.';
   if(it.p||!inWin(it))return 'This isn’t available any more.';
   try{await F.runTransaction(db,async tx=>{const r=F.doc(db,'owned',u.uid),s=await tx.get(r),t=s.exists()?(s.data().t||[]):[];if(t.includes(it.id))return;tx.set(r,{t:[...t,it.id],last:'free'})});
@@ -6854,7 +7044,7 @@ async function tplRow(box,o,isOn,pick){ // the templates you can use (free + bou
     const i=el('i','mini tm'+(o==='l'?' l':''));i.style.backgroundImage='url('+tplThumbO(t,o)+')';
     b.append(i,el('span','',t.n));b.setAttribute('aria-pressed',!!isOn(t));b.onclick=()=>pick(t,b);box.append(b)});
 }
-async function useTpl(t,btn){ // a whole new notebook made of this template
+async function useTpl(t,btn){use('book_tpl'); // a whole new notebook made of this template
   if(!ownsTpl(t))return buyTpl(t);
   if(ownBooks()>=LIM().nb){upsell('The free plan includes '+LIM().nb+' notebooks. Upgrade to Pro for unlimited notebooks.');return}
   if(btn){btn.disabled=true;btn.style.opacity=.6}
@@ -7021,7 +7211,7 @@ function renderCats(){
   if(plan!=='pro')add.append(el('span','soon','Pro'));
   add.onclick=()=>addCat();n.append(add);
 }
-async function addCat(b){
+async function addCat(b){use('cat_new');
   if(plan!=='pro'){upsell('Make your own categories with Pro: tabs like Study or Travel, each with its own notebooks, in the order you like.');return}
   if(cats().length>=CAT_MAX){toast('You can have up to '+CAT_MAX+' categories.');return}
   const n=await askName('New category','A short name, like Study or Travel. It becomes a tab above your notebooks.','','Create',24);if(!n)return;
@@ -7063,7 +7253,7 @@ function bookMenu(b,anchor,held){
   const vis=[...$('#grid').querySelectorAll('.cw[data-id]')].map(e=>e.dataset.id),i=vis.indexOf(String(b.id)),q=!!LIB.q.trim();
   const guard=f=>async()=>{if(b.lock&&!await unlockBook(b))return;f()};
   popMenu(anchor,[{h:b.title||'Untitled'},
-    {t:'Open',ic:'open',fn:async()=>{if(!await unlockBook(b))return;showBrowse(b)}},
+    {t:'Open',ic:'open',fn:async()=>{if(!await unlockBook(b))return;use('book_open');showBrowse(b)}},
     {t:'Rename',ic:'pen',dis:isMem(b),fn:guard(()=>renameBook(b))},
     {t:'Tags',ic:'tag',fn:guard(()=>tagDlg(b))},
     {t:'Move to category',ic:'folder',badge:plan!=='pro'&&!cats().length?'Pro':'',fn:()=>moveMenu(b,anchor)},
@@ -7081,7 +7271,7 @@ async function renameBook(b){
   const v=await askName('Rename notebook','',b.title||'','Save',40);if(!v||v===b.title)return;
   const from=b.title;b.title=v;persist();renderShelf();relabel(b,from,v);
 }
-function tagDlg(b){
+function tagDlg(b){use('tags');
   let sel=[...(b.tags||[])],mode='pick',icNew='';const lib=allTags(),tc={...(SHELF.tc||{})},ti={...(SHELF.ti||{})};
   const col=t=>tc[String(t).toLowerCase()]||tagCol(t),ico=t=>ti[String(t).toLowerCase()]||'';
   const used=new Set(lib.map(t=>col(t)));let pick=(TAGP.find(c=>!used.has(c[0]))||TAGP[0])[0]; // a colour no tag has yet
@@ -7255,14 +7445,14 @@ function dragEnd(ev,cancel){
   if(cancel&&!hold){renderShelf();return}
   if(tab){const id=tab.dataset.cat;if(id!==catOf(D.b))moveToCat(D.b,id);else renderShelf();return}
   if(!D.moved){renderShelf();if(hold){const m=$('#grid').querySelector('.cw[data-id="'+String(D.b.id)+'"] .more');if(m)bookMenu(D.b,m,true)}return}
-  applyShelfOrder([...$('#grid').querySelectorAll('.cw[data-id]')].map(x=>x.dataset.id));renderShelf();
+  applyShelfOrder([...$('#grid').querySelectorAll('.cw[data-id]')].map(x=>x.dataset.id));renderShelf();use('reorder');
 }
 function initLib(){
   const q=$('#q'),so=$('#sortb');so.value=LIB.sort;
   const g=$('#grid');g.addEventListener('touchmove',e=>{if(DRAG&&e.cancelable)e.preventDefault()},{passive:false});g.addEventListener('dragstart',e=>e.preventDefault());
-  q.oninput=()=>{LIB.q=q.value;renderShelf()};
+  q.oninput=()=>{if(!LIB.q)use('search');LIB.q=q.value;renderShelf()};
   q.onkeydown=e=>{if(e.key==='Escape'){q.value='';LIB.q='';renderShelf();q.blur()}};
-  so.onchange=()=>{LIB.sort=so.value;saveLib();renderShelf()};
+  so.onchange=()=>{use('sort');LIB.sort=so.value;saveLib();renderShelf()};
   const sync=()=>document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===LIB.view));
   document.querySelectorAll('#vw button').forEach(b=>b.onclick=()=>{LIB.view=b.dataset.v;saveLib();sync();renderShelf()});
   sync();
@@ -7472,7 +7662,7 @@ function shareLost(b){
 function shareStop(code){const S=SHS[code];if(S&&S.un){S.un();S.un=null}}
 function shareListenAll(){Object.keys(SHS).forEach(c=>{if(!GUEST||c!==GUEST._share)shareStop(c)});if(!ACC.user||!ACC.pro)return;data.filter(b=>b.share&&b.share.code).forEach(shareListen)}
 async function freeCode(){let code='';for(let t=0;t<5&&!code;t++){const c=shareCode();try{if(!(await ACC.F.getDoc(shRef(c))).exists())code=c}catch(e){code=c}}return code}
-async function shareStart(b){ // make a live link for this notebook
+async function shareStart(b){use('share_live'); // make a live link for this notebook
   if(!ACC.user||!ACC.pro){upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return null}
   const F=ACC.F,code=await freeCode(),sl=shareSlug(b.title);
   const n=b.pages.length;await F.setDoc(shRef(code),{owner:ACC.user.uid,slug:sl,title:b.title||'Untitled',o:b.o||'p',n,edit:false,on:true,m:{},at:F.serverTimestamp(),upd:F.serverTimestamp()});
@@ -7635,13 +7825,14 @@ function initShare(){
     $('#sh-team').classList.toggle('hidden',g);$('#sh-team').disabled=lv;
     $('#sh-tsub').textContent=lv?'Stop the live link first to share this notebook with people.':isMem(b)?'Shared with you by '+(b.share.by||'its owner')+'. See who’s in it, or leave it.':tm?'On – see who’s in it and invite more people.':'Draw and write in it together with up to 10 people. Everyone needs Foliet Pro.'};
   window.shareCards=cards;
-  $('#bshare').onclick=()=>{$('#shs').textContent='Share “'+(cur.title||'Untitled')+'”.';cards();d.classList.remove('hidden')};
+  const openSh=()=>{if(!cur)return;$('#shs').textContent='Share “'+(cur.title||'Untitled')+'”.';cards();d.classList.remove('hidden')};window.openShareWin=openSh; // ‹ Back in Live link, Shared notebook and Timelapse video comes back here
+  $('#bshare').onclick=openSh;
   $('#shno').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
-  $('#sh-live').onclick=()=>{if(!cur._guest&&!ACC.pro){close();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}close();openLive()};
-  $('#sh-team').onclick=()=>{if(!ACC.pro&&!isMem(cur)){close();upsell(TEAM_PRO);return}close();openTeam(cur)};
+  $('#sh-live').onclick=()=>{if(!cur._guest&&!ACC.pro){close();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}close();openLive(true)};
+  $('#sh-team').onclick=()=>{if(!ACC.pro&&!isMem(cur)){close();upsell(TEAM_PRO);return}close();openTeam(cur,true)};
   // the Live link window
   const llClose=()=>{ll.classList.add('hidden');if(cur&&cur.share)shareProg(cur)};
-  $('#ll-x').onclick=llClose;ll.addEventListener('click',e=>{if(e.target===ll)llClose()});
+  $('#ll-x').onclick=llClose;$('#ll-back').onclick=()=>{llClose();openSh()};ll.addEventListener('click',e=>{if(e.target===ll)llClose()});
   $('#ll-make').onclick=async()=>{const b=cur,t=$('#ll-make');if(!ACC.pro){llClose();upsell('Live links are part of Pro: anyone can look, no account needed, and it updates as you draw.');return}
     t.disabled=true;t.textContent='Making the link…';try{await shareStart(b);liveDraw()}catch(e){console.warn(e);toast('Couldn’t make the link. Check your connection.')}
     t.disabled=false;t.textContent='Make the link'};
@@ -7653,7 +7844,7 @@ function initShare(){
   $('#sh-stop').onclick=async()=>{const b=cur;if(!b||!b.share)return;
     if(!await askYes('Stop sharing?','The link stops working at once for everyone who has it. Your notebook stays as it is – you can make a new link later.','Stop sharing'))return;
     if(!b.share)return;shareEnd(b);liveDraw();toast('The link doesn’t work any more.')};
-  $('#sh-file').onclick=async()=>{
+  $('#sh-file').onclick=async()=>{use('share_file');
     const b=$('#sh-file');b.disabled=true;const sp=b.querySelector('span'),t0=sp.textContent;
     try{
       sp.textContent='Preparing…';const imgs=[];
@@ -7667,7 +7858,7 @@ function initShare(){
 }
 /* The Live link window (Share → Live link): no link yet → what it does + “Make the link”; a link → the link, Copy,
    “People with Foliet Pro can edit it too”, how many pages are online, Open, Stop sharing (asks first). */
-function openLive(){liveDraw();$('#lld').classList.remove('hidden')}
+function openLive(back){$('#ll-back').classList.toggle('hidden',!back);liveDraw();$('#lld').classList.remove('hidden')} // back: opened from Share – ‹ Back returns there
 function liveDraw(){
   const b=cur;if(!b)return;const sh=b.share,g=b._guest;
   $('#ll-off').classList.toggle('hidden',!!sh||!!g);$('#sh-livep').classList.toggle('hidden',!sh&&!g);
@@ -7719,7 +7910,7 @@ async function teamMakeInv(b,key,to,te){
 async function invMine(){try{const F=ACC.F,s=await F.getDocs(F.query(F.collection(ACC.db,'invites'),F.where('fu','==',ACC.user.uid)));return s.docs.map(d=>({k:d.id,...d.data()}))}catch(e){return []}}
 async function invDrop(code){const F=ACC.F;for(const x of await invMine())if(!code||x.code===code)await F.deleteDoc(invRef(x.k)).catch(()=>{})}
 // make a notebook shared: its copy in the cloud + the invitation link; the pages go up in the background
-async function teamStart(b){
+async function teamStart(b){use('share_team');
   if(!ACC.user||!ACC.pro){upsell(TEAM_PRO);return null}
   const F=ACC.F,code=await freeCode(),lk=randKey(),sl=shareSlug(b.title),n=b.pages.length,by=myName();
   await F.setDoc(shRef(code),{owner:ACC.user.uid,slug:sl,title:(b.title||'Untitled').slice(0,80),o:b.o||'p',n,edit:false,on:true,m:{},at:F.serverTimestamp(),upd:F.serverTimestamp(),team:true,by,mem:{},lk});
@@ -7755,7 +7946,7 @@ const TEAM_MSG={bad:'That email address doesn’t look right.',self:'That’s yo
    not shared yet → what it does + “Share this notebook with people”; the owner → the link, invite by email, the people
    (Remove), the invitations still waiting (Cancel), Stop sharing; someone in it → the people, Leave. */
 let TM=null,TMINV=[];
-function openTeam(b){TM=b;TMINV=[];$('#tm-msg').textContent='';$('#tm-msg').className='tm-msg';$('#tm-em').value='';teamDraw();$('#tmd').classList.remove('hidden');
+function openTeam(b,back){TM=b;$('#tm-back').classList.toggle('hidden',!back);TMINV=[];$('#tm-msg').textContent='';$('#tm-msg').className='tm-msg';$('#tm-em').value='';teamDraw();$('#tmd').classList.remove('hidden');
   if(isTeam(b)){const S=shState(b.share.code);if(!S.doc)ACC.F.getDoc(shRef(b.share.code)).then(s=>{if(s.exists()){S.doc=s.data();teamDraw()}}).catch(()=>{});if(!isMem(b))teamPend()}}
 async function teamPend(){const b=TM;if(!b||!isTeam(b))return;TMINV=(await invMine()).filter(v=>v.code===b.share.code&&v.to);if(TM===b)teamDraw()}
 function teamAv(n){const a=el('span','tm-av',(String(n||'?').trim()[0]||'?').toUpperCase());a.style.setProperty('--tc',tagCol(n||'?'));return a}
@@ -7795,7 +7986,7 @@ async function teamLeave(b){
 }
 function initTeam(){
   const d=$('#tmd'),close=()=>{d.classList.add('hidden');TM=null};
-  $('#tm-x').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
+  $('#tm-x').onclick=close;$('#tm-back').onclick=()=>{close();openShareWin()};d.addEventListener('click',e=>{if(e.target===d)close()});
   $('#tm-make').onclick=async()=>{const b=TM,t=$('#tm-make');if(!ACC.pro){close();upsell(TEAM_PRO);return}
     t.disabled=true;t.textContent='Getting it ready…';try{await teamStart(b)}catch(e){console.warn(e);toast('Couldn’t share it. Check your connection.')}
     t.disabled=false;teamDraw();if(window.shareCards)shareCards()};
@@ -8290,7 +8481,7 @@ async function tlMake(S,onProg,stop){
   if(!r){P.reset();r=await tlEncMR(P,C,onProg,stop)}
   r.ms=Math.round(performance.now()-t0);r.sec=P.T.total;return r;
 }
-function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mode: 'page', 'spread' or 'book' – the window offers the others too
+function openTimelapse(i,mode,back){ // i: the page (-1: the notebook is closed); mode: 'page', 'spread' or 'book' – the window offers the others too; back: opened from Share
   const b=cur,d=$('#tld'),pv=$('#tl-pc'),vid=$('#tl-vid'),seg=$('#tl-pages'),np=b.pages.length,pair=i>=0?[i&~1,i|1].filter(j=>j<np):[];
   let S=null,pick='',run=0,stop={v:false},out=null,url=null;
   const st=t=>{$('#tl-st').textContent=t||''},bar=p=>{$('#tl-bar').classList.toggle('hidden',p==null);if(p!=null)$('#tl-bar i').style.width=Math.round(p*100)+'%'};
@@ -8335,12 +8526,12 @@ function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mod
       const name=slug(b.title||'notebook')+(md==='page'?'-page-'+(+j+1):md==='spread'?'-pages-'+(pair[0]+1)+'-'+(pair[1]+1):'')+'-timelapse.'+r.ext;
       out=new File([r.blob],name,{type:r.blob.type});out._ms=r.ms;
       url=URL.createObjectURL(out);vid.src=url;pv.classList.add('hidden');vid.classList.remove('hidden');vid.play().catch(()=>{});
-      st('Your video is ready ('+(r.blob.size/1048576).toFixed(1)+' MB). Post it on TikTok, Instagram Reels or YouTube Shorts.');btns(false,true);
+      use('timelapse');st('Your video is ready ('+(r.blob.size/1048576).toFixed(1)+' MB). Post it on TikTok, Instagram Reels or YouTube Shorts.');btns(false,true);
     }catch(e){if(e&&e.stop)return;console.error(e);bar(null);st('The video couldn’t be made on this device. Please try again.');btns(true,false)}
   };
   $('#tl-share').onclick=async()=>{if(!out)return;try{await navigator.share({files:[out],title:(b.title||'My drawing')+' – timelapse',text:'Made with Foliet Sketchbook'})}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t share it. Save the video instead.')}};
   $('#tl-save').onclick=async()=>{if(out&&await saveFile(out.name,out))toast('Video saved')};
-  $('#tl-x').onclick=close;d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};
+  $('#tl-x').onclick=close;$('#tl-back').classList.toggle('hidden',!back);$('#tl-back').onclick=()=>{close();openShareWin()};d.onclick=e=>{if(e.target===d)close()};d.onkeydown=e=>{if(e.key==='Escape')close()};
   // what to show: a page (the open one, or each of the two open pages), the two pages, or the whole notebook
   const opts=pair.filter(j=>j===i||mode==='spread').map(j=>['page:'+j,'Page '+(j+1)]);
   if(pair.length===2)opts.push(['spread:'+pair[0],'Pages '+(pair[0]+1)+'–'+(pair[1]+1)]);
@@ -8353,7 +8544,7 @@ function openTimelapse(i,mode){ // i: the page (-1: the notebook is closed); mod
 }
 function initTimelapse(){
   $('#tlb').onclick=async()=>{if(pi<0||!cur||cur._guest)return;endFloat();closeSheet();await savesDone();openTimelapse(pi,'page')};
-  $('#sh-tl').onclick=()=>{$('#shd').classList.add('hidden');openTimelapse(cs<0||!cur.pages.length?-1:L(cs),cs<0?'book':'spread')}; // a closed notebook: the whole of it
+  $('#sh-tl').onclick=()=>{$('#shd').classList.add('hidden');openTimelapse(cs<0||!cur.pages.length?-1:L(cs),cs<0?'book':'spread',true)}; // a closed notebook: the whole of it
 }
 function initExport(){
   const d=$('#xd'),close=()=>d.classList.add('hidden');
@@ -8367,7 +8558,7 @@ function initExport(){
   };
   $('#xno').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});
   const busy=(b,t)=>{document.querySelectorAll('.xo').forEach(x=>x.disabled=!!b);$('#xs').textContent=t};
-  $('#x-pdf').onclick=async()=>{
+  $('#x-pdf').onclick=async()=>{use('export_pdf');
     busy(1,'Preparing your PDF…');
     try{
       const cvs=[await renderExport('c')];for(let i=0;i<cur.pages.length;i++)cvs.push(await renderExport(i));
@@ -8375,7 +8566,7 @@ function initExport(){
       busy(0,ok?'Done.':'Save your work outside the app.');if(ok)close();
     }catch(e){console.error(e);busy(0,'Export failed. Please try again.')}
   };
-  $('#x-img').onclick=async()=>{
+  $('#x-img').onclick=async()=>{use('export_png');
     busy(1,'Preparing your images…');
     try{
       const vis=JSON.parse(d.dataset.vis||'[]');let ok=true;

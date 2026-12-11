@@ -14,7 +14,8 @@ const SITE=path.join(__dirname,'..');
 const DB='http://127.0.0.1:8080/v1/projects/sketchbook-b1de1/databases/(default)/documents';
 const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.json':'application/json'};
-const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});return true};
+const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});await answerSetup(p);return true};
+const answerSetup=async(p,st='0')=>{try{await p.waitForSelector('#setup',{timeout:5000})}catch(e){return false}await p.click('#setup .su-yn [data-v="'+st+'"]');await p.click('#su-go');await p.waitForSelector('#setup',{state:'detached'});return true}; // the first-run window (theme, font, usage statistics)
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 (async()=>{
   const srv=require('http').createServer((q,res)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname);if(!u.startsWith('/Sketchbook/')){res.writeHead(404);return res.end()}
@@ -111,9 +112,9 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   ok(await A.evaluate(()=>!$('#lsheet').classList.contains('hidden')),'Layers opens from the top');
   await A.click('#lsx');
   await A.click('#eye');await A.waitForTimeout(200);
-  ok(await A.evaluate(()=>!!$('#tools').offsetParent&&!$('#tools [aria-pressed="true"]')&&!!$('#plus').offsetParent&&!!$('#o-done').offsetParent&&/Tap an object|Nothing here/.test($('#ohint').textContent)),'view and arrange: the tools stay on screen (none in use), with + and Done, and a hint');
-  await A.click('#o-done');await A.waitForTimeout(200);
-  ok(await A.evaluate(()=>!view&&!!$('#tools [aria-pressed="true"]')&&!$('#o-done').offsetParent),'… Done goes back to drawing');
+  ok(await A.evaluate(()=>view&&$('#eye').closest('#dock')&&$('#eye').getAttribute('aria-pressed')==='true'&&!!$('#tools').offsetParent&&!$('#tools [aria-pressed="true"]')&&!!$('#plus').offsetParent&&!$('#obar').offsetParent&&!$('#ed>.bar:not(.bot) #eye')),'view and arrange: the view button is in the dock (pressed), the tools stay on screen (none in use), and no row with a hint and Done shows up');
+  await A.click('#eye');await A.waitForTimeout(200);
+  ok(await A.evaluate(()=>!view&&!!$('#tools [aria-pressed="true"]')&&$('#eye').getAttribute('aria-pressed')==='false'&&!$('#o-done').offsetParent),'… the view button again goes back to drawing');
   // after adding a sticker (or a label, a photo…) the app arranges it: the tools are still there, and a tap on one goes back to drawing
   await A.click('#plus');await A.click('#stabs [data-p="stick"]');await A.waitForTimeout(300);await A.click('#spane .eg.st button');await A.waitForTimeout(700);
   ok(await A.evaluate(()=>view&&!!$('#tools').offsetParent&&!!$('#plus').offsetParent),'after adding a sticker: it can be moved, and the tools are still on screen');

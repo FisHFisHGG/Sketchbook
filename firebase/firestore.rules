@@ -416,6 +416,34 @@ service cloud.firestore {
       match /prices/{pid} { allow read: if true; }
     }
 
+    // Usage statistics (Update 28) – only with consent: consent/{uid} = {stats, at, v}; use/{YYYY-MM_uid} = counts for a month (no content)
+    match /consent/{uid} {
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['stats', 'at', 'v'])
+        && request.resource.data.stats is bool && request.resource.data.at == request.time;
+    }
+    function statsOn() {
+      return exists(/databases/$(database)/documents/consent/$(request.auth.uid))
+        && get(/databases/$(database)/documents/consent/$(request.auth.uid)).data.stats == true;
+    }
+    function useOk(id, d) {
+      return d.keys().hasOnly(['uid', 'ym', 'f', 'm', 'n', 'd', 'h', 'w', 'dev', 'exp', 'at'])
+        && d.uid == request.auth.uid && d.ym is string && d.ym.matches('^[0-9]{4}-[0-9]{2}$')
+        && id == d.ym + '_' + request.auth.uid && d.at == request.time
+        && d.f is map && d.f.size() <= 150 && d.h is map && d.h.size() <= 24 && d.d is map && d.d.size() <= 31 && d.w is map && d.w.size() <= 7
+        && d.m is number && d.m >= 0 && d.m <= 50000 && d.n is number && d.n >= 0 && d.n <= 20000
+        && d.dev in ['phone', 'tablet', 'computer'] && d.exp is timestamp;
+    }
+    match /use/{id} {
+      allow get: if isAdmin() || (signedIn() && id.split('_')[1] == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if signedIn() && statsOn() && useOk(id, request.resource.data);
+    }
+
     match /survey/{uid} {
       allow get: if owner(uid) || isAdmin();
       allow list: if isAdmin();
