@@ -27,14 +27,14 @@
  {"@type":"WebApplication","name":"Foliet Sketchbook","alternateName":"Foliet","url":"https://fishfishgg.github.io/Sketchbook/app/","image":"https://fishfishgg.github.io/Sketchbook/og.png",
   "description":"A digital sketchbook and notebook in your browser: draw, write and plan on paper-like pages you turn by hand.",
   "applicationCategory":"DesignApplication","operatingSystem":"Any (web browser), Android, iOS, Windows, macOS","browserRequirements":"Requires a modern browser",
-  "featureList":["Pen, pencil, brush, marker, highlighter, shapes and fill","Text in 8 fonts, stickers and sticky notes","Blank, lined, grid and dot pages","Lock notebooks with a PIN or password","Fingerprint unlock on Android","Works offline","Light and dark theme","PDF import and export (Pro)","Class notes with photos on the page","Read and annotate books and textbooks (PDF, Pro)","Live share links that open as a 3D book, no account needed (Pro)","Cloud sync across devices (Pro)"],
+  "featureList":["Pen, pencil, brush, marker, highlighter, shapes and fill","Text in 8 fonts, stickers and sticky notes","Blank, lined, grid and dot pages","Lock notebooks with a PIN or password","Fingerprint unlock on Android","Works offline","Light, dark and AMOLED black themes","PDF import and export (Pro)","Class notes with photos on the page","Read and annotate books and textbooks (PDF, Pro)","Live share links that open as a 3D book, no account needed (Pro)","Cloud sync across devices (Pro)"],
   "offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR"},
             {"@type":"Offer","name":"Pro monthly","price":"4.99","priceCurrency":"EUR"},
             {"@type":"Offer","name":"Pro yearly","price":"29.99","priceCurrency":"EUR"}]}
 ]}
 </script>
 <meta name="theme-color" content="#e4e9e6">
-<script>try{var t=(JSON.parse(localStorage.getItem('sb-set')||'{}').theme)||'auto';if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var t=(JSON.parse(localStorage.getItem('sb-set')||'{}').theme)||'auto',r=document.documentElement;if(t==='amoled'){r.setAttribute('data-theme','dark');r.setAttribute('data-amoled','')}else if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="icon" href="app/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="app/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="app/icon-192.png">
@@ -57,6 +57,7 @@
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11181b;--ink:#e9efed;--muted:#9fb0b7;--line:#2b3940;--sh:rgba(0,0,0,.6)}}
 :root[data-theme="dark"]{--bg:#11181b;--ink:#e9efed;--muted:#9fb0b7;--line:#2b3940;--sh:rgba(0,0,0,.6)}
+:root[data-theme="dark"][data-amoled]{--bg:#000;--line:#2b3133;--sh:rgba(0,0,0,.9)} /* AMOLED black, chosen in the app: a pure black page */
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -774,11 +775,11 @@ const R=document.documentElement,mq=window.matchMedia?matchMedia('(prefers-color
 const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
       MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>';
 function readSet(){try{return JSON.parse(localStorage.getItem('sb-set')||'{}')}catch(e){return {}}}
-function themeNow(){const t=readSet().theme||'auto';return t==='auto'?(mq&&mq.matches?'dark':'light'):t}
-function paintTheme(){const t=readSet().theme||'auto';if(t==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',t);
+function themeNow(){const t=readSet().theme||'auto';return t==='auto'?(mq&&mq.matches?'dark':'light'):t==='amoled'?'dark':t}
+function paintTheme(){const t=readSet().theme||'auto',th=t==='amoled'?'dark':t;if(th==='auto')R.removeAttribute('data-theme');else R.setAttribute('data-theme',th);R.toggleAttribute('data-amoled',t==='amoled');
   const d=themeNow()==='dark',b=$('#themeb');b.innerHTML=d?SUN:MOON;b.title=d?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(R).getPropertyValue('--bg').trim()||'#e4e9e6'}
-$('#themeb').onclick=()=>{const want=themeNow()==='dark'?'light':'dark',sys=mq&&mq.matches?'dark':'light',st=readSet();st.theme=want===sys?'auto':want;try{localStorage.setItem('sb-set',JSON.stringify(st))}catch(e){}paintTheme()};
+$('#themeb').onclick=()=>{const want=themeNow()==='dark'?'light':(readSet().dk==='amoled'?'amoled':'dark'),sys=mq&&mq.matches?'dark':'light',st=readSet();st.theme=want===sys?'auto':want;try{localStorage.setItem('sb-set',JSON.stringify(st))}catch(e){}paintTheme()};
 if(mq&&mq.addEventListener)mq.addEventListener('change',paintTheme);
 paintTheme();
 const scue=$('#scue');if(scue)addEventListener('scroll',()=>scue.classList.toggle('gone',scrollY>60),{passive:true});

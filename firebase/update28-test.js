@@ -39,7 +39,7 @@ const mapOf=o=>({mapValue:{fields:Object.fromEntries(Object.entries(o).map(([k,v
   const w=await A.evaluate(()=>{const s=$('#setup');return {t:s.querySelector('h2').textContent,theme:[...s.querySelectorAll('[aria-label="Theme"] .su-opt')].map(x=>x.dataset.v),
     font:[...s.querySelectorAll('[aria-label="Font"] .su-opt')].map(x=>x.dataset.v),yn:[...s.querySelectorAll('.su-yn button')].map(x=>x.getAttribute('aria-checked')),go:$('#su-go').disabled,
     priv:!!s.querySelector('a[href="../privacy.html#stats"]'),modal:s.getAttribute('aria-modal')==='true',x:!!s.querySelector('[aria-label="Close"],.x')}});
-  ok(w.t==='Make Foliet yours'&&w.theme.join()==='auto,light,dark'&&w.font.join()==='default,hand'&&w.modal&&!w.x,'a new account, after the survey: “Make Foliet yours” – Theme Auto / Light / Dark, Font Default / Handwritten, no ✕');
+  ok(w.t==='Make Foliet yours'&&w.theme.join()==='auto,light,dark,amoled'&&w.font.join()==='default,hand'&&w.modal&&!w.x,'a new account, after the survey: “Make Foliet yours” – Theme Auto / Light / Dark / AMOLED, Font Default / Handwritten, no ✕');
   ok(w.yn.join()==='false,false'&&w.go&&w.priv,'usage statistics: Yes / No with nothing chosen for you, Continue off until you choose, a link to the Privacy Policy');
   await A.keyboard.press('Escape');await A.mouse.click(4,4);await A.waitForTimeout(300);
   ok(await A.evaluate(()=>!!$('#setup')),'Escape and a tap beside it don’t close it');
