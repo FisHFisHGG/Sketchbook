@@ -195,7 +195,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   await admin('customers/'+uid+'/payments/pi_store',{fields:{status:{stringValue:'succeeded'},amount:{integerValue:'99'},amount_received:{integerValue:'99'},currency:{stringValue:'eur'},created:{integerValue:String(nowS)}}});
   await A.evaluate(()=>{showBrowse(data[0]);$('#bclose').click()});await A.waitForTimeout(300);
   await A.click('#menub');await A.click('#madm');await A.waitForSelector('.acats',{timeout:15000});
-  ok(await A.evaluate(()=>[...document.querySelectorAll('.acats button')].map(b=>b.textContent).join('|')==='Overview|Money & profit|Accounts|Who uses it|Found us|Feedback|Codes & discounts|Pro members|Store|Find an account'),'admin: a bar of categories');
+  ok(await A.evaluate(()=>[...document.querySelectorAll('.acats button')].map(b=>b.textContent).join('|')==='Overview|Money & profit|Accounts|Who uses it|Found us|Behaviour|Feedback|Codes & discounts|Pro members|Store|Find an account'),'admin: a bar of categories');
   ok(await A.evaluate(()=>[...document.querySelectorAll('#adm-body .asec')].filter(s=>!s.hidden).map(s=>s.dataset.s).join()==='ov'),'… only one category is shown at a time (Overview first)');
   await A.click('.acats >> text=Money & profit');await A.waitForTimeout(200);
   ok(await A.evaluate(()=>[...document.querySelectorAll('#adm-body .asec')].filter(s=>!s.hidden).map(s=>s.dataset.s).join()==='money'&&$('.acats button[aria-pressed="true"]').textContent==='Money & profit'),'tapping "Money & profit" shows only that');
