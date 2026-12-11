@@ -167,8 +167,10 @@ const SHOTS=process.env.SHOTS||'';
     const [fp]=await Promise.all([P.waitForEvent('filechooser',{timeout:4000}),P.tap('#pdfb')]);await fp.setFiles(pdfPath);await P.waitForSelector('#pi-grid .pd-pg',{timeout:15000});
     await P.tap('#pi-go');await P.waitForSelector('#rdy',{timeout:10000});await P.waitForTimeout(700);
     const g=await P.evaluate(()=>{const c=$('#rdy .rdy-sq').getBoundingClientRect(),a=[...document.querySelectorAll('#rdy .rdy-pdf .rdy-pg')].map(e=>e.getBoundingClientRect());
-      return {n:a.length,inside:a.every(r=>r.left>=c.left&&r.right<=c.right&&r.width>=60),hs:document.documentElement.scrollWidth<=innerWidth}});
-    ok(g.n===3&&g.inside&&g.hs,'phone '+wd+' px: the PDF window – the cover and both pages fit side by side ('+JSON.stringify(g)+')');
+      const ok=$('#rdy .rdy-ok').getBoundingClientRect(),lb=[...document.querySelectorAll('#rdy .rdy-pdf small')].map(e=>e.getBoundingClientRect()),x=$('#rdy .fbn-x').getBoundingClientRect();
+      return {n:a.length,inside:a.every(r=>r.left>=c.left&&r.right<=c.right&&r.width>=60),hs:document.documentElement.scrollWidth<=innerWidth,
+        chip:lb.every(r=>ok.top>=r.bottom-1),x:a.every(r=>r.top>=x.bottom||r.right<=x.left)}});
+    ok(g.n===3&&g.inside&&g.hs&&g.chip&&g.x,'phone '+wd+' px: the PDF window – the cover and both pages fit side by side, below the ✕, the green chip under their labels ('+JSON.stringify(g)+')');
     if(wd===360)await shot(P,'wall-pdf-phone');
     await P.tap('#rdy-no');await P.waitForTimeout(300);
     ok(!P.errs.length,'no errors ('+P.errs.join(' | ')+')');
