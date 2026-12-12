@@ -17,6 +17,7 @@ rules_version = '2';
 //                        pm: the same for friends who pay for Pro, c1/c2: when the rewards were given (3 → 1 month, 10 → 1 year),
 //                        s1/s2: given to a Stripe subscriber – to take off in Stripe (a1/a2: done, set by an admin), at}
 // refs/{uid}             who invited this account: {by, code, n, at} + {paid, sub, pa} once they pay for Pro (after the free week)
+// refsub/{sub}           a Stripe subscription that already counted for an invite: {at} – each subscription counts once
 // shares/{code}         a live link: {owner, slug, title, o, n, edit, on, m}; shares/{code}/r/{rec} = its pages (+ pictures)
 //                        a shared notebook too, with team:true, by (the owner's name), mem {uid: name} (max. 10), lk (link key):
 //                        only the owner and the people in it can open it; they need Pro to change it
@@ -120,9 +121,10 @@ service cloud.firestore {
       return b.diff(a).affectedKeys().hasOnly(['c1', 'c2', 's1', 's2'])
         && (b.get('c1', null) == a.get('c1', null) || (a.get('c1', null) == null && b.c1 == request.time && a.pm.size() >= 3))
         && (b.get('c2', null) == a.get('c2', null) || (a.get('c2', null) == null && b.c2 == request.time && a.pm.size() >= 10))
-        && (b.get('s1', null) == a.get('s1', null) || (b.s1 == true && b.get('c1', null) == request.time))
-        && (b.get('s2', null) == a.get('s2', null) || (b.s2 == true && b.get('c2', null) == request.time));
+        && (b.get('s1', null) == a.get('s1', null) || (b.s1 == true && b.get('c1', null) == request.time && stripePro()))
+        && (b.get('s2', null) == a.get('s2', null) || (b.s2 == true && b.get('c2', null) == request.time && stripePro()));
     }
+    function stripePro() { return request.auth.token.get('stripeRole', '') == 'pro'; } // pays with a Stripe subscription
     function refAdd(f) { // one key added to the map f: this person's hashed id (only once, nothing else changes)
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f])
         && !(meHash() in resource.data[f]) && resource.data[f].size() < 2000
@@ -154,6 +156,7 @@ service cloud.firestore {
         && a.get('paid', false) == false && b.paid == true && b.pa == request.time
         && b.sub is string && b.sub.size() > 0 && b.sub.size() < 120
         && get(/databases/$(database)/documents/customers/$(uid)/subscriptions/$(b.sub)).data.status == 'active'
+        && !exists(/databases/$(database)/documents/refsub/$(b.sub)) && existsAfter(/databases/$(database)/documents/refsub/$(b.sub))
         && meHash() in getAfter(rsPath(a.by)).data.pm;
     }
     // a template code being redeemed in this same write (owned + codes + redeem together)
@@ -331,6 +334,12 @@ service cloud.firestore {
       allow create: if owner(uid) && validRefJoin(uid);
       allow update: if owner(uid) && validRefPaid(uid);
       allow delete: if owner(uid) || isAdmin();
+    }
+
+    match /refsub/{sub} { // a subscription that already counted for an invite: one payment counts once, for one person
+      allow get, list, update, delete: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/refs/$(request.auth.uid)).data.get('sub', '') == sub;
     }
 
     match /codes/{code} {

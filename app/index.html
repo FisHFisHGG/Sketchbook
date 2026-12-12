@@ -397,8 +397,35 @@ body:has(#refd) #lockd{z-index:74}body:has(#refd) #sv{z-index:78}#refd{position:
 .ref-make{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.ref-lab{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;font-weight:600;font-size:.92em}.ref-lab .lk-in{width:100%;box-sizing:border-box}
 .ref-link{width:100%}.ref-link .lk-in{flex:1;min-width:0;font-size:.86em}
 .ref-nm{margin:2px 0 0;font-size:.9em}.ref-nm .alink{display:inline;margin:0 0 0 4px;padding:0;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ref-fine{max-width:40ch}
-.ref-av{position:relative;width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--bar);display:grid;place-items:center;font-size:2.2em;margin-bottom:2px}.ref-av b{font-weight:800}.ref-av i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:.62em}
-.ref-plans{display:grid;gap:8px;width:min(320px,100%)}#offer .ref-plans .btn{width:100%;font-size:1em}
+#refinv{position:fixed;inset:0;z-index:76;background:rgba(3,6,12,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;animation:fbnf .25s ease;color-scheme:dark}
+#refinv .ri{position:relative;box-sizing:border-box;width:min(540px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border-radius:32px;background:radial-gradient(120% 55% at 50% 0%,#2b416f 0%,#151e31 52%,#0c111b 100%);color:#f3efe6;box-shadow:0 34px 100px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09);padding:22px 28px 0;text-align:center;animation:riup .5s cubic-bezier(.2,.9,.25,1)}
+.ri-grab{display:none}.ri-x{position:absolute;top:14px;right:14px;z-index:1;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:1em;cursor:pointer;display:grid;place-items:center}.ri-x:hover{background:rgba(255,255,255,.18)}
+.ri-art svg{display:block;width:min(250px,70%);height:auto;margin:0 auto}.ri-book{animation:rifloat 5s ease-in-out infinite}.ri-tagc{animation:riswing 5s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 0}
+.ri-sp{animation:ritw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.ri-sp:nth-of-type(2){animation-delay:.7s}.ri-sp:nth-of-type(3){animation-delay:1.3s}.ri-sp:nth-of-type(4){animation-delay:1.9s}
+@keyframes rifloat{50%{transform:translateY(-5px)}}@keyframes riswing{50%{transform:rotate(-5deg)}}@keyframes ritw{50%{opacity:.2;transform:scale(.55)}}@keyframes riup{from{opacity:0;transform:translateY(36px) scale(.98)}}
+.ri-from{display:inline-flex;align-items:center;gap:8px;max-width:100%;box-sizing:border-box;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(255,214,110,.12);border:1px solid rgba(255,214,110,.36);color:#ffe3a1;font-weight:700;font-size:.9em}.ri-from span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri-av{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ffe390,#eca22a);color:#2a1c03;font-weight:800;font-size:.85em}
+#refinv h2{margin:12px 0 6px;font-size:clamp(1.75em,6.6vw,2.35em);line-height:1.08;font-weight:800;letter-spacing:-.015em;color:#fff}
+.ri-sub{margin:0 0 18px;font-size:1.08em;opacity:.88}.ri-sub b{color:#fff}.ri-nw{white-space:nowrap}
+.ri-plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 14px}
+.ri-plan{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:left;padding:15px 14px 12px;border-radius:18px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.ri-plan b{font-size:1em}.ri-plan .ri-pr{font-weight:700;color:#fff;font-size:1.02em}.ri-plan small{opacity:.62;font-size:.8em}
+.ri-plan::after{content:'';position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.32);box-sizing:border-box}
+.ri-plan[aria-checked="true"]{border-color:#ffcf5c;background:rgba(255,207,92,.09);box-shadow:0 0 0 3px rgba(255,207,92,.16)}.ri-plan[aria-checked="true"]::after{border:5px solid #ffcf5c}
+.ri-plan .ri-save{position:absolute;top:-10px;left:12px;padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#ffe390,#eca22a);color:#2a1c03;font-size:.72em;font-weight:800}
+.ri-how{border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px 18px 2px;margin:0 0 14px;text-align:left;background:rgba(255,255,255,.025)}.ri-how h3{margin:0 0 14px;font-size:.9em;font-weight:600;opacity:.62}
+.ri-step{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding-bottom:16px}.ri-step:not(:last-child)::before{content:'';position:absolute;left:15px;top:36px;bottom:2px;border-left:2px dashed rgba(255,255,255,.22)}
+.ri-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,207,92,.15);color:#ffcf5c}.ri-ic svg{width:18px;height:18px}.ri-step.end .ri-ic{background:rgba(120,224,160,.15);color:#7fe3a5}
+.ri-step b{display:block;color:#fff;padding-top:5px}.ri-step p{margin:2px 0 0;line-height:1.4;opacity:.8}
+.ri-feats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 18px}.ri-feats span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);font-size:.8em;opacity:.9}
+.ri-go{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe390,#f0a52b);color:#2a1c03;font:inherit;font-weight:800;font-size:1.15em;cursor:pointer;box-shadow:0 12px 32px rgba(240,165,43,.32),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .12s,filter .15s}.ri-go:hover{filter:brightness(1.05)}.ri-go:active{transform:scale(.985)}.ri-go:disabled{opacity:.6}
+#refinv :is(.ri-go,.ri-plan,.ri-x,.ri-later):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ri-foot{position:sticky;bottom:0;z-index:2;margin:0 -28px;padding:16px 28px 14px;background:linear-gradient(180deg,rgba(12,17,27,0),#0c111b 24px);border-radius:0 0 32px 32px}
+.ri-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 10px;margin-top:6px}.ri-fine{font-size:.82em;opacity:.62}.ri-msg{margin:8px 0 0;font-size:.9em;line-height:1.4;color:#ffe3a1}.ri-msg:empty{display:none}
+.ri-later{padding:8px 10px;border:0;background:none;color:inherit;font:inherit;font-size:.9em;opacity:.8;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:560px){#refinv{place-items:end center;padding:0}#refinv .ri{width:100%;border-radius:28px 28px 0 0;max-height:94dvh;padding:10px 20px 0}.ri-foot{margin:0 -20px;padding:14px 20px calc(8px + env(safe-area-inset-bottom,0px));border-radius:0}.ri-grab{display:block;width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:2px auto 6px}.ri-x{top:12px;right:12px}.ri-art svg{width:min(220px,62%)}}
+@media (max-width:380px){.ri-plan{padding:14px 11px 11px}.ri-plan::after{top:12px;right:10px}.ri-how{padding:14px 14px 0}.ri-feats span{font-size:.76em}}
+@media (prefers-reduced-motion:reduce){#refinv,#refinv .ri,.ri-book,.ri-sp,.ri-tagc{animation:none}}
 .acc-ref{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);margin:0 0 12px;text-align:left;line-height:1.4}.acc-rg{font-size:1.4em;line-height:1}
 #upref{display:flex;flex-direction:column;gap:2px;margin:8px 0 6px;padding:10px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}#upref.hidden{display:none}#upref span{font-size:.88em;opacity:.85}
 .upinv{display:block;margin:10px auto 0}.aref-h{margin:22px 0 8px;font-size:1.05em}.upinv.hidden{display:none}.mi-pro{margin-left:auto;font-size:.72em;font-weight:700;color:var(--accent);white-space:nowrap}
@@ -4425,7 +4452,7 @@ async function accUser(u){
   if(ACC.unOff){ACC.unOff();ACC.unOff=null}OFFER=null;invWatch(null);
   syncStop();
   const had=ACC.user;ACC.user=u||null;ACC.owned=new Set();ACC.claimPro=false;ACC.docPro=false;ACC.proDoc=null;ACC.proSeen=false;ACC.tokP=null;
-  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0;DISC=u?discLocal():null;DISC_AT=0;Object.assign(REF,{me:null,meAt:0,inb:null,inAt:0,had:null,busy:false}); // proOff: offline, the last answer from the server about Pro
+  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0;DISC=u?discLocal():null;DISC_AT=0;if(!(had&&u&&had.uid===u.uid))Object.assign(REF,{me:null,meAt:0,inb:null,inAt:0,had:null,busy:false,run:null}); // proOff: offline, the last answer from the server about Pro
   const boot=BOOT.on&&!BOOT.acct;BOOT.acct=true;
   if(u){if(boot)bootStep('lib','run');await openLibrary(u.uid);hideGate();if(boot)setTimeout(bootLib,0);
     const pq=new URLSearchParams(location.search).get('pro');if(pq){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]pro=[^&]*/,'').replace(/^&/,'?'))}catch(e){}proReady().then(()=>{if(ACC.user!==u)return;if(ACC.pro)openPro(pq==='cancelled'?'cancelled':'');else if(pq==='buy')whenFree(()=>{if(ACC.user===u&&!ACC.pro)upsell('')})})} // ?pro=buy: the landing page's “Use your discount”
@@ -4451,6 +4478,7 @@ async function accUser(u){
     loadShop(Date.now()-(+lsGet('sb-shopt')||0)>6*36e5); // things added to the store from the admin panel
     stkLoad();stkSync(); // the streak: today counts
     refLoad(u); // Invite friends: a link opened before signing in, a friend's payment, rewards
+    proReady().then(()=>{if(refMe(u))trialRemind(u)}); // a free week that ends soon: a reminder
   }
   else{stkPaint();STATS.on=false;STATS.uid='';STATS.b=null}
   setPro();
@@ -5578,7 +5606,8 @@ function checkIntro(){
    with the days in pro/{you} in the same write; a Stripe subscriber gets the time taken off in Stripe, by an admin).
    Reads: once per account (refs, refstat), then only while there is something to wait for (sb-ref:<uid>). */
 const REF_TRIAL=7,REF_L=[{n:3,d:30,t:'1 month',k:'c1',s:'s1'},{n:10,d:365,t:'1 year',k:'c2',s:'s2'}];
-const REF={me:null,meAt:0,inb:null,inAt:0,had:null,peek:null,busy:false};
+const REF={me:null,meAt:0,inb:null,inAt:0,had:null,peek:null,busy:false,run:null};
+const refMe=u=>!!(u&&ACC.user&&ACC.user.uid===u.uid); // the same account (sign-in can run twice for it, with a new user object)
 const refURL=c=>location.origin+siteRoot()+'app/?ref='+c;
 const refPaying=m=>m?Object.keys(m.pm||{}).length:0,refJoined=m=>m?Object.keys(m.jm||{}).length:0;
 async function sha256hex(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -5595,56 +5624,62 @@ async function refPeek(){ // the sign-in screen: “Ana invited you”
 function refLS(u){try{return JSON.parse(lsGet('sb-ref:'+u.uid)||'{}')||{}}catch(e){return {}}}
 function refLSset(u,o){lsSet('sb-ref:'+u.uid,JSON.stringify({...refLS(u),...o}))}
 async function refInbox(u){ // refs/{me}: who invited me (undefined: no answer)
-  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'refs',u.uid));if(ACC.user!==u)return undefined;REF.inb=s.exists()?s.data():null;REF.inAt=Date.now();return REF.inb}catch(e){return undefined}
+  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'refs',u.uid));if(!refMe(u))return undefined;REF.inb=s.exists()?s.data():null;REF.inAt=Date.now();return REF.inb}catch(e){return undefined}
 }
 async function refHad(u){ // did this account ever have a Stripe subscription? Then the free week isn't for it
   if(REF.had!==null)return REF.had;
-  try{const s=await ACC.F.getDocs(ACC.F.collection(ACC.db,'customers',u.uid,'subscriptions'));if(ACC.user===u)REF.had=!s.empty}catch(e){}
+  try{const s=await ACC.F.getDocs(ACC.F.collection(ACC.db,'customers',u.uid,'subscriptions'));if(refMe(u))REF.had=!s.empty}catch(e){}
   return REF.had;
 }
 const refTrial=()=>!!(REF.inb&&!REF.inb.paid&&ACC.user&&!ACC.pro&&REF.had===false); // the 7 free days still wait for this account
-async function refLoad(u){ // after signing in: an invite link opened before, my first payment (counts for my friend), my rewards
-  await proReady();if(ACC.user!==u||!ACC.F||!navigator.onLine)return;
+function refLoad(u){ // one at a time per account
+  if(REF.run&&REF.run.uid===u.uid)return REF.run.p;
+  const p=refLoad1(u).catch(e=>console.warn('ref',e)).finally(()=>{if(REF.run&&REF.run.p===p)REF.run=null});REF.run={uid:u.uid,p};return p;
+}
+async function refLoad1(u){ // after signing in: an invite link opened before, my first payment (counts for my friend), my rewards
+  await proReady();if(!refMe(u)||!ACC.F||!navigator.onLine)return;
   const v=refIn(),L=refLS(u);
   if(v||L.i===undefined||L.i===1){ // i: 0 = not invited, 1 = invited, 2 = invited and paid
     const inb=await refInbox(u);if(inb===undefined)return;
     refLSset(u,{i:inb?(inb.paid?2:1):0});
     if((v&&!inb)||(inb&&!inb.paid))await refHad(u);
-    if(ACC.user!==u)return;
+    if(!refMe(u))return;
     if(v&&!inb)await refJoin(u,v);else if(v){lsSet('sb-refin','');if(inb.code!==v.c)toast('You were already invited by '+inb.n+'.')}
     if(REF.inb&&!REF.inb.paid&&ACC.claimPro)await refPaid(u);
   }
   if(L.k===undefined||L.k||Date.now()-(L.t||0)>7*DAY){ // k: my invite code ('' = none yet – looked again once a week)
-    const m=await refMine(u,true);if(ACC.user!==u||m===undefined)return;refLSset(u,{k:m?m.k:'',t:Date.now()});if(m)refClaim(u);
+    const m=await refMine(u,true);if(!refMe(u)||m===undefined)return;refLSset(u,{k:m?m.k:'',t:Date.now()});if(m)refClaim(u);
   }
 }
 async function refJoin(u,v){
   const F=ACC.F,db=ACC.db;let rc=null;
-  try{const s=await F.getDoc(F.doc(db,'refcodes',v.c));rc=s.exists()?s.data():null}catch(e){return}
-  if(ACC.user!==u)return;lsSet('sb-refin','');
-  if(!rc){toast('This invite link doesn’t work any more.');return}
-  if(rc.u===u.uid){toast('That’s your own invite link – send it to your friends.');return}
-  if(ACC.pro){toast(rc.n+' invited you – you already have Pro.');return}
-  if(REF.had){toast(rc.n+' invited you – the 7 free days are for people who never had Pro.');return}
-  try{
-    const b=F.writeBatch(db),d={by:rc.u,code:v.c,n:rc.n,at:F.serverTimestamp()};
-    b.set(F.doc(db,'refs',u.uid),d);b.update(F.doc(db,'refstat',rc.u),{['jm.'+await sha256hex(u.uid)]:true});await b.commit();
-    REF.inb={...d,at:new Date()};REF.inAt=Date.now();refLSset(u,{i:1});use('ref_join');
-    afterFirst(u,()=>{if(ACC.user===u&&refTrial())refInvited()}); // after the first-run windows
-  }catch(e){console.warn('ref join',e)}
+  try{const s=await F.getDoc(F.doc(db,'refcodes',v.c));rc=s.exists()?s.data():null}catch(e){return} // offline: the link waits for the next time
+  if(!refMe(u))return;
+  const done=t=>{lsSet('sb-refin','');if(t)toast(t)}; // the link is used up (joined, or it can't be)
+  if(!rc)return done('This invite link doesn’t work any more.');
+  if(rc.u===u.uid)return done('That’s your own invite link – send it to your friends.');
+  if(ACC.pro)return done(rc.n+' invited you – you already have Pro.');
+  if(REF.had)return done(rc.n+' invited you – the 7 free days are for people who never had Pro.');
+  const d={by:rc.u,code:v.c,n:rc.n,at:F.serverTimestamp()};
+  try{const b=F.writeBatch(db);b.set(F.doc(db,'refs',u.uid),d);b.update(F.doc(db,'refstat',rc.u),{['jm.'+await sha256hex(u.uid)]:true});await b.commit()}
+  catch(e){const inb=await refInbox(u);if(!inb||inb.by!==rc.u){console.warn('ref join',e);return}} // already joined (another tab): fine
+  if(!refMe(u))return;done('');
+  REF.inb={...d,at:new Date()};REF.inAt=Date.now();refLSset(u,{i:1});use('ref_join');
+  afterFirst(u,()=>{if(refMe(u)&&refTrial())refInvited()}); // after the first-run windows
 }
 async function refPaid(u){ // my first real payment for Pro (after the free week): it counts for the friend who invited me
   const F=ACC.F,db=ACC.db;let sub=null;
   try{const s=await F.getDocs(F.collection(db,'customers',u.uid,'subscriptions'));sub=s.docs.find(d=>d.data().status==='active')}catch(e){return}
-  if(!sub||ACC.user!==u||!REF.inb||REF.inb.paid)return;
+  if(!sub||!refMe(u)||!REF.inb||REF.inb.paid)return;
   try{const b=F.writeBatch(db);b.update(F.doc(db,'refs',u.uid),{paid:true,sub:sub.id,pa:F.serverTimestamp()});
-    b.update(F.doc(db,'refstat',REF.inb.by),{['pm.'+await sha256hex(u.uid)]:true});await b.commit();REF.inb.paid=true;refLSset(u,{i:2})}
+    b.update(F.doc(db,'refstat',REF.inb.by),{['pm.'+await sha256hex(u.uid)]:true});b.set(F.doc(db,'refsub',sub.id),{at:F.serverTimestamp()}); // refsub: each subscription counts once
+    await b.commit();REF.inb.paid=true;refLSset(u,{i:2})}
   catch(e){console.warn('ref paid',e)}
 }
 async function refMine(u,force){ // my invite program (undefined: no answer)
   if(!force&&REF.meAt&&Date.now()-REF.meAt<6e4)return REF.me;
   const F=ACC.F,db=ACC.db;
-  try{const s=await F.getDoc(F.doc(db,'refstat',u.uid));if(ACC.user!==u)return undefined;
+  try{const s=await F.getDoc(F.doc(db,'refstat',u.uid));if(!refMe(u))return undefined;
     if(!s.exists())REF.me=null;
     else{const d=s.data();let n=REF.me&&REF.me.k===d.k?REF.me.n:'';
       if(!n){try{const r=await F.getDoc(F.doc(db,'refcodes',d.k));n=r.exists()?r.data().n||'':''}catch(e){}}
@@ -5661,7 +5696,7 @@ async function refMake(u,name){ // my invite link, made once: the code and my pr
   return false;
 }
 async function refClaim(u){ // 3 / 10 friends pay: the reward, once each – Pro days (from now, or added to the Pro you have until a day)
-  const m=REF.me;if(!m||REF.busy||!ACC.proSrv||ACC.user!==u)return;
+  const m=REF.me;if(!m||REF.busy||!ACC.proSrv||!refMe(u))return;
   const p=refPaying(m),lv=REF_L.filter(l=>p>=l.n&&!m[l.k]);if(!lv.length)return;
   REF.busy=true;const F=ACC.F,db=ACC.db,days=lv.reduce((a,l)=>a+l.d,0),upd={},b=F.writeBatch(db);
   const stripe=ACC.claimPro,P=ACC.proDoc,act=proActiveDoc(P),forever=!stripe&&act&&!P.days;
@@ -5670,22 +5705,83 @@ async function refClaim(u){ // 3 / 10 friends pay: the reward, once each – Pro
   if(!stripe&&!forever){if(act)b.update(F.doc(db,'pro',u.uid),{days:(+P.days||0)+days});else b.set(F.doc(db,'pro',u.uid),{by:'ref',since:F.serverTimestamp(),days})}
   try{await b.commit();lv.forEach(l=>{m[l.k]=new Date();if(stripe)m[l.s]=true});use('ref_reward');
     const end=stripe||forever?0:act?+proUntil(P)+days*DAY:Date.now()+days*DAY;
-    whenFree(()=>{if(ACC.user===u)refWon(lv,{stripe,forever,end})})}
+    whenFree(()=>{if(refMe(u))refWon(lv,{stripe,forever,end})})}
   catch(e){console.warn('ref claim',e)}finally{REF.busy=false}
 }
 function refGift(){const d=el('div','ref-art');d.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="27" width="46" height="29" rx="5" class="g1"/><rect x="5" y="18" width="54" height="12" rx="4" class="g2"/><rect x="29" y="18" width="6" height="38" class="g3"/><path d="M32 18c-3-8-14-11-15-4-.6 4 7.5 5 15 4zm0 0c3-8 14-11 15-4 .6 4-7.5 5-15 4z" class="g4"/></svg>';return d}
-function refInvited(preview){ // “You were invited by Ana”: 7 days of Pro free, with a card
+const RI_IC={ // the steps of the free week
+  open:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.5" width="16" height="11" rx="2.6" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 7.7-1.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 16a.8.8 0 0 0 .7 1.2h14a.8.8 0 0 0 .7-1.2L18 12.6V9a6 6 0 0 0-6-6z" fill="currentColor"/><path d="M9.6 19.6a2.6 2.6 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6" fill="currentColor"/><path d="M7.8 12.4l2.8 2.8 5.6-6" fill="none" stroke="#0f1622" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const riDay=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); // “Thu 17 Dec”
+function riArt(initial){ // a notebook wrapped as a gift, with a tag from the friend who invited you
+  const d=el('div','ri-art');
+  d.innerHTML='<svg viewBox="0 0 260 172" aria-hidden="true"><defs><radialGradient id="rig" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#ffd66e" stop-opacity=".42"/><stop offset="1" stop-color="#ffd66e" stop-opacity="0"/></radialGradient>'
+   +'<linearGradient id="ric" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4573d1"/><stop offset="1" stop-color="#21407f"/></linearGradient><linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe390"/><stop offset="1" stop-color="#eca22a"/></linearGradient></defs>'
+   +'<ellipse cx="130" cy="94" rx="124" ry="80" fill="url(#rig)"/>'
+   +'<path class="ri-sp" d="M38 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe390"/><path class="ri-sp" d="M222 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path class="ri-sp" d="M218 132l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#ffe390"/><path class="ri-sp" d="M52 128l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#fff"/>'
+   +'<g class="ri-book"><ellipse cx="128" cy="156" rx="64" ry="7" fill="#000" opacity=".35"/><rect x="82" y="32" width="104" height="118" rx="8" fill="#f1ebdf"/><path d="M178 36v110" stroke="#d6cdbb" stroke-width="2"/>'
+   +'<rect x="74" y="28" width="104" height="120" rx="9" fill="url(#ric)"/><rect x="74" y="28" width="14" height="120" rx="7" fill="#173064" opacity=".75"/>'
+   +'<rect x="119" y="28" width="16" height="120" fill="url(#rib)"/><rect x="74" y="80" width="104" height="15" fill="url(#rib)"/>'
+   +'<text x="96" y="132" font-size="12" font-weight="800" letter-spacing="2.5" fill="#ffe390" opacity=".9">PRO</text>'
+   +'<path d="M127 29c-11-15-32-19-33-7-.6 8 16 10 33 7z" fill="url(#rib)"/><path d="M127 29c11-15 32-19 33-7 .6 8-16 10-33 7z" fill="url(#rib)"/><circle cx="127" cy="29" r="5.5" fill="#eaa233"/></g>'
+   +'<path d="M134 33c24 6 40 18 52 34" stroke="#ffe390" stroke-width="1.6" fill="none"/>'
+   +'<g class="ri-tagc" transform="rotate(12 202 86)"><rect x="182" y="66" width="42" height="42" rx="11" fill="#fff"/><circle cx="191" cy="75" r="2.6" fill="#cfc4b0"/><text class="ri-ini" x="203" y="97" text-anchor="middle" font-size="22" font-weight="800" fill="#21407f"></text></g></svg>';
+  d.querySelector('.ri-ini').textContent=initial;return d;
+}
+function refInvited(preview){ // “You were invited by Ana”: a big sheet – your first week of Pro is free (a card on Stripe's page), how the week works
   const r=preview?{n:'Ana'}:REF.inb;if(!r)return;use('ref_win');
-  const old=$('#offer');if(old)old.remove();
-  const art=el('div','ref-av');art.append(el('b','',(r.n||'?').trim().charAt(0).toUpperCase()||'?'),el('i','','🎁'));
-  return offerWin({kind:'ref',art,title:'You were invited by '+r.n,
-    lines:[r.n+' invited you to try Foliet Pro – your first '+REF_TRIAL+' days are free.','Add a card to start. You pay nothing for '+REF_TRIAL+' days, and if you cancel before they end, you’re never charged.'],
-    extra:msg=>{const w=el('div','ref-plans');
-      const pb=(pl,t,sub)=>{const x=el('button','btn upb');x.type='button';x.dataset.pl=pl;x.append(el('b','',t),el('small','',sub));
-        x.onclick=async()=>{if(preview){msg.textContent='This is a preview.';return}x.disabled=true;msg.textContent='One moment…';const q=await startCheckout({plan:pl,trial:REF_TRIAL});x.disabled=false;
-          msg.textContent=q.soon?'Pro goes on sale very soon. Your '+REF_TRIAL+' free days from '+r.n+' are saved on your account – they’ll be waiting in the Pro window.':q.err||'Opening the secure card page…'};return x};
-      w.append(pb('month','Start '+REF_TRIAL+' days free','then '+euro(PRICE.month)+' a month · cancel any time'),pb('year','Start '+REF_TRIAL+' days free – yearly','then '+euro(PRICE.year)+' a year · save '+savePct()+'%'));return w},
-    later:'Maybe later',note:'Not now? Your '+REF_TRIAL+' free days stay saved on your account – find them in the Pro window.'});
+  const old=$('#refinv');if(old)old.remove();
+  const ov=el('div','');ov.id='refinv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','ri-h');
+  const c=el('div','ri');ov.append(c);
+  const close=()=>{document.removeEventListener('keydown',esc,true);ov.remove()};
+  const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  const name=(r.n||'a friend').trim(),ini=name.charAt(0).toUpperCase()||'?',T=REF_TRIAL,now=new Date(),dayAt=n=>new Date(now.getTime()+n*DAY);
+  const x=el('button','ri-x','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=close;
+  const from=el('div','ri-from');from.append(el('b','ri-av',ini),el('span','','You were invited by '+name));
+  const h=el('h2','','Your first week is on us');h.id='ri-h';
+  const sub=el('p','ri-sub');
+  // the plans: yearly first (it saves the most), monthly
+  const plans=el('div','ri-plans');plans.setAttribute('role','radiogroup');plans.setAttribute('aria-label','Choose your plan');
+  let pl='year';
+  const P={year:{k:'Yearly',p:euro(PRICE.year)+' a year',s:euro(Math.round(PRICE.year/12))+' a month',t:euro(PRICE.year)+'</b> a year'},month:{k:'Monthly',p:euro(PRICE.month)+' a month',s:'Cancel any time',t:euro(PRICE.month)+'</b> a month'}};
+  const pb={};['year','month'].forEach(k=>{const b=el('button','ri-plan');b.type='button';b.setAttribute('role','radio');b.dataset.pl=k;
+    if(k==='year')b.append(el('span','ri-save','Save '+savePct()+'%'));b.append(el('b','',P[k].k),el('span','ri-pr',P[k].p),el('small','',P[k].s));
+    b.onclick=()=>{pl=k;draw()};pb[k]=b;plans.append(b)});
+  // how the free week works
+  const how=el('div','ri-how');how.append(el('h3','','How your free week works'));
+  const step=(ic,when,txt,cls)=>{const s=el('div','ri-step'+(cls?' '+cls:'')),i=el('span','ri-ic');i.innerHTML=RI_IC[ic];const t=el('div','');t.append(el('b','',when));const p=el('p','');p.textContent=txt;t.append(p);s.append(i,t);how.append(s);return p};
+  step('open','Today','All of Foliet Pro opens. Stripe asks for a card – nothing is charged today.');
+  step('bell','Day '+(T-2)+' · '+riDay(dayAt(T-2)),'We remind you in Foliet that your free week is ending.');
+  const last=step('ok','Day '+T+' · '+riDay(dayAt(T)),'','end');
+  const feats=el('div','ri-feats');['Unlimited notebooks','PDF import','Sync on every device','Live links','Shared notebooks','Export'].forEach(t=>feats.append(el('span','',t)));
+  const go=el('button','ri-go','Start my free week');go.type='button';go.id='ri-go';
+  const msg=el('p','ri-msg');msg.setAttribute('role','status');
+  const later=el('button','ri-later','Maybe later');later.type='button';later.id='ri-later';later.onclick=close;later.title='Your '+T+' free days stay saved – find them in the Pro window';
+  const foot=el('div','ri-foot'),row=el('div','ri-row');row.append(el('span','ri-fine','Nothing to pay today · Cancel any time'),later);foot.append(go,msg,row); // always in view, at the bottom
+  const draw=()=>{Object.entries(pb).forEach(([k,b])=>b.setAttribute('aria-checked',k===pl));
+    sub.innerHTML='';sub.append(T+' days of Foliet Pro free, then ');const nw=el('span','ri-nw');nw.append(el('b','',pl==='year'?euro(PRICE.year):euro(PRICE.month)),pl==='year'?' a year':' a month');sub.append(nw);
+    last.textContent='Pro continues at '+(pl==='year'?euro(PRICE.year)+' a year':euro(PRICE.month)+' a month')+'. Cancel before and you pay nothing.'};
+  go.onclick=async()=>{if(preview){msg.textContent='This is a preview.';return}go.disabled=true;msg.textContent='One moment…';const q=await startCheckout({plan:pl,trial:T});go.disabled=false;
+    msg.textContent=q.soon?'Pro goes on sale very soon. Your '+T+' free days from '+name+' are saved on your account – they’ll be waiting in the Pro window.':q.err||'Opening the secure card page…'};
+  c.append(el('i','ri-grab'),x,riArt(ini),from,h,sub,plans,how,feats,foot);draw();
+  document.body.append(ov);go.focus({preventScroll:true});c.scrollTop=0;return ov;
+}
+// the free week ends soon: a reminder in Foliet 2 days before (“Day 5” of the free week) – Stripe charges when it ends
+async function trialRemind(u){
+  if(!ACC.claimPro||!ACC.F||!navigator.onLine)return;const k='sb-trem:'+u.uid;let L={};try{L=JSON.parse(lsGet(k)||'{}')||{}}catch(e){}
+  if(L.done||Date.now()-(L.t||0)<6*36e5)return; // looked in the last 6 hours (one read; once it's paid, never again)
+  const s=await loadMySub(true);if(!refMe(u))return;L.t=Date.now();
+  const left=s&&s.end?s.end-Date.now():0;
+  if(s&&s.status==='active')L.done=1;
+  const due=s&&s.status==='trialing'&&!s.cancel&&left>0&&left<=2.5*DAY&&L.sid!==s.id;
+  if(due)L.sid=s.id;lsSet(k,JSON.stringify(L));if(!due)return;
+  const d=Math.ceil(left/DAY-.25),pr=s.amt?euro(s.amt)+(s.iv==='year'?' a year':' a month'):'';
+  whenFree(()=>{if(!refMe(u))return;use('trial_remind');
+    offerWin({kind:'trialend',icon:'🔔',title:'Your free week ends '+(d<=0?'today':d===1?'tomorrow':'in '+d+' days'),
+      lines:['On '+riDay(new Date(s.end))+', Foliet Pro continues'+(pr?' at '+pr:'')+'.','Keeping Pro? You don’t need to do anything. Not for you? Cancel before then and you pay nothing.'],
+      go:'Manage my Pro',goClose:()=>openPro(),later:'Keep Pro'})});
 }
 function refWon(lv,o){ // the reward is here
   const top=lv[lv.length-1],t=lv.map(l=>l.t).join(' + ');
@@ -5704,7 +5800,7 @@ async function openInvite(){ // ☰ → Invite friends: your link, the name frie
   ov.onclick=e=>{if(e.target===ov)close()};
   const head=()=>{const x=el('button','ib i fbn-x','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=close;const h=el('h2','','Invite friends, get Pro free');h.id='refd-h';c.append(x,refGift(),h)};
   head();c.append(el('p','off-p','One moment…'));document.body.append(ov);
-  const m0=await refMine(u,true);if(!ov.isConnected||ACC.user!==u)return;
+  const m0=await refMine(u,true);if(!ov.isConnected||!refMe(u))return;
   if(m0===undefined){c.innerHTML='';head();c.append(el('p','off-p','You’re offline. Connect to the internet to see your invite link.'));const cl=el('button','ib fbn-no','Close');cl.type='button';cl.onclick=close;c.append(cl);return}
   if(m0)refClaim(u);
   const draw=()=>{
@@ -5743,7 +5839,7 @@ async function openInvite(){ // ☰ → Invite friends: your link, the name frie
   draw();
 }
 const FIRST={u:null,p:null}; // the first-run windows of the signed-in account (the survey, “Make Foliet yours”)
-const afterFirst=(u,fn)=>(FIRST.u===u&&FIRST.p?FIRST.p:Promise.resolve()).then(()=>{if(ACC.user===u)whenFree(fn)});
+const afterFirst=(u,fn)=>(FIRST.u&&FIRST.u.uid===u.uid&&FIRST.p?FIRST.p:Promise.resolve()).then(()=>{if(refMe(u))whenFree(fn)});
 // wait until nothing else is open on the shelf
 function whenFree(fn,tries=0){
   const boot=!$('#boot').classList.contains('hidden'); // the start window: right after it closes (it's short)
@@ -5789,7 +5885,7 @@ async function wipeLocal(uid){
   await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');
     s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
   try{localStorage.removeItem(lsKey())}catch(e){}
-  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
+  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:','sb-trem:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
   if(lsGet('sb-owner')===uid)lsSet('sb-owner','');
 }
 function deleteAccount(){
@@ -6184,7 +6280,7 @@ function adminRender(){
       tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
       photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
       undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom',invite:'Open Invite friends',invite_link:'Make an invite link',invite_send:'Copy or send the invite link',
-      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends'};
+      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”'};
    const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
    const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
       books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
