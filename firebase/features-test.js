@@ -6,7 +6,8 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const ROOT=path.join(__dirname,'..','app'),PID='sketchbook-b1de1',DB='http://127.0.0.1:8080/v1/projects/'+PID+'/databases/(default)/documents';
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 // the one-time "How did you find Foliet?" question appears after a new account; answer it so the test can go on
-const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});return true};
+const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});await answerSetup(p);return true};
+const answerSetup=async(p,st='0')=>{try{await p.waitForSelector('#setup',{timeout:5000})}catch(e){return false}await p.click('#setup .su-yn [data-v="'+st+'"]');await p.click('#su-go');await p.waitForSelector('#setup',{state:'detached'});return true}; // the first-run window (theme, font, usage statistics)
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
@@ -134,6 +135,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   const r6=await tryWrite(E,async()=>{const F=ACC.F;try{await F.setDoc(F.doc(ACC.db,'survey',ACC.user.uid),{src:'other',other:'',at:F.serverTimestamp()});return 'saved!'}catch(e){return e.code}});
   ok(r6==='permission-denied','the rules also refuse "Somewhere else" without words ('+r6+')');
   await E.fill('#srv-other','A friend at school');await E.click('#srv .btn');await E.waitForSelector('#srv',{state:'detached'});
+  await answerSetup(E);
   ok(await E.evaluate(()=>localStorage.getItem('sb-src:'+ACC.user.uid))==='1','answer saved, the window goes away');
   await E.reload();await E.waitForFunction(()=>ACC.libUid&&!ACC.gate,null,{timeout:20000});await E.waitForTimeout(2500);
   ok(await E.evaluate(()=>!document.querySelector('#srv')),'it isn\'t asked again');
@@ -168,7 +170,7 @@ const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorizati
   ok(await A.evaluate(()=>!cur.lock&&!$('#bv').classList.contains('hidden')),'"Forgot the PIN?" + account password removes the lock and opens it');
   // ---- new pages with a chosen style
   const n0=await A.evaluate(()=>cur.pages.length);
-  await A.click('#badd');await A.waitForSelector('#npd:not(.hidden)');await A.click('#npats [data-p="grid"]');await A.click('#npyes');await A.waitForTimeout(800);
+  await A.click('#badd');await A.waitForSelector('#npd:not(.hidden)');await A.click('#npats [data-p="grid"]');await A.click('#npw [data-k="end"]');await A.click('#npyes');await A.waitForTimeout(800);
   ok(await A.evaluate(n0=>cur.pages.length>n0&&cur.ps.slice(n0).every(s=>s&&s.p==='grid'),n0),'"New pages" → Grid: the new pages are grid pages');
   for(const p of [A,B,C,D])p.errs.forEach(e=>console.log('  ERR',e));
   console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();process.exit(fails?1:0);

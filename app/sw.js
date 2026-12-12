@@ -1,12 +1,16 @@
 /* Foliet service worker: the app and its fonts open offline; other files (like the PDF library) are cached on first use. */
-const V = 'sb-v35';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/firebase.js', 'favicon.svg',
+const V = 'sb-v70';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/firebase.js', 'vendor/mp4-muxer.js', 'favicon.svg',
   'fonts/baloo-2-latin-4a324d.woff2',
   'fonts/baloo-2-latin-ext-0d1ee7.woff2',
   'fonts/bricolage-grotesque-latin-ca98c3.woff2',
   'fonts/bricolage-grotesque-latin-ext-90a9a1.woff2',
   'fonts/caveat-latin-14ecf1.woff2',
   'fonts/caveat-latin-ext-60fd7f.woff2',
+  'fonts/kalam-latin-400.woff2',
+  'fonts/kalam-latin-700.woff2',
+  'fonts/kalam-latin-ext-400.woff2',
+  'fonts/kalam-latin-ext-700.woff2',
   'fonts/pacifico-latin-296fd2.woff2',
   'fonts/pacifico-latin-ext-59e558.woff2',
   'fonts/permanent-marker-latin-db42b4.woff2',

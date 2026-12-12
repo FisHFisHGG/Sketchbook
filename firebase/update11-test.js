@@ -13,7 +13,8 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const SITE=path.join(__dirname,'..'),PID='sketchbook-b1de1',DB='http://127.0.0.1:8080/v1/projects/'+PID+'/databases/(default)/documents';
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.woff2':'font/woff2','.json':'application/json'};
-const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});return true};
+const answerSurvey=async(p,v='youtube')=>{try{await p.waitForSelector('#srv',{timeout:4000})}catch(e){return false}await p.click('#srv .srv-opt[data-v="'+v+'"]');await p.click('#srv .btn');await p.waitForSelector('#srv',{state:'detached'});await answerSetup(p);return true};
+const answerSetup=async(p,st='0')=>{try{await p.waitForSelector('#setup',{timeout:5000})}catch(e){return false}await p.click('#setup .su-yn [data-v="'+st+'"]');await p.click('#su-go');await p.waitForSelector('#setup',{state:'detached'});return true}; // the first-run window (theme, font, usage statistics)
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
 const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (pages 81–82)
@@ -99,6 +100,42 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
     const t=await pageURL(text),w=await canvasURL(text,.8),c=await pageURL(colour),ph=await pageURL(photo);
     return {t:t.slice(5,14),tk:Math.round(t.length*.75/1024),wk:Math.round(w.length*.75/1024),c:c.slice(5,15),ph:ph.slice(5,15)}});
   ok(enc.t==='image/png'&&enc.tk<enc.wk*.6&&enc.c==='image/webp'&&enc.ph==='image/webp','PDF pages: black-and-white text → grey PNG ('+enc.tk+' KB instead of '+enc.wk+' KB as WebP); colour and grey photos stay WebP');
+  // sharp PDF pages: small print drawn at 2× (1800×2400), a 16-grey PNG – close to the PDF itself, the old 900×1200 was fuzzy
+  const tp=await b.newPage();const para='<p><b>1.2 Definiții</b> Cuvintele următoare au înțelesurile prezentate mai jos: „Plan extins de servicii” înseamnă garanția pentru Produs detaliată în prezentul document. „Accident” înseamnă un eveniment fizic, instantaneu și neprevăzut, ce provoacă o defecțiune de ordin mecanic sau electric; a) întreținerea periodică și repararea sau înlocuirea pieselor ca urmare a uzurii;</p>';
+  await tp.setContent('<style>@page{size:A4;margin:14mm}body{font:8.5pt Arial,sans-serif;columns:2;column-gap:9mm;margin:0}p{margin:0 0 6px;text-align:justify}</style>'+para.repeat(16));
+  const pdf64=(await tp.pdf({format:'A4'})).toString('base64');await tp.close();
+  const sh=await A.evaluate(async b64=>{
+    const lib=await pdfLib(),doc=await lib.getDocument({data:Uint8Array.from(atob(b64),c=>c.charCodeAt(0))}).promise,t0=performance.now(),u=await renderPdfPage(doc,1,900,1200),ms=performance.now()-t0;
+    const im=new Image();im.src=u;await im.decode();const pg=await doc.getPage(1),v=pg.getViewport({scale:1});
+    const draw=async(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),k=Math.min(w/v.width,h/v.height),vp=pg.getViewport({scale:k});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.translate((w-vp.width)/2,(h-vp.height)/2);await pg.render({canvasContext:x,viewport:vp}).promise;return c};
+    const old=await draw(900,1200),ref=await draw(3600,4800); // ref: the PDF itself, drawn big; everything is shown at a tablet's screen size (600×800 at 2×)
+    const at=src=>{const c=document.createElement('canvas');c.width=1200;c.height=1600;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,1200,1600);return x.getImageData(0,0,1200,1600).data};
+    const R=at(ref),err=d=>{let s=0;for(let i=0;i<d.length;i+=4)s+=Math.abs(d[i]-R[i]);return s/(d.length/4)};
+    return {type:u.slice(5,14),w:im.naturalWidth,h:im.naturalHeight,kb:Math.round(u.length*.75/1024),ms:Math.round(ms),eNew:+err(at(im)).toFixed(2),eOld:+err(at(old)).toFixed(2)}},pdf64);
+  ok(sh.type==='image/png'&&sh.w===1800&&sh.h===2400&&sh.kb<400&&sh.eNew<sh.eOld*.6,'a PDF page of small print: 1800×2400 grey PNG ('+sh.kb+' KB, '+sh.ms+' ms) – off from the PDF itself by '+sh.eNew+' (the old 900×1200: '+sh.eOld+')');
+  const sc=await A.evaluate(async()=>{const c=document.createElement('canvas');c.width=1800;c.height=2400;const x=c.getContext('2d');x.fillStyle='rgb(236,236,236)';x.fillRect(0,0,1800,2400);x.fillStyle='#333';x.font='28px serif';
+    for(let y=150;y<2300;y+=44)x.fillText('A scanned page: grey paper with a little noise, and dark text on it, line after line.',120,y);
+    const d=x.getImageData(0,0,1800,2400);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*16;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0);
+    const u=await pageURL(c),im=new Image();im.src=u;await im.decode();const k=document.createElement('canvas');k.width=im.naturalWidth;k.height=im.naturalHeight;const y=k.getContext('2d');y.drawImage(im,0,0);const f=k.width/1800;
+    const p=y.getImageData(0,0,k.width,Math.round(110*f)).data,t=y.getImageData(Math.round(100*f),Math.round(128*f),Math.round(1600*f),Math.round(32*f)).data;let w=0,dk=0;for(let i=0;i<p.length;i+=4)if(p[i]===255)w++;for(let i=0;i<t.length;i+=4)if(t[i]<60)dk++;
+    return {type:u.slice(5,14),w:k.width,white:+(w/(p.length/4)).toFixed(3),dark:dk,kb:Math.round(u.length*.75/1024)}});
+  ok(sc.type==='image/png'&&sc.white>.99&&sc.dark>800&&sc.kb<400,'a scanned page: the grey, noisy paper becomes pure white ('+sc.white*100+'%) and the text stays dark ('+sc.kb+' KB, '+sc.w+' px wide)');
+  const lay2=await A.evaluate(async()=>{const i=2*cs+1;cur.objs[i]=[{k:'note',c:'#ffe14d',t:'hi',x:100,y:100,w:200,h:200,f:40,r:0}];await rebuildPv(i);
+    const im=new Image();im.src=cur.pv[i];await im.decode();const k=document.createElement('canvas');k.width=im.width;k.height=im.height;const x=k.getContext('2d');x.drawImage(im,0,0);const a=(px,py)=>x.getImageData(px,py,1,1).data[3];
+    renderBrowse();await new Promise(r=>setTimeout(r,300));const ims=[...$('#pr').querySelectorAll('img')];
+    const r={clear:a(800,1100),note:a(200,200),imgs:ims.length,bg:!!ims[0]&&ims[0].src===cur.bg[i],top:!!ims[1]&&ims[1].classList.contains('ink2')&&ims[1].src===cur.pv[i]};
+    cur.objs[i]=[];delete cur.pv[i];renderBrowse();return r});
+  ok(lay2.clear===0&&lay2.note===255&&lay2.imgs===2&&lay2.bg&&lay2.top,'a PDF page with a note: the stored picture is only the writing and the note (see-through), shown over the sharp PDF page ('+JSON.stringify(lay2)+')');
+  ok(await A.evaluate(async()=>{const c=await renderExport(2*cs+1,null,PDF_K);return c.width===1800&&c.height===2400}),'saving a PDF page as PNG: 1800×2400, as sharp as in the book');
+  await A.evaluate(()=>showEditor(cs*2+1));await A.waitForTimeout(700);await A.click('#lyb');await A.waitForTimeout(300);
+  const lth=await A.evaluate(async()=>{const m=document.querySelector('#lylist .lyrow[aria-current] .lyth');await m.decode();return {w:m.naturalWidth,kb:Math.round(m.src.length*.75/1024)}});
+  ok(lth.w===96,'Layers: the open layer\'s thumbnail is made small ('+lth.w+' px, '+lth.kb+' KB), not the whole page encoded each time');
+  await A.keyboard.press('Escape');await A.waitForTimeout(200);
+  // the page in the editor isn't a layer of its own at rest: one that kept will-change was drawn at half pixels on 125 %/150 % screens (a fuzzy PDF page while drawing, sharp only after the view button)
+  const wc=await A.evaluate(async()=>{const p=$('#paper'),w=()=>getComputedStyle(p).willChange,r=$('#main').getBoundingClientRect(),o={rest:w()};zoomAt(r.left+r.width/2,r.top+r.height/2,2);o.moving=w();
+    await new Promise(f=>setTimeout(f,450));o.after=w();o.tf=getComputedStyle(p).transform;resetEz();await new Promise(f=>setTimeout(f,450));o.back=w();o.tf0=getComputedStyle(p).transform;return o});
+  ok(wc.rest==='auto'&&wc.moving==='transform'&&wc.after==='auto'&&/^matrix\(2,/.test(wc.tf)&&wc.back==='auto'&&wc.tf0==='none','the page in the editor: drawn sharp at rest and after zooming (its own layer only while it moves – '+JSON.stringify(wc)+')');
+  await A.click('#back');await A.waitForTimeout(800);
   await A.evaluate(()=>closeBook());await A.waitForTimeout(400);
 
   // ---- device B, new: pages still on their way show "Loading page…", then appear

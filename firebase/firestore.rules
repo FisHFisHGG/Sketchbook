@@ -8,9 +8,21 @@ rules_version = '2';
 //                        Made by you in the console, from the admin panel, or by redeeming a code.
 // codes/{CODE}           promo codes: {kind:'pro', days, card?, …} or {kind:'tpl', tpl: template id | 'all', …},
 //                        plus {max, used, active, note, created}
-// owned/{uid}            paid templates this person has: {t: [ids | 'all'], last: CODE | 'admin'}
+// owned/{uid}            what this person has from the Store: {t: [ids | 'all'], last: CODE | 'admin' | 'free' | 'streak'}
+// streak/{uid}           days in a row this person opened Foliet, and freezes: {n, best, d, s, f, fr, b, fz, ps, pd, pn, at, v}
 // offers/{uid}           a card offer from a code that asks for a card: {code, days, at}; 24 hours to add a card
+// disc/{uid}             a discount code saved on the account: {code, pct, for, dur, at} – the Pro window shows its price
+// refcodes/{code}       an invite link (Invite friends): {u: the account, n: the name friends see, at} – anyone can read it
+// refstat/{uid}          the invite program of this account: {k: its code, jm: {sha256(friend's id): true} = friends who joined,
+//                        pm: the same for friends who pay for Pro, c1/c2: when the rewards were given (3 → 1 month, 10 → 1 year),
+//                        s1/s2: given to a Stripe subscriber – to take off in Stripe (a1/a2: done, set by an admin), at}
+// refs/{uid}             who invited this account: {by, code, n, at} + {paid, sub, pa} once they pay for Pro (after the free week)
+// refsub/{sub}           a Stripe subscription that already counted for an invite: {at} – each subscription counts once
 // shares/{code}         a live link: {owner, slug, title, o, n, edit, on, m}; shares/{code}/r/{rec} = its pages (+ pictures)
+//                        a shared notebook too, with team:true, by (the owner's name), mem {uid: name} (max. 10), lk (link key):
+//                        only the owner and the people in it can open it; they need Pro to change it
+// invites/{key}          an invitation to a shared notebook: {code, fu, from, title, cov, o, to ('' = the link), te, at}
+// dir/{sha256(email)}    {u, p, at}: this email has a Foliet account (u), with Pro (p) – so it can be invited by email
 // shop/{id}              banners and items added from the admin panel (sticker packs, covers), with from/until
 // config/public          payments (Stripe price IDs, on/off) and the welcome offer – read by every account, written by admins
 // redeem/{uid_CODE}      who used which code (one use per person per code)
@@ -20,7 +32,8 @@ rules_version = '2';
 // feedback/{id}          messages sent from the app: {uid, email, type, text, reply, rto?, os, ver, w, at, done?} (rto = reply to)
 // admins/{uid}           exists = admin (made by hand in the console)
 // config/{id}            admin settings: config/costs = {items:[{n, c, per, at}]} (running costs)
-//                        codes/{CODE} can also be {kind:'off', pct, for, dur, …}: a discount typed at checkout (Stripe)
+//                        codes/{CODE} can also be {kind:'off', pct, for, dur, sp?, …}: a discount, saved on the account
+//                        that types it (disc/{uid}); sp = the same code's Stripe promotion code ID (promo_…), for checkout
 // customers/{uid}/...    written by the "Run Payments with Stripe" extension (payments, subscriptions)
 //
 // Only the owner can read their notebooks. Only Pro users can write them (so free users can't create costs).
@@ -65,6 +78,87 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/redeem/$(uid + '_' + d.code))
         && existsAfter(/databases/$(database)/documents/redeem/$(uid + '_' + d.code));
     }
+    // a discount code being saved on the account in this same write (disc + codes + redeem together)
+    function validDiscRedeem(uid) {
+      let d = request.resource.data;
+      let cp = /databases/$(database)/documents/codes/$(d.code);
+      let c = get(cp).data;
+      return d.keys().hasOnly(['code', 'pct', 'for', 'dur', 'at'])
+        && d.code is string && d.code.matches('^[A-Z0-9-]{4,24}$')
+        && d.at == request.time
+        && c.active == true && c.kind == 'off' && c.used < c.max
+        && d.pct == c.pct && d.for == c.get('for', 'pro') && d.dur == c.get('dur', 'once')
+        && getAfter(cp).data.used == c.used + 1
+        && !exists(/databases/$(database)/documents/redeem/$(uid + '_' + d.code))
+        && existsAfter(/databases/$(database)/documents/redeem/$(uid + '_' + d.code));
+    }
+    // ----- Invite friends (referral) -----
+    // A friend who opens your invite link joins (refs/{them} + their hashed id in jm on your refstat, in one write) and gets
+    // 7 free days of Pro with a card (Stripe's trial). When their first real payment comes (their subscription is 'active',
+    // not 'trialing'), their app marks it (paid + their hashed id in pm, in one write – each friend counts once). At 3 paying
+    // friends you get 1 month of Pro, at 10 a year: c1 / c2 are set once, with the days added to pro/{you} in the same write.
+    function rsPath(uid) { return /databases/$(database)/documents/refstat/$(uid); }
+    function meHash() { return hashing.sha256(request.auth.uid).toHexString().lower(); }
+    function refDays(uid) {
+      let a = get(rsPath(uid)).data;
+      let b = getAfter(rsPath(uid)).data;
+      return (a.get('c1', null) == null && b.get('c1', null) == request.time ? 30 : 0)
+        + (a.get('c2', null) == null && b.get('c2', null) == request.time ? 365 : 0);
+    }
+    function validRefPro(uid) { // Pro from the invite program: new (or after the last one ended)
+      let d = request.resource.data;
+      return d.keys().hasOnly(['by', 'since', 'days']) && d.by == 'ref' && d.since == request.time
+        && d.days is int && d.days > 0 && d.days == refDays(uid);
+    }
+    function validRefExtend(uid) { // … or added to the Pro you have until a day
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['days'])
+        && resource.data.get('days', 0) > 0 && proActive(resource.data)
+        && refDays(uid) > 0 && request.resource.data.days == resource.data.days + refDays(uid);
+    }
+    function refClaim() { // the owner takes a reward: c1 at 3 paying friends, c2 at 10 – once each
+      let a = resource.data;
+      let b = request.resource.data;
+      return b.diff(a).affectedKeys().hasOnly(['c1', 'c2', 's1', 's2'])
+        && (b.get('c1', null) == a.get('c1', null) || (a.get('c1', null) == null && b.c1 == request.time && a.pm.size() >= 3))
+        && (b.get('c2', null) == a.get('c2', null) || (a.get('c2', null) == null && b.c2 == request.time && a.pm.size() >= 10))
+        && (b.get('s1', null) == a.get('s1', null) || (b.s1 == true && b.get('c1', null) == request.time && stripePro()))
+        && (b.get('s2', null) == a.get('s2', null) || (b.s2 == true && b.get('c2', null) == request.time && stripePro()));
+    }
+    function stripePro() { return request.auth.token.get('stripeRole', '') == 'pro'; } // pays with a Stripe subscription
+    function refAdd(f) { // one key added to the map f: this person's hashed id (only once, nothing else changes)
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f])
+        && !(meHash() in resource.data[f]) && resource.data[f].size() < 2000
+        && request.resource.data[f].diff(resource.data[f]).affectedKeys() == [meHash()].toSet()
+        && request.resource.data[f][meHash()] == true;
+    }
+    function refJoinCount(ref) { // a friend joins: their hashed id in jm, with their refs/{them} made in the same write
+      let rp = /databases/$(database)/documents/refs/$(request.auth.uid);
+      return signedIn() && request.auth.uid != ref && refAdd('jm')
+        && !exists(rp) && existsAfter(rp) && getAfter(rp).data.by == ref;
+    }
+    function refPaidCount(ref) { // a friend pays: their hashed id in pm (once), with refs/{them}.paid set in the same write
+      let rp = /databases/$(database)/documents/refs/$(request.auth.uid);
+      return signedIn() && refAdd('pm')
+        && get(rp).data.by == ref && get(rp).data.get('paid', false) == false && getAfter(rp).data.paid == true;
+    }
+    function validRefJoin(uid) { // refs/{uid}: made once by the person invited – not by the one who invites, not with Pro already
+      let d = request.resource.data;
+      let rc = get(/databases/$(database)/documents/refcodes/$(d.code)).data;
+      return d.keys().hasOnly(['by', 'code', 'n', 'at']) && d.at == request.time
+        && d.code is string && d.code.matches('^[a-z0-9]{6,10}$')
+        && rc.u == d.by && d.by != uid && d.n == rc.n && !isPro()
+        && meHash() in getAfter(rsPath(d.by)).data.jm;
+    }
+    function validRefPaid(uid) { // … and marked paid once their Stripe subscription is really paid ('active' – after the free week)
+      let a = resource.data;
+      let b = request.resource.data;
+      return b.diff(a).affectedKeys().hasOnly(['paid', 'sub', 'pa'])
+        && a.get('paid', false) == false && b.paid == true && b.pa == request.time
+        && b.sub is string && b.sub.size() > 0 && b.sub.size() < 120
+        && get(/databases/$(database)/documents/customers/$(uid)/subscriptions/$(b.sub)).data.status == 'active'
+        && !exists(/databases/$(database)/documents/refsub/$(b.sub)) && existsAfter(/databases/$(database)/documents/refsub/$(b.sub))
+        && meHash() in getAfter(rsPath(a.by)).data.pm;
+    }
     // a template code being redeemed in this same write (owned + codes + redeem together)
     function validTplRedeem(uid, prev) {
       let d = request.resource.data;
@@ -88,14 +182,79 @@ service cloud.firestore {
         && (!('from' in it) || it.from == null || it.from <= request.time)
         && (!('until' in it) || it.until == null || it.until > request.time);
     }
+    // ----- the streak (days in a row) -----
+    // n = days used in this streak, best = the longest ever, d = the last day used, s = the day it began (day numbers:
+    // days since 1970 in the person's own time zone), f = freezes ready (1, or 2 after 100 days), fr = when the next one
+    // comes back (ms, 48 hours after it saved the streak; older entries: a day number; 0 = none on the way), b = extra freezes (bought or given), fz = frozen days (the last 60),
+    // ps / pd / pn = the last streak that ended: its first day, its last day and its days (0 = none) – shown in the week row.
+    // The app can only add one day for each day that really passed, and only up to today.
+    function utcDay() { return request.time.toMillis() / 86400000; }
+    function isToday(day) { return day >= utcDay() - 1 && day <= utcDay() + 1; } // any time zone
+    function stkCap(best) { return best >= 100 ? 2 : 1; }
+    function stkOk(d) {
+      return d.keys().hasOnly(['n', 'best', 'd', 's', 'f', 'fr', 'b', 'fz', 'ps', 'pd', 'pn', 'at', 'v'])
+        && d.n is int && d.best is int && d.d is int && d.s is int && d.f is int && d.fr is int && d.b is int
+        && d.fz is list && d.fz.size() <= 60 && d.v is int
+        && d.n >= 1 && d.best >= d.n && d.s <= d.d && d.n <= d.d - d.s + 1
+        && d.f >= 0 && d.f <= stkCap(d.best) && d.fr >= 0 && d.b >= 0 && d.b <= 999
+        && d.get('ps', 0) is int && d.get('pd', 0) is int && d.get('pn', 0) is int
+        && d.get('pd', 0) < d.s && d.get('ps', 0) <= d.get('pd', 0) && d.get('pn', 0) <= d.best
+        && d.at == request.time;
+    }
+    // a new day: the streak goes on (one more for each day used since; the days missed in between need freezes:
+    // the extra ones used, plus the ones that come back – at most the slots, plus one every 2 days after the first
+    // missed day, counted only on missed days), or a new one starts
+    function stkNext(o, d) {
+      let days = d.d - o.d;
+      let used = d.n - o.n;
+      return d.b <= o.b
+        && ((d.n > o.best && d.best == d.n) || (d.n <= o.best && d.best == o.best))
+        && ((days == 0 && d.n == o.n && d.s == o.s)
+          || (days > 0 && isToday(d.d) && (
+               (d.s == o.s && used >= 1 && used <= days
+                 && 2 * ((days - used) - (o.b - d.b) - stkCap(d.best)) <= days - 2)
+               || (d.s > o.d && d.n <= 7))));
+    }
+    // the streak's own items (never sold): four at 100 days, then 150, 200, 250, 300, 365, 500, 777 (two) and 1,000 –
+    // the same list as STK_R in the app
+    function stkItems(best) {
+      return (best >= 100 ? ['cov-flame', 'pixels', 'lbl-laurel', 'stk-wins'] : [])
+        .concat(best >= 150 ? ['cov-aurora'] : [])
+        .concat(best >= 200 ? ['gratitude'] : [])
+        .concat(best >= 250 ? ['lbl-seal'] : [])
+        .concat(best >= 300 ? ['cov-constel'] : [])
+        .concat(best >= 365 ? ['stk-year'] : [])
+        .concat(best >= 500 ? ['lbl-rosette'] : [])
+        .concat(best >= 777 ? ['cov-calvary', 'prayer'] : [])
+        .concat(best >= 1000 ? ['cov-crown'] : []);
+    }
+    function validStreakClaim(uid, prev) {
+      let d = request.resource.data;
+      let st = get(/databases/$(database)/documents/streak/$(uid)).data;
+      return d.keys().hasOnly(['t', 'last']) && d.last == 'streak'
+        && d.t.hasAll(prev) && d.t.size() <= prev.size() + 4
+        && d.t.toSet().difference(prev.toSet()).hasOnly(stkItems(st.best));
+    }
+    // then a gold medal sticker at 1,500 days and every 500 after, for ever: med-1500, med-2000 … (one per write)
+    function medalNum(id) { return int(id.split('-')[1]); }
+    function validMedalClaim(uid, prev) {
+      let d = request.resource.data;
+      let id = d.t[d.t.size() - 1];
+      return d.keys().hasOnly(['t', 'last']) && d.last == 'streak' && d.t == prev.concat([id])
+        && id is string && id.matches('^med-[1-9][0-9]{3,5}$')
+        && medalNum(id) >= 1500 && medalNum(id) % 500 == 0
+        && medalNum(id) <= get(/databases/$(database)/documents/streak/$(uid)).data.best;
+    }
     // this code was really used in this same write: by the Pro record or by the templates record
     function redeemedHere(uid, code) {
       let pp = /databases/$(database)/documents/pro/$(uid);
       let op = /databases/$(database)/documents/owned/$(uid);
       let fp = /databases/$(database)/documents/offers/$(uid);
+      let dp = /databases/$(database)/documents/disc/$(uid);
       return (existsAfter(pp) && getAfter(pp).data.get('code', '') == code)
         || (existsAfter(op) && getAfter(op).data.get('last', '') == code)
-        || (existsAfter(fp) && getAfter(fp).data.get('code', '') == code);
+        || (existsAfter(fp) && getAfter(fp).data.get('code', '') == code)
+        || (existsAfter(dp) && getAfter(dp).data.get('code', '') == code);
     }
 
     match /users/{uid} {
@@ -124,8 +283,8 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow write: if isAdmin();
       allow delete: if owner(uid); // deleting the account
-      allow create: if owner(uid) && validRedeem(uid);
-      allow update: if owner(uid) && validRedeem(uid) && !proActive(resource.data);
+      allow create: if owner(uid) && (validRedeem(uid) || validRefPro(uid));
+      allow update: if owner(uid) && (((validRedeem(uid) || validRefPro(uid)) && !proActive(resource.data)) || validRefExtend(uid));
     }
 
     match /offers/{uid} { // a card offer waiting (24 hours) – see validOfferRedeem
@@ -133,6 +292,54 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow delete: if owner(uid) || isAdmin();
       allow create, update: if owner(uid) && validOfferRedeem(uid);
+    }
+
+    match /disc/{uid} { // a discount code saved on the account – see validDiscRedeem
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if owner(uid) || isAdmin();
+      allow create, update: if owner(uid) && validDiscRedeem(uid);
+    }
+
+    match /refcodes/{code} { // an invite link – see validRefJoin
+      allow get: if true; // the invite link shows who invited you, before you sign in too
+      allow list: if isAdmin() || (signedIn() && resource.data.u == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && code.matches('^[a-z0-9]{6,10}$')
+        && request.resource.data.keys().hasOnly(['u', 'n', 'at'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
+        && request.resource.data.at == request.time
+        && !exists(rsPath(request.auth.uid)) && getAfter(rsPath(request.auth.uid)).data.k == code;
+      allow update: if signedIn() && resource.data.u == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40;
+      allow delete: if isAdmin() || (signedIn() && resource.data.u == request.auth.uid);
+    }
+
+    match /refstat/{uid} { // the invite program of one account
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['k', 'jm', 'pm', 'at'])
+        && request.resource.data.jm == {} && request.resource.data.pm == {}
+        && request.resource.data.at == request.time && request.resource.data.k is string
+        && getAfter(/databases/$(database)/documents/refcodes/$(request.resource.data.k)).data.u == uid;
+      allow update: if isAdmin() || (owner(uid) && refClaim()) || refJoinCount(uid) || refPaidCount(uid);
+      allow delete: if owner(uid) || isAdmin();
+    }
+
+    match /refs/{uid} { // who invited this account
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if owner(uid) && validRefJoin(uid);
+      allow update: if owner(uid) && validRefPaid(uid);
+      allow delete: if owner(uid) || isAdmin();
+    }
+
+    match /refsub/{sub} { // a subscription that already counted for an invite: one payment counts once, for one person
+      allow get, list, update, delete: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/refs/$(request.auth.uid)).data.get('sub', '') == sub;
     }
 
     match /codes/{code} {
@@ -161,38 +368,118 @@ service cloud.firestore {
       allow get: if owner(uid) || isAdmin();
       allow list, write: if isAdmin();
       allow delete: if owner(uid); // deleting the account
-      allow create: if owner(uid) && (validTplRedeem(uid, []) || validFreeClaim([]));
-      allow update: if owner(uid) && (validTplRedeem(uid, resource.data.t) || validFreeClaim(resource.data.t));
+      allow create: if owner(uid) && (validTplRedeem(uid, []) || validFreeClaim([]) || validStreakClaim(uid, []) || validMedalClaim(uid, []));
+      allow update: if owner(uid) && (validTplRedeem(uid, resource.data.t) || validFreeClaim(resource.data.t)
+        || validStreakClaim(uid, resource.data.t) || validMedalClaim(uid, resource.data.t));
     }
 
-    // live links: anyone can look (no account), the owner (Pro) shares, Pro accounts edit when the owner allows it
+    match /streak/{uid} { // days in a row (all plans) – see stkOk / stkNext
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if owner(uid); // deleting the account
+      allow create: if owner(uid) && stkOk(request.resource.data) && isToday(request.resource.data.d)
+        && request.resource.data.n <= 7 && request.resource.data.best == request.resource.data.n
+        && request.resource.data.b == 0;
+      allow update: if owner(uid) && stkOk(request.resource.data) && stkNext(resource.data, request.resource.data);
+      // the admin gives extra freezes (Admin panel → Find an account); later Stripe adds the bought ones (admin rights)
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b', 'at'])
+        && request.resource.data.b is int && request.resource.data.b >= 0 && request.resource.data.b <= 999
+        && request.resource.data.at == request.time;
+    }
+
+    // live links: anyone can look (no account), the owner (Pro) shares, Pro accounts edit when the owner allows it.
+    // shared notebooks (team:true): only the owner and the people in it (mem) open them; the people in it need Pro to change them
     function shareOwner(code) { return signedIn() && get(/databases/$(database)/documents/shares/$(code)).data.owner == request.auth.uid; }
+    function shTeam(s) { return s.get('team', false) == true; }
+    function shMem(s) { return signedIn() && shTeam(s) && request.auth.uid in s.get('mem', {}); }
+    function shOpen(s) { return (s.on == true && (!shTeam(s) || shMem(s))) || (signedIn() && s.owner == request.auth.uid); }
     function shareEditable(code) {
       let s = get(/databases/$(database)/documents/shares/$(code)).data;
-      return signedIn() && s.on == true && (s.owner == request.auth.uid || (s.edit == true && isPro()));
+      return signedIn() && s.on == true && (s.owner == request.auth.uid || (!shTeam(s) && s.edit == true && isPro()) || (shMem(s) && isPro()));
+    }
+    // say yes to an invitation: add only yourself (with your name), with Pro, an invitation for this notebook (the link, or for you), max. 10
+    function teamJoin(code) {
+      let r = resource.data;
+      let d = request.resource.data;
+      let inv = get(/databases/$(database)/documents/invites/$(d.j)).data;
+      return shTeam(r) && isPro() && !(request.auth.uid in r.mem)
+        && d.diff(r).affectedKeys().hasOnly(['mem', 'j'])
+        && d.mem.diff(r.mem).affectedKeys().hasOnly([request.auth.uid])
+        && d.mem[request.auth.uid] is string && d.mem[request.auth.uid].size() <= 80
+        && r.mem.size() < 10
+        && inv.code == code && (inv.to == '' || inv.to == request.auth.uid);
+    }
+    // leave: take only yourself out
+    function teamLeave() {
+      let r = resource.data;
+      let d = request.resource.data;
+      return shMem(r) && d.diff(r).affectedKeys().hasOnly(['mem'])
+        && r.mem.diff(d.mem).affectedKeys().hasOnly([request.auth.uid]) && !(request.auth.uid in d.mem);
     }
     match /shares/{code} {
-      allow get: if resource.data.on == true || (signedIn() && resource.data.owner == request.auth.uid);
+      allow get: if shOpen(resource.data);
       allow list: if signedIn() && resource.data.owner == request.auth.uid; // only your own (for “Download my data” / “Delete my account”)
       allow create: if signedIn() && isPro() && code.matches('^[a-z0-9]{6,10}$')
-        && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd'])
+        && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd', 'team', 'by', 'mem', 'lk'])
         && request.resource.data.owner == request.auth.uid && request.resource.data.on == true
         && request.resource.data.slug is string && request.resource.data.slug.size() <= 40
-        && request.resource.data.title is string && request.resource.data.title.size() <= 80;
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && (!('team' in request.resource.data) || (request.resource.data.team == true && request.resource.data.mem == {}
+          && request.resource.data.edit == false && request.resource.data.by is string && request.resource.data.by.size() <= 80
+          && request.resource.data.lk is string && request.resource.data.lk.size() <= 40));
       allow update: if signedIn() && resource.data.on == true && (
+          // the owner: anything but who owns it and whether it's a shared notebook; people can only be taken out, never added
           (resource.data.owner == request.auth.uid && request.resource.data.owner == resource.data.owner
-            && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd']))
-          || (resource.data.edit == true && isPro() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'n', 'upd'])
-            && request.resource.data.n is int && request.resource.data.n <= 2000));
+            && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd', 'team', 'by', 'mem', 'lk', 'j'])
+            && request.resource.data.get('team', false) == resource.data.get('team', false)
+            && (!shTeam(resource.data) || (request.resource.data.edit == false
+              && request.resource.data.mem.keys().hasOnly(resource.data.mem.keys())
+              && request.resource.data.get('j', '') == resource.data.get('j', ''))))
+          // someone allowed to change it: the pages and the list of pages (n = how many)
+          || (((!shTeam(resource.data) && resource.data.edit == true) || shMem(resource.data)) && isPro()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'n', 'upd'])
+            && request.resource.data.n is int && request.resource.data.n <= 2000)
+          || teamJoin(code)
+          || teamLeave());
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
       match /r/{rec} {
-        allow get: if get(/databases/$(database)/documents/shares/$(code)).data.on == true || shareOwner(code);
+        allow get: if shOpen(get(/databases/$(database)/documents/shares/$(code)).data);
         allow create, update: if shareEditable(code)
           && request.resource.data.keys().hasOnly(['h', 'n', 'i', 'd'])
           && request.resource.data.d is string && request.resource.data.d.size() <= 400000;
         // the owner can remove the pages of a link that was stopped (Stop sharing switches it off first, so it stops at once)
         allow delete: if shareOwner(code) || shareEditable(code);
       }
+    }
+
+    // invitations to a shared notebook: the owner (Pro) makes them; whoever has the key can read one (the link);
+    // the person it's for (to) and the owner list theirs; either of them can delete it
+    match /invites/{k} {
+      allow get: if signedIn();
+      allow list: if signedIn() && (resource.data.to == request.auth.uid || resource.data.fu == request.auth.uid);
+      allow create: if signedIn() && isPro() && k.matches('^[A-Za-z0-9]{16,40}$')
+        && request.resource.data.keys().hasOnly(['code', 'fu', 'from', 'title', 'cov', 'o', 'to', 'te', 'at'])
+        && request.resource.data.fu == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.code is string && shareOwner(request.resource.data.code)
+        && shTeam(get(/databases/$(database)/documents/shares/$(request.resource.data.code)).data)
+        && request.resource.data.to is string && request.resource.data.to.size() <= 128
+        && request.resource.data.te is string && request.resource.data.te.size() <= 200
+        && request.resource.data.from is string && request.resource.data.from.size() <= 80
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.cov is string && request.resource.data.cov.size() <= 120000
+        && request.resource.data.o in ['p', 'l'];
+      allow delete: if signedIn() && (resource.data.fu == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+    // email → account, for invitations by email: each account writes only its own (the hash of its own email), and p only
+    // with Pro; anyone signed in can look up one email (not list them)
+    match /dir/{h} {
+      allow get: if signedIn();
+      allow create, update: if signedIn() && request.auth.token.get('email', '') != ''
+        && h == hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+        && request.resource.data.keys().hasOnly(['u', 'p', 'at'])
+        && request.resource.data.u == request.auth.uid && request.resource.data.p == isPro()
+        && request.resource.data.at == request.time;
+      allow delete: if signedIn() && resource.data.u == request.auth.uid;
     }
 
     match /shop/{id} { // banners and items added from the admin panel
@@ -243,6 +530,34 @@ service cloud.firestore {
       match /prices/{pid} { allow read: if true; }
     }
 
+    // Usage statistics (Update 28) – only with consent: consent/{uid} = {stats, at, v}; use/{YYYY-MM_uid} = counts for a month (no content)
+    match /consent/{uid} {
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['stats', 'at', 'v'])
+        && request.resource.data.stats is bool && request.resource.data.at == request.time;
+    }
+    function statsOn() {
+      return exists(/databases/$(database)/documents/consent/$(request.auth.uid))
+        && get(/databases/$(database)/documents/consent/$(request.auth.uid)).data.stats == true;
+    }
+    function useOk(id, d) {
+      return d.keys().hasOnly(['uid', 'ym', 'f', 'm', 'n', 'd', 'h', 'w', 'dev', 'exp', 'at'])
+        && d.uid == request.auth.uid && d.ym is string && d.ym.matches('^[0-9]{4}-[0-9]{2}$')
+        && id == d.ym + '_' + request.auth.uid && d.at == request.time
+        && d.f is map && d.f.size() <= 150 && d.h is map && d.h.size() <= 24 && d.d is map && d.d.size() <= 31 && d.w is map && d.w.size() <= 7
+        && d.m is number && d.m >= 0 && d.m <= 50000 && d.n is number && d.n >= 0 && d.n <= 20000
+        && d.dev in ['phone', 'tablet', 'computer'] && d.exp is timestamp;
+    }
+    match /use/{id} {
+      allow get: if isAdmin() || (signedIn() && id.split('_')[1] == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create, update: if signedIn() && statsOn() && useOk(id, request.resource.data);
+    }
+
     match /survey/{uid} {
       allow get: if owner(uid) || isAdmin();
       allow list: if isAdmin();
@@ -273,9 +588,14 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
-    match /config/{id} { // admin settings: config/costs (running costs), config/public (payments + welcome offer, read by every account)
+    match /config/{id} { // admin settings: config/costs (running costs), config/public (payments + welcome offer, read by every account),
+                         // config/launch (the day Foliet was launched: set once by an admin, then never changed or deleted)
       allow read: if isAdmin() || (id == 'public' && signedIn());
-      allow write: if isAdmin();
+      allow write: if isAdmin() && id != 'launch';
+      allow create: if isAdmin() && id == 'launch'
+        && request.resource.data.keys().hasOnly(['d', 'at', 'by'])
+        && request.resource.data.d is string && request.resource.data.d.matches('^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.at == request.time && request.resource.data.by == request.auth.uid;
     }
 
     match /admins/{uid} {
