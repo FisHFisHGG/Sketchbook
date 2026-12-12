@@ -616,7 +616,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .srow{display:flex;align-items:center;gap:12px;margin:10px 0}
 .chk.sopt a{color:var(--accent)} /* readable in the dark themes too (it was the browser's dark blue) */
 .chk.sopt{align-items:flex-start;margin:14px 0}.chk.sopt input{margin-top:3px}.chk.sopt b{display:block;font-weight:600}.chk.sopt small{display:block;opacity:.7;margin-top:2px}.srow>span{width:84px;flex:none;opacity:.8}
-#s-desk{gap:10px}#s-desk .sw{width:30px;height:30px}
+#s-desk{gap:8px;flex-wrap:wrap}#s-desk .sw{width:28px;height:28px}
 .txg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .txg button{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);border-radius:12px;background:none;padding:6px 4px;font-size:.8em}
 .txg button[aria-pressed="true"],.cgrid .sw[aria-pressed="true"]{border-color:var(--accent)}
@@ -745,15 +745,16 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tcardx.lock .pv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,transparent 55%,rgba(255,255,255,.55))}
 .tbuy-pv{width:150px;aspect-ratio:3/4;margin:0 auto 8px;border-radius:4px 8px 8px 4px;background:#fbfbf6 center/cover;box-shadow:inset 6px 0 0 rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.25);border:1px solid var(--line)}.tbuy-pv.l{width:200px;aspect-ratio:4/3}
 #lockd .tbuy{width:100%;min-height:46px}#lockd .codebox .sep{text-align:center;opacity:.75;margin:14px 0 8px;font-size:.92em}
-@media (prefers-color-scheme:light){:root[data-desk="warm"]:not([data-theme="dark"]){--desk:#efe7da;--bar:#faf5ea;--line:#d8cdb9}:root[data-desk="blue"]:not([data-theme="dark"]){--desk:#e1e8f3;--bar:#f4f7fc;--line:#c3cfe2}:root[data-desk="rose"]:not([data-theme="dark"]){--desk:#f2e3e6;--bar:#fbf4f5;--line:#e0c8cd}}
-:root[data-theme="light"][data-desk="warm"]{--desk:#efe7da;--bar:#faf5ea;--line:#d8cdb9}:root[data-theme="light"][data-desk="blue"]{--desk:#e1e8f3;--bar:#f4f7fc;--line:#c3cfe2}:root[data-theme="light"][data-desk="rose"]{--desk:#f2e3e6;--bar:#fbf4f5;--line:#e0c8cd}
-/* Update 30: the desk colors in the dark theme too (darker shades of the same color) */
-@media (prefers-color-scheme:dark){:root[data-desk="warm"]:not([data-theme="light"]){--desk:#1f1a15;--bar:#2c251d;--line:#4a3e30}:root[data-desk="blue"]:not([data-theme="light"]){--desk:#131a26;--bar:#1d2638;--line:#34425e}:root[data-desk="rose"]:not([data-theme="light"]){--desk:#21171a;--bar:#2f2226;--line:#4d373d}}
-:root[data-theme="dark"][data-desk="warm"]{--desk:#1f1a15;--bar:#2c251d;--line:#4a3e30}:root[data-theme="dark"][data-desk="blue"]{--desk:#131a26;--bar:#1d2638;--line:#34425e}:root[data-theme="dark"][data-desk="rose"]{--desk:#21171a;--bar:#2f2226;--line:#4d373d}
+/* Desk colors (Update 30, made vivid on the owner's request): each one colours the background and the accent (tabs, chosen buttons, the Pro badge, outlines).
+   Light: a pastel desk + a strong accent. Dark: a deep tinted desk + a bright accent. AMOLED: the background stays black; the colour is in the accent and the outlines. */
+@media (prefers-color-scheme:light){:root[data-desk="warm"]:not([data-theme="dark"]){--desk:#ffe3c7;--bar:#fff6ec;--line:#f2c393;--accent:#c45500}:root[data-desk="sun"]:not([data-theme="dark"]){--desk:#fff0b3;--bar:#fffbe6;--line:#e8d27e;--accent:#946900}:root[data-desk="green"]:not([data-theme="dark"]){--desk:#d4f1da;--bar:#f0fbf2;--line:#a6dab1;--accent:#1d8038}:root[data-desk="teal"]:not([data-theme="dark"]){--desk:#ccefec;--bar:#edfaf8;--line:#98d6d0;--accent:#00786f}:root[data-desk="blue"]:not([data-theme="dark"]){--desk:#d9e7ff;--bar:#f1f6ff;--line:#a8c5f5;--accent:#1d5bd0}:root[data-desk="violet"]:not([data-theme="dark"]){--desk:#e7dbff;--bar:#f6f1ff;--line:#c6b0f2;--accent:#6a3bd0}:root[data-desk="rose"]:not([data-theme="dark"]){--desk:#ffdcec;--bar:#fff1f7;--line:#f2afce;--accent:#cc2a74}}
+:root[data-theme="light"][data-desk="warm"]{--desk:#ffe3c7;--bar:#fff6ec;--line:#f2c393;--accent:#c45500}:root[data-theme="light"][data-desk="sun"]{--desk:#fff0b3;--bar:#fffbe6;--line:#e8d27e;--accent:#946900}:root[data-theme="light"][data-desk="green"]{--desk:#d4f1da;--bar:#f0fbf2;--line:#a6dab1;--accent:#1d8038}:root[data-theme="light"][data-desk="teal"]{--desk:#ccefec;--bar:#edfaf8;--line:#98d6d0;--accent:#00786f}:root[data-theme="light"][data-desk="blue"]{--desk:#d9e7ff;--bar:#f1f6ff;--line:#a8c5f5;--accent:#1d5bd0}:root[data-theme="light"][data-desk="violet"]{--desk:#e7dbff;--bar:#f6f1ff;--line:#c6b0f2;--accent:#6a3bd0}:root[data-theme="light"][data-desk="rose"]{--desk:#ffdcec;--bar:#fff1f7;--line:#f2afce;--accent:#cc2a74}
+@media (prefers-color-scheme:dark){:root[data-desk="warm"]:not([data-theme="light"]){--desk:#22160b;--bar:#33210f;--line:#6b4019;--accent:#ff9a3d}:root[data-desk="sun"]:not([data-theme="light"]){--desk:#201c08;--bar:#302a0c;--line:#685812;--accent:#ffd23d}:root[data-desk="green"]:not([data-theme="light"]){--desk:#0e1e13;--bar:#162d1d;--line:#2a5c38;--accent:#4fdc7b}:root[data-desk="teal"]:not([data-theme="light"]){--desk:#0a1e1d;--bar:#112e2c;--line:#225f5a;--accent:#3ee0d2}:root[data-desk="blue"]:not([data-theme="light"]){--desk:#0e1729;--bar:#15233d;--line:#2b4a80;--accent:#5c9dff}:root[data-desk="violet"]:not([data-theme="light"]){--desk:#17112a;--bar:#22193f;--line:#493786;--accent:#a98bff}:root[data-desk="rose"]:not([data-theme="light"]){--desk:#23101a;--bar:#341728;--line:#782e55;--accent:#ff6fb0}}
+:root[data-theme="dark"][data-desk="warm"]{--desk:#22160b;--bar:#33210f;--line:#6b4019;--accent:#ff9a3d}:root[data-theme="dark"][data-desk="sun"]{--desk:#201c08;--bar:#302a0c;--line:#685812;--accent:#ffd23d}:root[data-theme="dark"][data-desk="green"]{--desk:#0e1e13;--bar:#162d1d;--line:#2a5c38;--accent:#4fdc7b}:root[data-theme="dark"][data-desk="teal"]{--desk:#0a1e1d;--bar:#112e2c;--line:#225f5a;--accent:#3ee0d2}:root[data-theme="dark"][data-desk="blue"]{--desk:#0e1729;--bar:#15233d;--line:#2b4a80;--accent:#5c9dff}:root[data-theme="dark"][data-desk="violet"]{--desk:#17112a;--bar:#22193f;--line:#493786;--accent:#a98bff}:root[data-theme="dark"][data-desk="rose"]{--desk:#23101a;--bar:#341728;--line:#782e55;--accent:#ff6fb0}
 /* Update 30: AMOLED black – the dark theme with a pure black background (#000: those pixels switch off on an AMOLED/OLED screen).
    It is the dark theme (data-theme="dark") + data-amoled. The desk color tints only the buttons, panels and lines – the background stays black. */
 :root[data-theme="dark"][data-amoled]{--desk:#000;--bar:#121515;--line:#2b3133;--ink:#eef2f1;--sh:rgba(0,0,0,.9)}
-:root[data-amoled][data-desk="warm"]{--bar:#1b150d;--line:#433522}:root[data-amoled][data-desk="blue"]{--bar:#0d1424;--line:#293a5e}:root[data-amoled][data-desk="rose"]{--bar:#1c0e13;--line:#4a2a33}
+:root[data-amoled][data-desk="warm"]{--bar:#130b04;--line:#7a4617;--accent:#ff9a3d}:root[data-amoled][data-desk="sun"]{--bar:#110f04;--line:#6e5d12;--accent:#ffd23d}:root[data-amoled][data-desk="green"]{--bar:#07110a;--line:#24663a;--accent:#4fdc7b}:root[data-amoled][data-desk="teal"]{--bar:#051110;--line:#1e6a64;--accent:#3ee0d2}:root[data-amoled][data-desk="blue"]{--bar:#060b16;--line:#2a4c8c;--accent:#5c9dff}:root[data-amoled][data-desk="violet"]{--bar:#0c0817;--line:#4b3796;--accent:#a98bff}:root[data-amoled][data-desk="rose"]{--bar:#12070d;--line:#84305d;--accent:#ff6fb0}
 /* touch screens: bigger targets (about 40px), easier to hit with a finger */
 @media (pointer:coarse){
   .ed .sw,#cols .sw,#o-cols .sw{width:34px;height:34px}
@@ -4253,14 +4254,14 @@ function syncThemeBtns(){const d=isDark();['#themeb','#acc-theme'].forEach(q=>{c
 function setTheme(t){SET.theme=t;if(t==='dark'||t==='amoled')SET.dk=t;saveSet();applySet();if(typeof syncSet==='function')syncSet()}
 function toggleTheme(){if(isDark())return setTheme(sysDark()?'light':'auto');const d=SET.dk==='amoled'?'amoled':'dark';setTheme(d==='dark'&&sysDark()?'auto':d)}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applySet())}catch(e){}
-/* desk colors: [name, light, the swatch in the dark themes] – the dark shades themselves are in the CSS (Update 30) */
-const DESKS=[['sage','#e4e9e6','#3d4a47'],['warm','#efe7da','#6a5238'],['blue','#e1e8f3','#3b5183'],['rose','#f2e3e6','#71404e']];
+/* desk colors: [key, name, swatch] – the shades for each theme are in the CSS (Update 30). The keys stay as they were (warm = orange, rose = pink),
+   so a colour chosen before keeps working */
+const DESKS=[['sage','Sage','#7f9a8e'],['warm','Orange','#ff8a1f'],['sun','Yellow','#ffc61a'],['green','Green','#2fbf5b'],['teal','Teal','#17b8ab'],['blue','Blue','#3b82f6'],['violet','Purple','#8b5cf6'],['rose','Pink','#ff4f9a']];
 function applySet(){
   const r=document.documentElement,th=SET.theme==='amoled'?'dark':SET.theme;
   if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);
   r.toggleAttribute('data-amoled',SET.theme==='amoled');
-  if(SET.desk==='sage')r.removeAttribute('data-desk');else r.setAttribute('data-desk',SET.desk);
-  const dk=isDark();document.querySelectorAll('#s-desk .sw').forEach(b=>{const d=DESKS.find(x=>x[0]===b.dataset.k);if(d)b.style.background=d[dk?2:1]});
+  if(SET.desk==='sage'||!DESKS.some(d=>d[0]===SET.desk))r.removeAttribute('data-desk');else r.setAttribute('data-desk',SET.desk);
   r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
@@ -6593,7 +6594,7 @@ async function storeInfo(){
 }
 function initSettings(){
   const d=$('#set'),box=$('#s-desk');
-  DESKS.forEach(([k,c,cd])=>{const b=document.createElement('button');b.className='sw';b.style.background=isDark()?cd:c;b.dataset.k=k;b.setAttribute('aria-label',k+' desk');
+  DESKS.forEach(([k,n,c])=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n+' desk');
     b.onclick=()=>{SET.desk=k;saveSet();applySet();syncSet()};box.append(b)});
   document.querySelectorAll('#s-theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.v);use('theme')});
   document.querySelectorAll('#s-font button').forEach(b=>b.onclick=()=>{setFont(b.dataset.v);use('font')});

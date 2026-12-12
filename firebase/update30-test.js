@@ -50,16 +50,16 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   const st=await A.evaluate(()=>({btn:[...document.querySelectorAll('#s-theme button')].map(b=>b.dataset.v+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(),
     sw:[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor).join('|')}));
   ok(st.btn==='auto,light,dark,amoled*','Settings → Theme: Auto / Light / Dark / AMOLED, AMOLED chosen');
-  ok(st.sw==='rgb(61, 74, 71)|rgb(106, 82, 56)|rgb(59, 81, 131)|rgb(113, 64, 78)','in a dark theme the desk swatches show the dark shades (sage, warm, blue, rose)');
+  ok(st.sw==='rgb(127, 154, 142)|rgb(255, 138, 31)|rgb(255, 198, 26)|rgb(47, 191, 91)|rgb(23, 184, 171)|rgb(59, 130, 246)|rgb(139, 92, 246)|rgb(255, 79, 154)','8 desk colors – sage, orange, yellow, green, teal, blue, purple, pink – the swatches are bright, the same in every theme');
   const card=()=>A.evaluate(()=>getComputedStyle($('#set .card')).backgroundColor);
-  const want={amoled:{sage:['rgb(0, 0, 0)','#121515'],warm:['rgb(0, 0, 0)','#1b150d'],blue:['rgb(0, 0, 0)','#0d1424'],rose:['rgb(0, 0, 0)','#1c0e13']},
-    dark:{sage:['rgb(22, 29, 32)','#212b2f'],warm:['rgb(31, 26, 21)','#2c251d'],blue:['rgb(19, 26, 38)','#1d2638'],rose:['rgb(33, 23, 26)','#2f2226']},
-    light:{sage:['rgb(228, 233, 230)','#f7f8f6'],warm:['rgb(239, 231, 218)','#faf5ea'],blue:['rgb(225, 232, 243)','#f4f7fc'],rose:['rgb(242, 227, 230)','#fbf4f5']}};
+  const want={amoled:{sage:['rgb(0, 0, 0)','#121515'],warm:['rgb(0, 0, 0)','#130b04'],sun:['rgb(0, 0, 0)','#110f04'],green:['rgb(0, 0, 0)','#07110a'],teal:['rgb(0, 0, 0)','#051110'],blue:['rgb(0, 0, 0)','#060b16'],violet:['rgb(0, 0, 0)','#0c0817'],rose:['rgb(0, 0, 0)','#12070d']},
+    dark:{sage:['rgb(22, 29, 32)','#212b2f'],warm:['rgb(34, 22, 11)','#33210f'],sun:['rgb(32, 28, 8)','#302a0c'],green:['rgb(14, 30, 19)','#162d1d'],teal:['rgb(10, 30, 29)','#112e2c'],blue:['rgb(14, 23, 41)','#15233d'],violet:['rgb(23, 17, 42)','#22193f'],rose:['rgb(35, 16, 26)','#341728']},
+    light:{sage:['rgb(228, 233, 230)','#f7f8f6'],warm:['rgb(255, 227, 199)','#fff6ec'],sun:['rgb(255, 240, 179)','#fffbe6'],green:['rgb(212, 241, 218)','#f0fbf2'],teal:['rgb(204, 239, 236)','#edfaf8'],blue:['rgb(217, 231, 255)','#f1f6ff'],violet:['rgb(231, 219, 255)','#f6f1ff'],rose:['rgb(255, 220, 236)','#fff1f7']}};
   const seen={};
   for(const th of ['amoled','dark','light']){
     await A.click('#s-theme [data-v="'+th+'"]');
     const bad=[];
-    for(const k of ['sage','warm','blue','rose']){
+    for(const k of ['sage','warm','sun','green','teal','blue','violet','rose']){
       await A.click('#s-desk .sw[data-k="'+k+'"]');await A.waitForTimeout(60);L=await look(A);seen[th+k]=L.body;
       if(L.body!==want[th][k][0]||L.bar!==want[th][k][1])bad.push(k+': '+L.body+' '+L.bar);
       if(th==='amoled'&&k==='warm')await shot(A,'settings-amoled-warm');
@@ -67,8 +67,18 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
     }
     ok(!bad.length,th+': each desk color changes the app ('+(th==='amoled'?'the background stays pure black, the buttons and panels take the color':'its own shade')+')'+(bad.length?' – '+bad.join('; '):''));
   }
-  ok(new Set(['sage','warm','blue','rose'].map(k=>seen['dark'+k])).size===4,'dark: the 4 desk colors are 4 different backgrounds (before, all were the same)');
-  ok(await A.evaluate(()=>[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor).join('|'))==='rgb(228, 233, 230)|rgb(239, 231, 218)|rgb(225, 232, 243)|rgb(242, 227, 230)','back in the light theme the swatches are the light colors again');
+  ok(new Set(['sage','warm','sun','green','teal','blue','violet','rose'].map(k=>seen['dark'+k])).size===8&&new Set(['sage','warm','sun','green','teal','blue','violet','rose'].map(k=>seen['light'+k])).size===8,'dark and light: the 8 desk colors are 8 different backgrounds');
+  ok(await A.evaluate(()=>[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor).join('|'))==='rgb(127, 154, 142)|rgb(255, 138, 31)|rgb(255, 198, 26)|rgb(47, 191, 91)|rgb(23, 184, 171)|rgb(59, 130, 246)|rgb(139, 92, 246)|rgb(255, 79, 154)','back in the light theme the swatches stay the same bright colors');
+  // the accent color (selected buttons, tabs, links, the Pro badge) follows the desk color too – vivid on black
+  const acc={};
+  for(const th of ['amoled','light']){await A.click('#s-theme [data-v="'+th+'"]');
+    for(const k of ['sage','warm','blue','rose']){await A.click('#s-desk .sw[data-k="'+k+'"]');await A.waitForTimeout(40);
+      acc[th+k]=await A.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())}}
+  ok(acc.amoledwarm==='#ff9a3d'&&acc.amoledblue==='#5c9dff'&&acc.amoledrose==='#ff6fb0'&&acc.lightwarm==='#c45500'&&acc.lightblue==='#1d5bd0'&&acc.lightrose==='#cc2a74'&&acc.amoledsage!==acc.amoledwarm,'the accent color changes with the desk: bright orange / blue / pink on black, deeper shades on light – '+JSON.stringify(acc));
+  await A.click('#s-theme [data-v="amoled"]');await A.click('#s-desk .sw[data-k="rose"]');await A.waitForTimeout(60);await shot(A,'settings-amoled-pink');
+  await A.click('#s-desk .sw[data-k="blue"]');await A.waitForTimeout(60);await shot(A,'settings-amoled-blue');
+  await A.click('#s-theme [data-v="light"]');await A.click('#s-desk .sw[data-k="warm"]');await A.waitForTimeout(60);await shot(A,'settings-light-orange');
+  await A.click('#s-theme [data-v="dark"]');await A.click('#s-desk .sw[data-k="green"]');await A.waitForTimeout(60);await shot(A,'settings-dark-green');
   await A.click('#s-theme [data-v="amoled"]');await A.click('#s-desk .sw[data-k="sage"]');await A.click('#s-ok');
 
   // ---- 3. the ☰ menu and the sun/moon button
@@ -126,7 +136,7 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await D.waitForSelector('#setup',{timeout:8000});await D.click('#setup .su-yn [data-v="0"]');await D.click('#su-go');await D.waitForSelector('#setup',{state:'detached'});
   L=await look(D);ok(L.theme===null&&L.body==='rgb(22, 29, 32)','a phone in dark mode, theme Auto: dark');
   await D.evaluate(()=>{SET.desk='rose';saveSet();applySet()});L=await look(D);
-  ok(L.body==='rgb(33, 23, 26)'&&L.bar==='#2f2226','… the rose desk works in Auto + dark too');
+  ok(L.body==='rgb(35, 16, 26)'&&L.bar==='#341728','… the pink desk works in Auto + dark too');
   await D.evaluate(()=>{SET.desk='sage';saveSet();applySet()});
   ok(!D.errs.length,'no errors (dark device)'+(D.errs.length?' – '+D.errs.join(' | '):''));
 
@@ -153,7 +163,7 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   }
 
   // ---- 9. the offline list is new (the app's files changed)
-  ok(/sb-v68/.test(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8')),'sw.js: new cache version');
+  ok(/sb-v69/.test(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8')),'sw.js: new cache version');
 
   await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
