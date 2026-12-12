@@ -12,6 +12,11 @@ rules_version = '2';
 // streak/{uid}           days in a row this person opened Foliet, and freezes: {n, best, d, s, f, fr, b, fz, ps, pd, pn, at, v}
 // offers/{uid}           a card offer from a code that asks for a card: {code, days, at}; 24 hours to add a card
 // disc/{uid}             a discount code saved on the account: {code, pct, for, dur, at} – the Pro window shows its price
+// refcodes/{code}       an invite link (Invite friends): {u: the account, n: the name friends see, at} – anyone can read it
+// refstat/{uid}          the invite program of this account: {k: its code, jm: {sha256(friend's id): true} = friends who joined,
+//                        pm: the same for friends who pay for Pro, c1/c2: when the rewards were given (3 → 1 month, 10 → 1 year),
+//                        s1/s2: given to a Stripe subscriber – to take off in Stripe (a1/a2: done, set by an admin), at}
+// refs/{uid}             who invited this account: {by, code, n, at} + {paid, sub, pa} once they pay for Pro (after the free week)
 // shares/{code}         a live link: {owner, slug, title, o, n, edit, on, m}; shares/{code}/r/{rec} = its pages (+ pictures)
 //                        a shared notebook too, with team:true, by (the owner's name), mem {uid: name} (max. 10), lk (link key):
 //                        only the owner and the people in it can open it; they need Pro to change it
@@ -85,6 +90,71 @@ service cloud.firestore {
         && getAfter(cp).data.used == c.used + 1
         && !exists(/databases/$(database)/documents/redeem/$(uid + '_' + d.code))
         && existsAfter(/databases/$(database)/documents/redeem/$(uid + '_' + d.code));
+    }
+    // ----- Invite friends (referral) -----
+    // A friend who opens your invite link joins (refs/{them} + their hashed id in jm on your refstat, in one write) and gets
+    // 7 free days of Pro with a card (Stripe's trial). When their first real payment comes (their subscription is 'active',
+    // not 'trialing'), their app marks it (paid + their hashed id in pm, in one write – each friend counts once). At 3 paying
+    // friends you get 1 month of Pro, at 10 a year: c1 / c2 are set once, with the days added to pro/{you} in the same write.
+    function rsPath(uid) { return /databases/$(database)/documents/refstat/$(uid); }
+    function meHash() { return hashing.sha256(request.auth.uid).toHexString().lower(); }
+    function refDays(uid) {
+      let a = get(rsPath(uid)).data;
+      let b = getAfter(rsPath(uid)).data;
+      return (a.get('c1', null) == null && b.get('c1', null) == request.time ? 30 : 0)
+        + (a.get('c2', null) == null && b.get('c2', null) == request.time ? 365 : 0);
+    }
+    function validRefPro(uid) { // Pro from the invite program: new (or after the last one ended)
+      let d = request.resource.data;
+      return d.keys().hasOnly(['by', 'since', 'days']) && d.by == 'ref' && d.since == request.time
+        && d.days is int && d.days > 0 && d.days == refDays(uid);
+    }
+    function validRefExtend(uid) { // … or added to the Pro you have until a day
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['days'])
+        && resource.data.get('days', 0) > 0 && proActive(resource.data)
+        && refDays(uid) > 0 && request.resource.data.days == resource.data.days + refDays(uid);
+    }
+    function refClaim() { // the owner takes a reward: c1 at 3 paying friends, c2 at 10 – once each
+      let a = resource.data;
+      let b = request.resource.data;
+      return b.diff(a).affectedKeys().hasOnly(['c1', 'c2', 's1', 's2'])
+        && (b.get('c1', null) == a.get('c1', null) || (a.get('c1', null) == null && b.c1 == request.time && a.pm.size() >= 3))
+        && (b.get('c2', null) == a.get('c2', null) || (a.get('c2', null) == null && b.c2 == request.time && a.pm.size() >= 10))
+        && (b.get('s1', null) == a.get('s1', null) || (b.s1 == true && b.get('c1', null) == request.time))
+        && (b.get('s2', null) == a.get('s2', null) || (b.s2 == true && b.get('c2', null) == request.time));
+    }
+    function refAdd(f) { // one key added to the map f: this person's hashed id (only once, nothing else changes)
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f])
+        && !(meHash() in resource.data[f]) && resource.data[f].size() < 2000
+        && request.resource.data[f].diff(resource.data[f]).affectedKeys() == [meHash()].toSet()
+        && request.resource.data[f][meHash()] == true;
+    }
+    function refJoinCount(ref) { // a friend joins: their hashed id in jm, with their refs/{them} made in the same write
+      let rp = /databases/$(database)/documents/refs/$(request.auth.uid);
+      return signedIn() && request.auth.uid != ref && refAdd('jm')
+        && !exists(rp) && existsAfter(rp) && getAfter(rp).data.by == ref;
+    }
+    function refPaidCount(ref) { // a friend pays: their hashed id in pm (once), with refs/{them}.paid set in the same write
+      let rp = /databases/$(database)/documents/refs/$(request.auth.uid);
+      return signedIn() && refAdd('pm')
+        && get(rp).data.by == ref && get(rp).data.get('paid', false) == false && getAfter(rp).data.paid == true;
+    }
+    function validRefJoin(uid) { // refs/{uid}: made once by the person invited – not by the one who invites, not with Pro already
+      let d = request.resource.data;
+      let rc = get(/databases/$(database)/documents/refcodes/$(d.code)).data;
+      return d.keys().hasOnly(['by', 'code', 'n', 'at']) && d.at == request.time
+        && d.code is string && d.code.matches('^[a-z0-9]{6,10}$')
+        && rc.u == d.by && d.by != uid && d.n == rc.n && !isPro()
+        && meHash() in getAfter(rsPath(d.by)).data.jm;
+    }
+    function validRefPaid(uid) { // … and marked paid once their Stripe subscription is really paid ('active' – after the free week)
+      let a = resource.data;
+      let b = request.resource.data;
+      return b.diff(a).affectedKeys().hasOnly(['paid', 'sub', 'pa'])
+        && a.get('paid', false) == false && b.paid == true && b.pa == request.time
+        && b.sub is string && b.sub.size() > 0 && b.sub.size() < 120
+        && get(/databases/$(database)/documents/customers/$(uid)/subscriptions/$(b.sub)).data.status == 'active'
+        && meHash() in getAfter(rsPath(a.by)).data.pm;
     }
     // a template code being redeemed in this same write (owned + codes + redeem together)
     function validTplRedeem(uid, prev) {
@@ -210,8 +280,8 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow write: if isAdmin();
       allow delete: if owner(uid); // deleting the account
-      allow create: if owner(uid) && validRedeem(uid);
-      allow update: if owner(uid) && validRedeem(uid) && !proActive(resource.data);
+      allow create: if owner(uid) && (validRedeem(uid) || validRefPro(uid));
+      allow update: if owner(uid) && (((validRedeem(uid) || validRefPro(uid)) && !proActive(resource.data)) || validRefExtend(uid));
     }
 
     match /offers/{uid} { // a card offer waiting (24 hours) – see validOfferRedeem
@@ -226,6 +296,41 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow delete: if owner(uid) || isAdmin();
       allow create, update: if owner(uid) && validDiscRedeem(uid);
+    }
+
+    match /refcodes/{code} { // an invite link – see validRefJoin
+      allow get: if true; // the invite link shows who invited you, before you sign in too
+      allow list: if isAdmin() || (signedIn() && resource.data.u == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.u == request.auth.uid
+        && code.matches('^[a-z0-9]{6,10}$')
+        && request.resource.data.keys().hasOnly(['u', 'n', 'at'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
+        && request.resource.data.at == request.time
+        && !exists(rsPath(request.auth.uid)) && getAfter(rsPath(request.auth.uid)).data.k == code;
+      allow update: if signedIn() && resource.data.u == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40;
+      allow delete: if isAdmin() || (signedIn() && resource.data.u == request.auth.uid);
+    }
+
+    match /refstat/{uid} { // the invite program of one account
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['k', 'jm', 'pm', 'at'])
+        && request.resource.data.jm == {} && request.resource.data.pm == {}
+        && request.resource.data.at == request.time && request.resource.data.k is string
+        && getAfter(/databases/$(database)/documents/refcodes/$(request.resource.data.k)).data.u == uid;
+      allow update: if isAdmin() || (owner(uid) && refClaim()) || refJoinCount(uid) || refPaidCount(uid);
+      allow delete: if owner(uid) || isAdmin();
+    }
+
+    match /refs/{uid} { // who invited this account
+      allow get: if owner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if owner(uid) && validRefJoin(uid);
+      allow update: if owner(uid) && validRefPaid(uid);
+      allow delete: if owner(uid) || isAdmin();
     }
 
     match /codes/{code} {

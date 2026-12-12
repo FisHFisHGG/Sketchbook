@@ -382,6 +382,28 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 #npd .card,#dlg .card,#up .card{min-width:0;max-width:100%}.tplrow{max-width:100%}
 .fb-rto{margin:-2px 0 8px}.fb-rto .lk-in{text-align:left;margin:0 0 4px}.fb-rto small{display:block}
 #offer{position:fixed;inset:0;z-index:76;background:rgba(8,14,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:fbnf .25s ease}#offer .off-sq{position:relative;box-sizing:border-box;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 26px 22px;border-radius:26px;background:var(--bar);color:var(--ink);box-shadow:0 26px 80px rgba(0,0,0,.5);animation:fbnp .3s cubic-bezier(.2,.9,.3,1.2)}.off-ic{font-size:3.2em;line-height:1.1}#offer h2{margin:2px 0 4px;font-size:1.45em;line-height:1.2}.off-p{margin:0;opacity:.85;line-height:1.45;max-width:36ch}.off-left{margin:8px 0 4px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,#e0a526 22%,transparent);font-weight:700;font-size:.9em}#offer .btn{width:min(280px,100%);padding:12px 18px;font-size:1.05em}#offer .btn:disabled{opacity:.5}#offer .fbn-no{border:0;background:none;box-shadow:none;opacity:.75;text-decoration:underline;text-underline-offset:3px}.off-msg{margin:4px 0 0;min-height:1.2em;font-size:.88em}.off-note{opacity:.6;font-size:.78em;max-width:34ch}@media (prefers-reduced-motion:reduce){#offer,#offer .off-sq{animation:none}}#upbuy{display:grid;gap:8px;margin:10px 0 4px}.upb{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}.upb small{font-weight:400;opacity:.8;font-size:.8em}.adm-chk{display:flex;align-items:center;gap:8px;font-size:.9em;margin:2px 0}.adm-cardw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.adm-cardw .anote{width:100%;margin:0}#adm-intro,#adm-pay{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}#adm-intro>b,#adm-intro>small,#adm-pay>b,#adm-pay>small,#adm-intro .cmsg,#adm-pay .cmsg{width:100%}#fbnudge{position:fixed;inset:0;z-index:64;background:rgba(8,14,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:fbnf .25s ease}#fbnudge .fbn-sq{position:relative;box-sizing:border-box;width:min(480px,100%);min-height:min(480px,calc(100vw - 32px),calc(100dvh - 32px));max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:30px 26px 22px;border-radius:26px;background:var(--bar);color:var(--ink);box-shadow:0 26px 80px rgba(0,0,0,.5);animation:fbnp .3s cubic-bezier(.2,.9,.3,1.2)}.fbn-x{position:absolute;top:12px;right:12px}.fbn-art svg{display:block;width:min(200px,50vw);height:auto;margin:0 auto 4px}#fbnudge h2{margin:4px 0 0;font-size:1.5em;line-height:1.2}.fbn-big{margin:2px 0 0;font-size:1.15em;font-weight:700;color:var(--accent)}.fbn-sub{margin:0 0 10px;opacity:.75;max-width:34ch;line-height:1.45}#fbnudge .btn{width:min(280px,100%);padding:12px 18px;font-size:1.05em}#fbnudge .fbn-no{border:0;background:none;box-shadow:none;opacity:.75;text-decoration:underline;text-underline-offset:3px}@media (max-width:440px){#fbnudge h2{font-size:1.3em}#fbnudge .fbn-sq{padding:26px 20px 18px}}@keyframes fbnf{from{opacity:0}}@keyframes fbnp{from{opacity:0;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){#fbnudge,#fbnudge .fbn-sq{animation:none}}#nppdf{display:block;margin:2px 0 14px}
+body:has(#refd) #lockd{z-index:74}body:has(#refd) #sv{z-index:78}#refd{position:fixed;inset:0;z-index:72;background:rgba(8,14,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;animation:fbnf .25s ease}
+#refd .off-sq{position:relative;box-sizing:border-box;width:min(460px,100%);min-width:0;max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 24px 18px;border-radius:26px;background:var(--bar);color:var(--ink);box-shadow:0 26px 80px rgba(0,0,0,.5);animation:fbnp .3s cubic-bezier(.2,.9,.3,1.2)}
+#refd .off-sq>*{flex-shrink:0;max-width:100%}#refd h2{margin:0 0 2px;font-size:1.4em;line-height:1.2}#refd .btn{padding:11px 18px}
+#refd .fbn-no{border:0;background:none;box-shadow:none;opacity:.75;text-decoration:underline;text-underline-offset:3px}
+.ref-art svg{display:block;width:60px;height:60px}.ref-art .g1{fill:var(--accent)}.ref-art .g2{fill:var(--accent);opacity:.7}.ref-art .g3{fill:var(--bar);opacity:.92}.ref-art .g4{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.ref-prog{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px;text-align:left}
+.ref-n{font-size:1.05em}.ref-bar{position:relative;height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:3px 8px 5px}
+.ref-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--accent);transition:width .4s}
+.ref-tick{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--bar);border:3px solid color-mix(in srgb,var(--ink) 28%,var(--bar));box-sizing:border-box}.ref-tick.on{border-color:var(--accent);background:var(--accent)}
+.ref-ms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ref-m{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:.88em;min-width:0}
+.ref-m span{opacity:.8}.ref-m.got{background:color-mix(in srgb,#2f9e5b 18%,transparent)}.ref-m.got span{opacity:1;font-weight:600}.ref-j{opacity:.7}
+.ref-make{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.ref-lab{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;font-weight:600;font-size:.92em}.ref-lab .lk-in{width:100%;box-sizing:border-box}
+.ref-link{width:100%}.ref-link .lk-in{flex:1;min-width:0;font-size:.86em}
+.ref-nm{margin:2px 0 0;font-size:.9em}.ref-nm .alink{display:inline;margin:0 0 0 4px;padding:0;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ref-fine{max-width:40ch}
+.ref-av{position:relative;width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--bar);display:grid;place-items:center;font-size:2.2em;margin-bottom:2px}.ref-av b{font-weight:800}.ref-av i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:.62em}
+.ref-plans{display:grid;gap:8px;width:min(320px,100%)}#offer .ref-plans .btn{width:100%;font-size:1em}
+.acc-ref{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);margin:0 0 12px;text-align:left;line-height:1.4}.acc-rg{font-size:1.4em;line-height:1}
+#upref{display:flex;flex-direction:column;gap:2px;margin:8px 0 6px;padding:10px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}#upref.hidden{display:none}#upref span{font-size:.88em;opacity:.85}
+.upinv{display:block;margin:10px auto 0}.aref-h{margin:22px 0 8px;font-size:1.05em}.upinv.hidden{display:none}.mi-pro{margin-left:auto;font-size:.72em;font-weight:700;color:var(--accent);white-space:nowrap}
+@media (max-width:400px){#refd .off-sq{padding:24px 16px 16px}.ref-ms{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){#refd,#refd .off-sq{animation:none}.ref-bar i{transition:none}}
 #rdy{position:fixed;inset:0;z-index:70;background:rgba(8,14,18,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px;animation:fbnf .25s ease}
 #rdy .rdy-sq{position:relative;box-sizing:border-box;width:min(440px,100%);min-width:0;max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:24px 24px 16px;border-radius:26px;background:var(--bar);color:var(--ink);box-shadow:0 26px 80px rgba(0,0,0,.5);animation:fbnp .3s cubic-bezier(.2,.9,.3,1.2)}
 #rdy .rdy-sq>*{flex-shrink:0} /* the window scrolls on a short screen: nothing in it gets squeezed */
@@ -896,7 +918,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="sv" role="status" aria-live="polite"></div>
 <div id="syncpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div><div id="shpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div>
 <section id="shelf">
-  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button><button data-v="amoled" aria-label="AMOLED black" title="AMOLED black"><svg class="amo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg></button></div></div><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
+  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><button role="menuitem" class="mi" id="mref"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6.5-5.5-6.5-2.3C5.5 8.5 9 9 12 9zm0 0c1.5-4 6.5-5.5 6.5-2.3C18.5 8.5 15 9 12 9z"/></svg><span>Invite friends</span><small class="mi-pro">Get Pro free</small></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button><button data-v="amoled" aria-label="AMOLED black" title="AMOLED black"><svg class="amo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg></button></div></div><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
   <nav class="tabs" id="cats" role="tablist" aria-label="Categories"></nav>
   <div id="storehd" class="hidden"><button class="ib" id="storex">‹ My notebooks</button></div>
   <div id="lib"><label class="srch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search notebooks" aria-label="Search notebooks and notes" autocomplete="off"></label>
@@ -1036,11 +1058,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <ul class="upl"><li>Unlimited notebooks and pages</li><li>Your own categories, like Study</li><li>Up to 8 layers per page</li><li>PDF import</li><li>A photo on the cover</li><li>Deleted notebooks kept 30 days</li><li>Export to PDF and image</li><li>Live links and shared notebooks</li><li>Cloud sync across your devices</li></ul>
   <p class="upp"><b>€4.99</b> a month or <b>€29.99</b> a year</p>
   <div id="updisc" class="hidden" role="status"></div>
+  <div id="upref" class="hidden" role="status"></div>
   <div id="upbuy" class="hidden"></div>
   <div id="upcmp" class="hidden"></div>
   <p class="upn">Pro isn’t on sale yet – the prices are already set. Everything you make on the free plan stays yours.</p>
   <div class="acts2"><button class="ib" id="upno">OK</button><button class="btn" id="upgo" type="button" aria-expanded="false" aria-controls="upcmp">Compare plans</button></div>
   <button class="alink" id="upcode" type="button">Have a promo code?</button>
+  <button class="alink2 upinv" id="upinv" type="button">🎁 Get Pro free – invite friends ›</button>
 </div></div>
 
 <div id="ov" class="hidden" role="dialog" aria-label="All pages">
@@ -3547,23 +3571,28 @@ function renderUpBuy(){ // buy buttons once payments are on (and the welcome off
   if(DISC===null&&!DISC_AT)DISC=discLocal();
   const free=!!ACC.user&&!ACC.pro,dm=free&&discFor('month'),dy=free&&discFor('year'),dsc=dm||dy,pct=dsc?DISC.pct:0;
   if(dz){dz.innerHTML='';dz.classList.toggle('hidden',!dsc);if(dsc)dz.append(el('b','','🎟️ Your code '+DISC.code),el('span','',offTxt(DISC).replace('Discount: ','')))}
+  const rz=$('#upref'),rt=free&&refTrial();if(rz){rz.innerHTML='';rz.classList.toggle('hidden',!rt);if(rt)rz.append(el('b','','🎁 '+REF.inb.n+'’s invitation: your first '+REF_TRIAL+' days are free'),el('span','','Add a card to start – nothing is charged for '+REF_TRIAL+' days. Cancel before and you never pay.'))}
+  const iv2=$('#upinv');if(iv2)iv2.classList.toggle('hidden',!ACC.user);
   if(pp){pp.innerHTML='';const pr=(pl,lab,on)=>{const x=el('span','');if(on)x.append(el('s','',euro(PRICE[pl])),' ');x.append(el('b','',euro(on?discPrice(pl):PRICE[pl])),' '+lab);return x};
     pp.append(pr('month','a month',dm),' or ',pr('year','a year',dy))}
-  if(n){if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=dsc&&!payOn()?'Pro isn’t on sale yet. Your discount is saved on your account – it will be waiting for you here when Pro goes on sale.':n.dataset.t;n.classList.toggle('hidden',payOn()&&free)}
+  if(n){if(!n.dataset.t)n.dataset.t=n.textContent;n.textContent=rt&&!payOn()?'Pro isn’t on sale yet. Your '+REF_TRIAL+' free days are saved on your account – they’ll be waiting here when Pro goes on sale.':dsc&&!payOn()?'Pro isn’t on sale yet. Your discount is saved on your account – it will be waiting for you here when Pro goes on sale.':n.dataset.t;n.classList.toggle('hidden',payOn()&&free)}
   const on=free;b.classList.toggle('hidden',!on);if(pp)pp.classList.toggle('hidden',on);if(!on)return; // the free plan: the two plans with their prices
   upBtns(b);
 }
 function upBtns(b){ // the two plans with their prices (a saved code: its lower price; the welcome offer while it lasts) – the Pro window and “… is ready, but first”
   const dm=discFor('month'),dy=discFor('year'),dsc=dm||dy,pct=dsc?DISC.pct:0;
   const iv=introValid(),msg=el('p','off-msg');msg.setAttribute('role','status');
+  const tr=refTrial()?REF_TRIAL:0,tf=tr?tr+' days free, then ':''; // invited by a friend: 7 days free first (with a card)
   const btn=(old,t,sub,fn)=>{const x=el('button','btn upb');x.type='button';const h=el('b','');if(old)h.append(el('s','',old),' ');h.append(t);x.append(h,el('small','',sub));
     x.onclick=async()=>{x.disabled=true;msg.textContent='One moment…';const r=await fn();x.disabled=false;
-      msg.textContent=r.err||(r.soon?(pct?'Pro goes on sale very soon. Your '+pct+'% discount is saved on your account – it will be waiting for you here.':'Pro goes on sale very soon – at these prices. Everything you make on the free plan stays yours.'):r.url?(r.note||'Opening the secure payment page…'):'')};return x};
+      msg.textContent=r.err||(r.soon?(tr?'Pro goes on sale very soon. Your '+tr+' free days from '+REF.inb.n+'’s invitation are saved on your account.':pct?'Pro goes on sale very soon. Your '+pct+'% discount is saved on your account – it will be waiting for you here.':'Pro goes on sale very soon – at these prices. Everything you make on the free plan stays yours.'):r.url?(r.note||'Opening the secure payment page…'):'')};return x};
   const D=dsc?DISC.dur:'',off=pct+'% off with your code';
-  b.append(dm?btn(euro(PRICE.month),euro(discPrice('month'))+(D==='once'?' your first month':' a month'),(D==='once'?'then '+euro(PRICE.month)+' a month · ':D==='3m'?'for 3 months, then '+euro(PRICE.month)+' · ':D==='1y'?'for a year, then '+euro(PRICE.month)+' · ':'')+off+(D==='ever'?' · cancel any time':''),()=>discCheckout('month',msg))
+  b.append(dm?btn(euro(PRICE.month),euro(discPrice('month'))+(D==='once'?' your first month':' a month'),tf+(D==='once'?'then '+euro(PRICE.month)+' a month · ':D==='3m'?'for 3 months, then '+euro(PRICE.month)+' · ':D==='1y'?'for a year, then '+euro(PRICE.month)+' · ':'')+off+(D==='ever'?' · cancel any time':''),()=>discCheckout('month',msg,tr))
+      :tr?btn('',tr+' days free','then '+euro(PRICE.month)+' a month · cancel any time',()=>startCheckout({plan:'month',trial:tr}))
       :btn('',euro(PRICE.month)+' a month','Cancel any time',()=>startCheckout({plan:'month'})));
-  if(iv&&!(dy&&pct>introPct()))b.append(btn('',euro(introPrice())+' your first year',introPct()+'% welcome offer · ends in '+leftTxt(iv-Date.now()),()=>startCheckout({plan:'year',promo:PUB.intro.promo})));
-  else if(dy)b.append(btn(euro(PRICE.year),euro(discPrice('year'))+(D==='ever'?' a year':' your first year'),(D==='ever'?'':'then '+euro(PRICE.year)+' a year · ')+off,()=>discCheckout('year',msg)));
+  if(iv&&!(dy&&pct>introPct()))b.append(btn('',euro(introPrice())+' your first year',tf+introPct()+'% welcome offer · ends in '+leftTxt(iv-Date.now()),()=>startCheckout({plan:'year',promo:PUB.intro.promo,trial:tr})));
+  else if(dy)b.append(btn(euro(PRICE.year),euro(discPrice('year'))+(D==='ever'?' a year':' your first year'),tf+(D==='ever'?'':'then '+euro(PRICE.year)+' a year · ')+off,()=>discCheckout('year',msg,tr)));
+  else if(tr)b.append(btn('',tr+' days free – yearly','then '+euro(PRICE.year)+' a year · save '+savePct()+'%',()=>startCheckout({plan:'year',trial:tr})));
   else b.append(btn('',euro(PRICE.year)+' a year','Save '+savePct()+'% · '+euro(Math.round(PRICE.year/12))+' a month',()=>startCheckout({plan:'year'})));
   b.append(msg);
 }
@@ -3704,7 +3733,7 @@ async function openPro(after){
   const big=(lab,day,note)=>{st.append(el('span','pw-lab',lab));if(day){st.append(el('b','pw-day',dmy(new Date(day))));st.append(el('span','pw-left',dLeft(day)))}if(note)st.append(el('small','pw-note',note))};
   const price=P.amt?euro(P.amt)+(P.iv==='year'?' a year':' a month'):'';
   if(P.k==='forever')big('Pro, for good',null,'No end date and nothing to pay.');
-  else if(P.k==='code')big('Pro until',P.end,'From a code – it doesn’t renew and nothing is charged.');
+  else if(P.k==='code')big('Pro until',P.end,(ACC.proDoc&&ACC.proDoc.by==='ref'?'From inviting friends':'From a code')+' – it doesn’t renew and nothing is charged.');
   else if(!P.end)big('Pro is on',null,'Your subscription with Stripe.');
   else if(P.renew)big(P.trial?'Free trial until':'Renews automatically on',P.end,(P.trial?'Then ':'')+(price||'Your subscription')+(P.trial?'':' · cancel any time'));
   else big('Pro until',P.end,'Cancelled – it won’t renew and you won’t be charged again.');
@@ -3781,7 +3810,7 @@ async function proPortal(subId,btn){ // Stripe's own page: cancel this subscript
 function initPlan(){
   setPlanBtn();
   $('#plan').onclick=()=>{if(ACC.pro||plan==='pro'){openPro();return}upsell('')}; // Pro (or the demo): when it renews or ends, cancel
-  $('#upno').onclick=()=>$('#up').classList.add('hidden');$('#upgo').onclick=()=>upCmp($('#upcmp').classList.contains('hidden'));$('#upcode').onclick=openCode;
+  $('#upno').onclick=()=>$('#up').classList.add('hidden');$('#upgo').onclick=()=>upCmp($('#upcmp').classList.contains('hidden'));$('#upcode').onclick=openCode;$('#upinv').onclick=()=>{$('#up').classList.add('hidden');openInvite()};
 }
 
 /* Cover textures */
@@ -4377,8 +4406,9 @@ async function bootCloud(since){
 }
 async function startApp(){
   if(VIEWC)return startViewer(VIEWC);
+  refUrl(); // an invite link (?ref=): remembered until you sign in
   showGate(); // under the start window
-  try{await fbLoad();bootStep('app','ok');bootStep('acct','run')} // then accUser() goes on with the account and the notebooks
+  try{await fbLoad();bootStep('app','ok');bootStep('acct','run');refPeek()} // then accUser() goes on with the account and the notebooks
   catch(e){
     // offline: whoever used the app here last can keep working; sign-in is checked when back online
     bootStep('app','warn','Starting without internet');
@@ -4395,7 +4425,7 @@ async function accUser(u){
   if(ACC.unOff){ACC.unOff();ACC.unOff=null}OFFER=null;invWatch(null);
   syncStop();
   const had=ACC.user;ACC.user=u||null;ACC.owned=new Set();ACC.claimPro=false;ACC.docPro=false;ACC.proDoc=null;ACC.proSeen=false;ACC.tokP=null;
-  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0;DISC=u?discLocal():null;DISC_AT=0; // proOff: offline, the last answer from the server about Pro
+  ACC.proSrv=false;ACC.ownSrv=false;ACC.tokOk=false;ACC.proOff=u?proLocal(u.uid):false;ACC.admin=false;ACC.err='';ACC.offline=false;clearTimeout(ACC.proT);MYSUB.sub=null;MYSUB.at=0;DISC=u?discLocal():null;DISC_AT=0;Object.assign(REF,{me:null,meAt:0,inb:null,inAt:0,had:null,busy:false}); // proOff: offline, the last answer from the server about Pro
   const boot=BOOT.on&&!BOOT.acct;BOOT.acct=true;
   if(u){if(boot)bootStep('lib','run');await openLibrary(u.uid);hideGate();if(boot)setTimeout(bootLib,0);
     const pq=new URLSearchParams(location.search).get('pro');if(pq){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]pro=[^&]*/,'').replace(/^&/,'?'))}catch(e){}proReady().then(()=>{if(ACC.user!==u)return;if(ACC.pro)openPro(pq==='cancelled'?'cancelled':'');else if(pq==='buy')whenFree(()=>{if(ACC.user===u&&!ACC.pro)upsell('')})})} // ?pro=buy: the landing page's “Use your discount”
@@ -4417,9 +4447,10 @@ async function accUser(u){
     let first=true; // a card offer waiting for this account (codes that ask for a card)
     ACC.unOff=F.onSnapshot(F.doc(ACC.db,'offers',u.uid),s=>{OFFER=s.exists()?s.data({serverTimestamps:'estimate'}):null;offerDone();if(first){first=false;showOffer()}},()=>{});
     invWatch(u); // invitations to shared notebooks
-    touchProfile(u);checkAdmin(u);checkSurvey(u).then(()=>checkSetup(u));loadPublic().then(()=>{if(ACC.user===u)checkIntro()});setTimeout(shareGoneLater,3000); // stopped links not cleaned up yet
+    touchProfile(u);checkAdmin(u);FIRST.u=u;FIRST.p=checkSurvey(u).then(()=>checkSetup(u)).catch(()=>{});loadPublic().then(()=>{if(ACC.user===u)checkIntro()});setTimeout(shareGoneLater,3000); // stopped links not cleaned up yet
     loadShop(Date.now()-(+lsGet('sb-shopt')||0)>6*36e5); // things added to the store from the admin panel
     stkLoad();stkSync(); // the streak: today counts
+    refLoad(u); // Invite friends: a link opened before signing in, a friend's payment, rewards
   }
   else{stkPaint();STATS.on=false;STATS.uid='';STATS.b=null}
   setPro();
@@ -4669,6 +4700,7 @@ function renderAcc(){
   if(ACC.offline){p('You’re offline. Connect to the internet to sign in.');const r=document.createElement('button');r.className='btn';r.textContent='Try again';r.onclick=()=>{ACC.offline=false;renderAcc();startApp()};box.append(r);return}
   if(!ACC.F){p('Connecting…','muted');return}
   if(!u){
+    if(REF.peek){const r=el('div','acc-ref');r.id='acc-ref';r.append(el('span','acc-rg','🎁'),el('span','',''));r.lastChild.append(el('b','',REF.peek.n),' invited you to Foliet. Create an account and try Pro free for '+REF_TRIAL+' days.');box.append(r)}
     p(ACC.gate?'Sign in or create a free account to start. With Pro, your notebooks also sync across your devices.':'Sign in to keep your notebooks in the cloud and open them on any device. Cloud sync is part of Pro.');
     const g=document.createElement('button');g.className='ib gbtn';g.innerHTML=GICON+'<span>Continue with Google</span>';g.onclick=accGoogle;box.append(g);
     p('or','or');
@@ -5231,8 +5263,8 @@ function askSurvey(u){
    Theme (Auto / Light / Dark / AMOLED), the app's font (Default / Handwritten – Kalam) and one question: share usage statistics or not.
    Shown once per account (the account is new – made in the last 7 days – and has no consent/{uid} yet), on the shelf,
    after “How did you find Foliet?”. The theme and the font change at once while you choose; both stay in Settings. */
-function askSetup(u){
-  if(document.querySelector('#setup'))return;
+function askSetup(u,done){ // done: called when it closes
+  if(document.querySelector('#setup'))return done&&done();
   const ov=el('div','');ov.id='setup';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','sut');
   const c=el('div','card');ov.append(c);
   c.append(el('h2','','Make Foliet yours'));c.lastChild.id='sut';
@@ -5256,7 +5288,7 @@ function askSetup(u){
   const err=el('p','lk-err');err.setAttribute('role','alert');
   const go=el('button','btn','Continue');go.id='su-go';go.disabled=true;
   go.onclick=async()=>{if(pick===null){err.textContent='Please choose yes or no.';return}
-    go.disabled=true;lsSet('sb-setup:'+u.uid,'1');ov.remove();toast('All set! Enjoy Foliet.');statsSet(pick,u)};
+    go.disabled=true;lsSet('sb-setup:'+u.uid,'1');ov.remove();toast('All set! Enjoy Foliet.');statsSet(pick,u);if(done)done()};
   c.append(err,go);document.body.append(ov);setTimeout(()=>{const f=c.querySelector('.su-opt[aria-checked="true"]');if(f)f.focus({preventScroll:true})},60);
   ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}},true);
 }
@@ -5329,7 +5361,7 @@ async function checkSetup(u){ // at sign-in: is usage statistics on? and should 
   STATS.on=false;
   const made=Date.parse(u.metadata&&u.metadata.creationTime)||Date.now();
   if(Date.now()-made>7*864e5||lsGet('sb-setup:'+u.uid)==='1')return; // older accounts: Settings → Share usage statistics
-  const wait=()=>{if(ACC.user!==u)return;if(document.querySelector('#srv'))return setTimeout(wait,400);whenFree(()=>{if(ACC.user===u&&lsGet('sb-setup:'+u.uid)!=='1')askSetup(u)})};wait();
+  return new Promise(res=>{const wait=()=>{if(ACC.user!==u)return res();if(document.querySelector('#srv'))return setTimeout(wait,400);whenFree(()=>{if(ACC.user===u&&lsGet('sb-setup:'+u.uid)!=='1')askSetup(u,res);else res()})};wait()}); // resolves once the setup window is closed
 }
 ['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{STATS.act=Date.now()},{passive:true,capture:true}));
 setInterval(statsTick,3e4);
@@ -5469,12 +5501,12 @@ async function loadDisc(force){
 }
 const discFor=pl=>!!DISC&&DISC.pct>0&&(DISC.for==='pro'||DISC.for==='all'||DISC.for===(pl==='month'?'pro-m':'pro-y'));
 const discPrice=pl=>Math.max(0,Math.round(PRICE[pl]*(100-DISC.pct)/100));
-async function discCheckout(pl,msg){
+async function discCheckout(pl,msg,trial){
   if(!payOn()||!ACC.user)return {soon:true};
   const code=DISC.code;let sp='';try{await navigator.clipboard.writeText(code)}catch(e){}
   try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'codes',code));sp=s.exists()&&s.data().sp||''}catch(e){}
   const note=sp?'':'Your code '+code+' is copied – add it on the payment page (“Add promotion code”).';if(note&&msg)msg.textContent=note;
-  const r=await startCheckout({plan:pl,promo:sp});return {...r,note};
+  const r=await startCheckout({plan:pl,promo:sp,trial});return {...r,note};
 }
 const leftTxt=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min'};
 // a big window with an offer, a countdown and two buttons
@@ -5484,17 +5516,17 @@ function offerWin(o){
   const c=el('div','off-sq');ov.append(c);
   const x=el('button','ib i fbn-x','✕');x.setAttribute('aria-label','Close');
   const h=el('h2','',o.title);h.id='offt';
-  const left=el('p','off-left');const tick=()=>{const ms=o.end-Date.now();left.textContent=ms>0?'This offer ends in '+leftTxt(ms)+'.':'This offer has ended.';if(ms<=0)go.disabled=true};
+  const left=el('p','off-left');const tick=()=>{if(!o.end)return;const ms=o.end-Date.now();left.textContent=ms>0?'This offer ends in '+leftTxt(ms)+'.':'This offer has ended.';if(ms<=0&&go)go.disabled=true};
   const msg=el('p','off-msg');msg.setAttribute('role','status');
-  const go=el('button','btn',o.go);const later=el('button','ib fbn-no',o.later||'Later');
-  c.append(x,el('div','off-ic',o.icon),h);(o.lines||[]).forEach(t=>c.append(el('p','off-p',t)));c.append(left,go,later,msg);
+  const go=o.go?el('button','btn',o.go):null;const later=el('button','ib fbn-no',o.later||'Later');
+  c.append(x,o.art||el('div','off-ic',o.icon),h);(o.lines||[]).forEach(t=>c.append(el('p','off-p',t)));if(o.end)c.append(left);if(o.extra)c.append(o.extra(msg));if(go)c.append(go);c.append(later,msg); // o.end: a countdown; o.art: a picture instead of the icon; o.extra(msg): more buttons
   if(o.note)c.append(el('small','off-note',o.note));
   const iv=setInterval(()=>{if(!ov.isConnected){clearInterval(iv);return}tick()},30000);
-  const close=()=>{clearInterval(iv);document.removeEventListener('keydown',esc,true);ov.remove()};
+  const close=()=>{clearInterval(iv);document.removeEventListener('keydown',esc,true);ov.remove();if(o.onClose)o.onClose()};
   const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
   x.onclick=later.onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
-  go.onclick=async()=>{go.disabled=true;msg.textContent='One moment…';try{const r=await o.onGo();msg.textContent=r||''}finally{if(o.end>Date.now())go.disabled=false}};
-  tick();document.body.append(ov);go.focus();return ov;
+  if(go)go.onclick=async()=>{if(o.goClose){close();o.goClose();return}go.disabled=true;msg.textContent='One moment…';try{const r=await o.onGo();msg.textContent=r||''}finally{if(!o.end||o.end>Date.now())go.disabled=false}};
+  tick();document.body.append(ov);(go||c.querySelector('.btn')||later).focus();return ov;
 }
 // 1) a code that asks for a card
 let OFFER=null;
@@ -5534,6 +5566,184 @@ function checkIntro(){
   if(now-made>30*864e5||now-Math.max(made,v.first)<(+PUB.intro.hours||0)*36e5)return;
   whenFree(()=>{if(ACC.pro||$('#offer')||introState().shown)return;const w=introState();w.shown=Date.now();lsSet(k,JSON.stringify(w));introOffer(w.shown+(+PUB.intro.last||48)*36e5)});
 }
+/* ----- Invite friends (referral, Update 31) -----
+   Your invite link: <site>/app/?ref=<code>. refcodes/{code} = {u, n: the name friends see, at} (anyone can read it: the
+   sign-in screen shows “Ana invited you”); refstat/{you} = {k: the code, jm / pm: {sha256(friend's id): true} for the
+   friends who joined / pay for Pro, c1 / c2: when the rewards were given, s1 / s2: given to a Stripe subscriber}.
+   A friend who opens the link (remembered until they sign in, sb-refin) and has never had Pro joins: refs/{them} =
+   {by, code, n, at} + their hashed id in your jm, in one write. Then the window “You were invited by Ana”: 7 days of Pro
+   free – they add a card on Stripe's page (trial_period_days 7), nothing is charged for 7 days. Later? The 7 free days
+   stay on the Pro window's buy buttons. Once their subscription is really paid ('active', after the free week), their
+   app marks it (paid + their hashed id in your pm). 3 paying friends → 1 month of Pro for you, 10 → 1 year (c1 / c2,
+   with the days in pro/{you} in the same write; a Stripe subscriber gets the time taken off in Stripe, by an admin).
+   Reads: once per account (refs, refstat), then only while there is something to wait for (sb-ref:<uid>). */
+const REF_TRIAL=7,REF_L=[{n:3,d:30,t:'1 month',k:'c1',s:'s1'},{n:10,d:365,t:'1 year',k:'c2',s:'s2'}];
+const REF={me:null,meAt:0,inb:null,inAt:0,had:null,peek:null,busy:false};
+const refURL=c=>location.origin+siteRoot()+'app/?ref='+c;
+const refPaying=m=>m?Object.keys(m.pm||{}).length:0,refJoined=m=>m?Object.keys(m.jm||{}).length:0;
+async function sha256hex(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function refUrl(){ // ?ref=<code>: remembered until you sign in (30 days)
+  const q=new URLSearchParams(location.search);if(!q.has('ref'))return;const c=(q.get('ref')||'').toLowerCase();
+  try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]ref=[^&]*/,'').replace(/^&/,'?'))}catch(e){}
+  if(/^[a-z0-9]{6,10}$/.test(c))lsSet('sb-refin',JSON.stringify({c,at:Date.now()}));
+}
+function refIn(){try{const v=JSON.parse(lsGet('sb-refin')||'null');return v&&v.c&&Date.now()-v.at<30*DAY?v:null}catch(e){return null}}
+async function refPeek(){ // the sign-in screen: “Ana invited you”
+  const v=refIn();if(!v||!ACC.F||REF.peek)return;
+  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'refcodes',v.c));if(!s.exists())return;REF.peek={c:v.c,n:s.data().n||''};if(!ACC.user){if(!$('#a-em')||!$('#a-em').value)ACC.mode='up';renderAcc()}}catch(e){}
+}
+function refLS(u){try{return JSON.parse(lsGet('sb-ref:'+u.uid)||'{}')||{}}catch(e){return {}}}
+function refLSset(u,o){lsSet('sb-ref:'+u.uid,JSON.stringify({...refLS(u),...o}))}
+async function refInbox(u){ // refs/{me}: who invited me (undefined: no answer)
+  try{const s=await ACC.F.getDoc(ACC.F.doc(ACC.db,'refs',u.uid));if(ACC.user!==u)return undefined;REF.inb=s.exists()?s.data():null;REF.inAt=Date.now();return REF.inb}catch(e){return undefined}
+}
+async function refHad(u){ // did this account ever have a Stripe subscription? Then the free week isn't for it
+  if(REF.had!==null)return REF.had;
+  try{const s=await ACC.F.getDocs(ACC.F.collection(ACC.db,'customers',u.uid,'subscriptions'));if(ACC.user===u)REF.had=!s.empty}catch(e){}
+  return REF.had;
+}
+const refTrial=()=>!!(REF.inb&&!REF.inb.paid&&ACC.user&&!ACC.pro&&REF.had===false); // the 7 free days still wait for this account
+async function refLoad(u){ // after signing in: an invite link opened before, my first payment (counts for my friend), my rewards
+  await proReady();if(ACC.user!==u||!ACC.F||!navigator.onLine)return;
+  const v=refIn(),L=refLS(u);
+  if(v||L.i===undefined||L.i===1){ // i: 0 = not invited, 1 = invited, 2 = invited and paid
+    const inb=await refInbox(u);if(inb===undefined)return;
+    refLSset(u,{i:inb?(inb.paid?2:1):0});
+    if((v&&!inb)||(inb&&!inb.paid))await refHad(u);
+    if(ACC.user!==u)return;
+    if(v&&!inb)await refJoin(u,v);else if(v){lsSet('sb-refin','');if(inb.code!==v.c)toast('You were already invited by '+inb.n+'.')}
+    if(REF.inb&&!REF.inb.paid&&ACC.claimPro)await refPaid(u);
+  }
+  if(L.k===undefined||L.k||Date.now()-(L.t||0)>7*DAY){ // k: my invite code ('' = none yet – looked again once a week)
+    const m=await refMine(u,true);if(ACC.user!==u||m===undefined)return;refLSset(u,{k:m?m.k:'',t:Date.now()});if(m)refClaim(u);
+  }
+}
+async function refJoin(u,v){
+  const F=ACC.F,db=ACC.db;let rc=null;
+  try{const s=await F.getDoc(F.doc(db,'refcodes',v.c));rc=s.exists()?s.data():null}catch(e){return}
+  if(ACC.user!==u)return;lsSet('sb-refin','');
+  if(!rc){toast('This invite link doesn’t work any more.');return}
+  if(rc.u===u.uid){toast('That’s your own invite link – send it to your friends.');return}
+  if(ACC.pro){toast(rc.n+' invited you – you already have Pro.');return}
+  if(REF.had){toast(rc.n+' invited you – the 7 free days are for people who never had Pro.');return}
+  try{
+    const b=F.writeBatch(db),d={by:rc.u,code:v.c,n:rc.n,at:F.serverTimestamp()};
+    b.set(F.doc(db,'refs',u.uid),d);b.update(F.doc(db,'refstat',rc.u),{['jm.'+await sha256hex(u.uid)]:true});await b.commit();
+    REF.inb={...d,at:new Date()};REF.inAt=Date.now();refLSset(u,{i:1});use('ref_join');
+    afterFirst(u,()=>{if(ACC.user===u&&refTrial())refInvited()}); // after the first-run windows
+  }catch(e){console.warn('ref join',e)}
+}
+async function refPaid(u){ // my first real payment for Pro (after the free week): it counts for the friend who invited me
+  const F=ACC.F,db=ACC.db;let sub=null;
+  try{const s=await F.getDocs(F.collection(db,'customers',u.uid,'subscriptions'));sub=s.docs.find(d=>d.data().status==='active')}catch(e){return}
+  if(!sub||ACC.user!==u||!REF.inb||REF.inb.paid)return;
+  try{const b=F.writeBatch(db);b.update(F.doc(db,'refs',u.uid),{paid:true,sub:sub.id,pa:F.serverTimestamp()});
+    b.update(F.doc(db,'refstat',REF.inb.by),{['pm.'+await sha256hex(u.uid)]:true});await b.commit();REF.inb.paid=true;refLSset(u,{i:2})}
+  catch(e){console.warn('ref paid',e)}
+}
+async function refMine(u,force){ // my invite program (undefined: no answer)
+  if(!force&&REF.meAt&&Date.now()-REF.meAt<6e4)return REF.me;
+  const F=ACC.F,db=ACC.db;
+  try{const s=await F.getDoc(F.doc(db,'refstat',u.uid));if(ACC.user!==u)return undefined;
+    if(!s.exists())REF.me=null;
+    else{const d=s.data();let n=REF.me&&REF.me.k===d.k?REF.me.n:'';
+      if(!n){try{const r=await F.getDoc(F.doc(db,'refcodes',d.k));n=r.exists()?r.data().n||'':''}catch(e){}}
+      REF.me={...d,n}}
+    REF.meAt=Date.now();return REF.me}
+  catch(e){return undefined}
+}
+async function refMake(u,name){ // my invite link, made once: the code and my program in one write
+  const F=ACC.F,db=ACC.db;
+  for(let t=0;t<4;t++){const k=shareCode()+(t?String(t):'');
+    try{const b=F.writeBatch(db);b.set(F.doc(db,'refcodes',k),{u:u.uid,n:name,at:F.serverTimestamp()});b.set(F.doc(db,'refstat',u.uid),{k,jm:{},pm:{},at:F.serverTimestamp()});await b.commit();
+      REF.me={k,jm:{},pm:{},n:name};REF.meAt=Date.now();refLSset(u,{k,t:Date.now()});return true}
+    catch(e){if(e.code!=='permission-denied')return false;const m=await refMine(u,true);if(m)return true}} // taken code: another one; made on another device: that one
+  return false;
+}
+async function refClaim(u){ // 3 / 10 friends pay: the reward, once each – Pro days (from now, or added to the Pro you have until a day)
+  const m=REF.me;if(!m||REF.busy||!ACC.proSrv||ACC.user!==u)return;
+  const p=refPaying(m),lv=REF_L.filter(l=>p>=l.n&&!m[l.k]);if(!lv.length)return;
+  REF.busy=true;const F=ACC.F,db=ACC.db,days=lv.reduce((a,l)=>a+l.d,0),upd={},b=F.writeBatch(db);
+  const stripe=ACC.claimPro,P=ACC.proDoc,act=proActiveDoc(P),forever=!stripe&&act&&!P.days;
+  lv.forEach(l=>{upd[l.k]=F.serverTimestamp();if(stripe)upd[l.s]=true});
+  b.update(F.doc(db,'refstat',u.uid),upd);
+  if(!stripe&&!forever){if(act)b.update(F.doc(db,'pro',u.uid),{days:(+P.days||0)+days});else b.set(F.doc(db,'pro',u.uid),{by:'ref',since:F.serverTimestamp(),days})}
+  try{await b.commit();lv.forEach(l=>{m[l.k]=new Date();if(stripe)m[l.s]=true});use('ref_reward');
+    const end=stripe||forever?0:act?+proUntil(P)+days*DAY:Date.now()+days*DAY;
+    whenFree(()=>{if(ACC.user===u)refWon(lv,{stripe,forever,end})})}
+  catch(e){console.warn('ref claim',e)}finally{REF.busy=false}
+}
+function refGift(){const d=el('div','ref-art');d.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="27" width="46" height="29" rx="5" class="g1"/><rect x="5" y="18" width="54" height="12" rx="4" class="g2"/><rect x="29" y="18" width="6" height="38" class="g3"/><path d="M32 18c-3-8-14-11-15-4-.6 4 7.5 5 15 4zm0 0c3-8 14-11 15-4 .6 4-7.5 5-15 4z" class="g4"/></svg>';return d}
+function refInvited(preview){ // “You were invited by Ana”: 7 days of Pro free, with a card
+  const r=preview?{n:'Ana'}:REF.inb;if(!r)return;use('ref_win');
+  const old=$('#offer');if(old)old.remove();
+  const art=el('div','ref-av');art.append(el('b','',(r.n||'?').trim().charAt(0).toUpperCase()||'?'),el('i','','🎁'));
+  return offerWin({kind:'ref',art,title:'You were invited by '+r.n,
+    lines:[r.n+' invited you to try Foliet Pro – your first '+REF_TRIAL+' days are free.','Add a card to start. You pay nothing for '+REF_TRIAL+' days, and if you cancel before they end, you’re never charged.'],
+    extra:msg=>{const w=el('div','ref-plans');
+      const pb=(pl,t,sub)=>{const x=el('button','btn upb');x.type='button';x.dataset.pl=pl;x.append(el('b','',t),el('small','',sub));
+        x.onclick=async()=>{if(preview){msg.textContent='This is a preview.';return}x.disabled=true;msg.textContent='One moment…';const q=await startCheckout({plan:pl,trial:REF_TRIAL});x.disabled=false;
+          msg.textContent=q.soon?'Pro goes on sale very soon. Your '+REF_TRIAL+' free days from '+r.n+' are saved on your account – they’ll be waiting in the Pro window.':q.err||'Opening the secure card page…'};return x};
+      w.append(pb('month','Start '+REF_TRIAL+' days free','then '+euro(PRICE.month)+' a month · cancel any time'),pb('year','Start '+REF_TRIAL+' days free – yearly','then '+euro(PRICE.year)+' a year · save '+savePct()+'%'));return w},
+    later:'Maybe later',note:'Not now? Your '+REF_TRIAL+' free days stay saved on your account – find them in the Pro window.'});
+}
+function refWon(lv,o){ // the reward is here
+  const top=lv[lv.length-1],t=lv.map(l=>l.t).join(' + ');
+  return offerWin({kind:'refwin',icon:'🎉',title:top.n+' friends pay for Foliet Pro!',
+    lines:['Thank you for sharing Foliet. '+(o.stripe?'We take '+t+' off your subscription – you won’t be charged for it. It can take a few days to show.':o.forever?'You already have Pro for good – thank you so much!':'You get '+t+' of Pro free – it doesn’t renew and nothing is charged.'),
+      ...(o.end?['You have Pro until '+dmy(new Date(o.end))+'.']:[]),...(top.n<10?['Invite 10 friends who pay for Pro and you get a whole year.']:[])],
+    go:'Invite more friends',goClose:()=>openInvite(),later:'Close'});
+}
+async function openInvite(){ // ☰ → Invite friends: your link, the name friends see, how many joined / pay, the rewards
+  const u=ACC.user;if(!u||!ACC.F){toast('Sign in to invite friends.');return}use('invite');
+  const old=$('#refd');if(old)old.remove();
+  const ov=el('div','');ov.id='refd';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','refd-h');
+  const c=el('div','off-sq ref-sq');ov.append(c);
+  const close=()=>{document.removeEventListener('keydown',esc,true);ov.remove()};
+  const esc=e=>{if(e.key==='Escape'&&!$('#lockd:not(.hidden)')){e.stopPropagation();close()}};document.addEventListener('keydown',esc,true);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  const head=()=>{const x=el('button','ib i fbn-x','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=close;const h=el('h2','','Invite friends, get Pro free');h.id='refd-h';c.append(x,refGift(),h)};
+  head();c.append(el('p','off-p','One moment…'));document.body.append(ov);
+  const m0=await refMine(u,true);if(!ov.isConnected||ACC.user!==u)return;
+  if(m0===undefined){c.innerHTML='';head();c.append(el('p','off-p','You’re offline. Connect to the internet to see your invite link.'));const cl=el('button','ib fbn-no','Close');cl.type='button';cl.onclick=close;c.append(cl);return}
+  if(m0)refClaim(u);
+  const draw=()=>{
+    c.innerHTML='';head();const m=REF.me,p=refPaying(m);
+    c.append(el('p','off-p','Your friends get '+REF_TRIAL+' days of Foliet Pro free. When 3 of them pay for Pro, you get 1 month of Pro free – when 10 do, a whole year.'));
+    const pg=el('div','ref-prog'),bar=el('div','ref-bar'),fill=el('i','');fill.style.width=Math.min(100,p*10)+'%';bar.append(fill);
+    REF_L.forEach(l=>{const t=el('span','ref-tick'+(p>=l.n?' on':''));t.style.left=(l.n*10)+'%';bar.append(t)});
+    bar.setAttribute('role','img');bar.setAttribute('aria-label',p+' of 10 friends pay for Pro');
+    pg.append(el('b','ref-n',p===1?'1 friend pays for Pro':p+' friends pay for Pro'),bar);
+    const ms=el('div','ref-ms');REF_L.forEach(l=>{const got=m&&m[l.k],r=el('div','ref-m'+(got?' got':''));
+      r.append(el('b','',l.n+' friends'),el('span','',got?(m[l.s]?'✓ '+l.t+' – taken off your subscription':'✓ '+l.t+' of Pro – yours'):l.t+' of Pro free'));ms.append(r)});
+    pg.append(ms);if(m){const j=refJoined(m);pg.append(el('small','ref-j',(j===1?'1 friend joined':j+' friends joined')+' · '+p+' pay for Pro'))}
+    c.append(pg);
+    if(!m){ // the first time: the name friends see, then the link
+      const f=el('form','ref-make'),lab=el('label','ref-lab','Your name, as friends see it'),inp=el('input','lk-in');inp.id='ref-name';inp.maxLength=40;inp.value=(u.displayName||'').trim().slice(0,40);inp.placeholder='e.g. Ana';inp.autocomplete='given-name';lab.append(inp);
+      const go=el('button','btn','Make my invite link');go.type='submit';go.id='ref-make';const er=el('p','off-msg');er.setAttribute('role','status');
+      f.append(lab,el('small','off-note','Friends see “You were invited by …” with this name.'),go,er);
+      f.onsubmit=async e=>{e.preventDefault();const n=inp.value.replace(/\s+/g,' ').trim();if(!n){er.textContent='Type a name, like Ana.';inp.focus();return}
+        go.disabled=true;er.textContent='One moment…';const ok=await refMake(u,n);if(!ov.isConnected)return;go.disabled=false;if(!ok){er.textContent='That didn’t work. Check your connection and try again.';return}use('invite_link');draw()};
+      c.append(f);
+    }else{
+      const url=refURL(m.k),row=el('div','crow ref-link'),inp=el('input','lk-in');inp.readOnly=true;inp.value=url;inp.id='ref-url';inp.setAttribute('aria-label','Your invite link');inp.onclick=()=>inp.select();
+      const cp=el('button','btn','Copy');cp.type='button';cp.id='ref-copy';const msg=el('p','off-msg');msg.setAttribute('role','status');
+      cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);msg.textContent='Copied! Send it to your friends.'}catch(e){inp.select();msg.textContent='Select the link and copy it.'}use('invite_send')};
+      row.append(inp,cp);c.append(row);
+      if(navigator.share){const sd=el('button','ib','Send…');sd.type='button';sd.id='ref-send';sd.onclick=async()=>{try{await navigator.share({title:'Foliet Sketchbook',text:'Try Foliet Sketchbook – a sketchbook that opens in your browser. With my link, your first '+REF_TRIAL+' days of Pro are free:',url});use('invite_send')}catch(e){}};c.append(sd)}
+      c.append(msg);
+      const nm=el('p','ref-nm');nm.append('Friends see: ',el('b','','You were invited by '+(m.n||'…')),' ');const ch=el('button','alink','Change');ch.type='button';ch.id='ref-chn';
+      ch.onclick=async()=>{const n=await askName('Your name, as friends see it','They see “You were invited by …”.',m.n||'','Save',40);if(!n||n===m.n||!ov.isConnected)return;
+        try{await ACC.F.updateDoc(ACC.F.doc(ACC.db,'refcodes',m.k),{n});m.n=n;draw()}catch(e){toast('That didn’t work. Try again when you’re online.')}};
+      nm.append(ch);c.append(nm);
+    }
+    c.append(el('small','off-note ref-fine','A friend counts once they pay for Pro after their free week. Each reward is given once.'+(ACC.claimPro?' You pay with a subscription: your free time is taken off it.':'')));
+    const cl=el('button','ib fbn-no','Close');cl.type='button';cl.onclick=close;c.append(cl);
+  };
+  draw();
+}
+const FIRST={u:null,p:null}; // the first-run windows of the signed-in account (the survey, “Make Foliet yours”)
+const afterFirst=(u,fn)=>(FIRST.u===u&&FIRST.p?FIRST.p:Promise.resolve()).then(()=>{if(ACC.user===u)whenFree(fn)});
 // wait until nothing else is open on the shelf
 function whenFree(fn,tries=0){
   const boot=!$('#boot').classList.contains('hidden'); // the start window: right after it closes (it's short)
@@ -5552,7 +5762,14 @@ async function myRecords(){
     sharedNotebooks:{made:links.filter(d=>d.team).map(d=>({title:d.title,yourName:d.by,people:Object.values(d.mem||{}),pages:d.n,made:d.at})),
       joined:data.filter(isMem).map(b=>({title:b.title||'Untitled',sharedBy:b.share.by||''})),
       invitationsSent:sent.map(v=>({title:v.title,to:v.te||'(invitation link)',at:v.at})),invitationsForYou:inbox.map(v=>({title:v.title,from:v.from,at:v.at}))},
-    inviteByEmail:dir?{hasAccount:true,hasPro:!!dir.p,updated:dir.at}:null};
+    inviteByEmail:dir?{hasAccount:true,hasPro:!!dir.p,updated:dir.at}:null,inviteFriends:await refRecords()};
+}
+async function refRecords(){ // Download my data: your invite link (counts only – no names) and who invited you
+  const F=ACC.F,db=ACC.db,uid=ACC.user.uid;let me=null,inb=null;
+  try{const s=await F.getDoc(F.doc(db,'refstat',uid));if(s.exists()){const d=s.data();let n='';try{const r=await F.getDoc(F.doc(db,'refcodes',d.k));n=r.exists()?r.data().n:''}catch(e){}
+    me={link:refURL(d.k),nameFriendsSee:n,friendsJoined:refJoined(d),friendsPaying:refPaying(d),reward1Month:d.c1||null,reward1Year:d.c2||null,made:d.at}}}catch(e){}
+  try{const s=await F.getDoc(F.doc(db,'refs',uid));if(s.exists()){const d=s.data();inb={invitedBy:d.n,at:d.at,paidForPro:!!d.paid}}}catch(e){}
+  return {yourInviteLink:me,youWereInvited:inb};
 }
 async function myShares(){ // the live links this account made
   const F=ACC.F;try{const s=await F.getDocs(F.query(F.collection(ACC.db,'shares'),F.where('owner','==',ACC.user.uid)));return s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){return []}
@@ -5572,7 +5789,7 @@ async function wipeLocal(uid){
   await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');
     s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
   try{localStorage.removeItem(lsKey())}catch(e){}
-  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
+  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
   if(lsGet('sb-owner')===uid)lsSet('sb-owner','');
 }
 function deleteAccount(){
@@ -5580,7 +5797,7 @@ function deleteAccount(){
   $('#acct').classList.add('hidden');
   lockDlg((c,close)=>{
     c.append(el('div','lk-ic del'));c.lastChild.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links and shared notebooks, your streak, your usage statistics, survey answer and feedback. It can’t be undone.'));
+    c.append(el('h2','','Delete your account?'),el('p','lk-sub','This deletes your Foliet account and everything we keep about it: your email, the cloud copy of your notebooks, your live links and shared notebooks, your invite link, your streak, your usage statistics, survey answer and feedback. It can’t be undone.'));
     const bk=el('button','ib','Download a backup first');bk.onclick=()=>backupAll();c.append(bk);
     const l=el('label','chk');const cb=el('input');cb.type='checkbox';cb.checked=true;l.append(cb,' Also remove my notebooks from this device');c.append(l);
     const google=u.providerData.some(p=>p.providerId==='google.com');
@@ -5606,6 +5823,8 @@ function deleteAccount(){
         for(const b of data.filter(isMem)){try{await F.updateDoc(F.doc(dbi,'shares',b.share.code),{['mem.'+uid]:F.deleteField()})}catch(e){}} // out of the shared notebooks you're in
         try{for(const q of [F.where('fu','==',uid),F.where('to','==',uid)])(await F.getDocs(F.query(F.collection(dbi,'invites'),q))).docs.forEach(d=>b2.delete(d.ref))}catch(e){} // invitations from and for you
         if(u.email)b2.delete(F.doc(dbi,'dir',await emailHash(u.email))); // invitations by email can't find you any more
+        try{const rs2=await F.getDoc(F.doc(dbi,'refstat',uid));if(rs2.exists()){b2.delete(F.doc(dbi,'refcodes',rs2.data().k));b2.delete(rs2.ref)}}catch(e){} // your invite link
+        b2.delete(F.doc(dbi,'refs',uid)); // who invited you
         for(const sh of await myShares()){ // live links and shared notebooks you made: their pages, then the link
           const S=shState(sh.id);S.dead=true;shareStop(sh.id);const man=sh.m||{};
           await shWipe(sh.id,Object.keys(man).map(k=>[k,man[k].n||1]));
@@ -5653,6 +5872,7 @@ async function adminFetch(){
   const costs=await F.getDoc(F.doc(db,'config','costs')).then(s=>s.exists()&&Array.isArray(s.data().items)?s.data().items:[]).catch(()=>[]);
   const pub=await F.getDoc(F.doc(db,'config','public')).then(s=>s.exists()?s.data():{}).catch(()=>({}));
   const offers=await safe(all('offers'));
+  const [refstat,refs]=await Promise.all([safe(all('refstat')),safe(all('refs'))]);
   const streak=await safe(all('streak'));
   const [use,consent]=await Promise.all([safe(all('use')),safe(all('consent'))]);
   const oldYm=ymOf(new Date(new Date().getFullYear(),new Date().getMonth()-14,1)); // usage statistics are kept 14 months
@@ -5660,7 +5880,7 @@ async function adminFetch(){
   const launch=await F.getDoc(F.doc(db,'config','launch')).then(s=>s.exists()?s.data():null).catch(()=>null);
   const shop=await safe(F.getDocs(shopQ(F,db)).then(s=>s.docs.map(d=>({id:d.id,...d.data()})))).then(L=>L.map(x=>({...x,from:tsN(x.from),until:tsN(x.until),created:tsN(x.created)})));applyShop(shop);
   if(pub.pay)Object.assign(PUB.pay,pub.pay);if(pub.intro)Object.assign(PUB.intro,pub.intro);
-  ADM.data={profiles,act,pro,codes,redeem,payments,subs,survey,feedback,owned,costs,offers,shop,launch,streak,use:use.filter(x=>!x.ym||x.ym>=oldYm),consent,at:Date.now()};
+  ADM.data={profiles,act,pro,codes,redeem,payments,subs,survey,feedback,owned,costs,offers,refstat,refs,shop,launch,streak,use:use.filter(x=>!x.ym||x.ym>=oldYm),consent,at:Date.now()};
 }
 function openAdmin(){$('#acct').classList.add('hidden');const A=$('#admin');A.classList.remove('hidden');A.style.setProperty('--abh',($('#admin .bar').offsetHeight||48)+'px');adminLoad()}
 async function adminLoad(){
@@ -5963,7 +6183,8 @@ function adminRender(){
       store:'Open the Store',store_get:'Get a free Store item',streak:'Open the streak',backup:'Back up',restore:'Restore a backup',lock:'Lock a notebook',cat_new:'New category',
       tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
       photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
-      undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom'};
+      undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom',invite:'Open Invite friends',invite_link:'Make an invite link',invite_send:'Copy or send the invite link',
+      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends'};
    const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
    const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
       books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
@@ -6100,8 +6321,8 @@ function adminRender(){
   B.append(pf);
   // pro members
   sec('Pro members','pro');
-  {const n={stripe:subUids.size,code:0,admin:0,console:0};D.pro.filter(proActiveDoc).forEach(p=>{if(subUids.has(p.id))return;n[p.by==='code'?'code':p.by==='admin'?'admin':'console']++});
-   const pcg=el('div','acharts');pcg.append(donutChart('Where Pro comes from','right now',[{n:'Paying (Stripe)',v:n.stripe,c:C_GREEN},{n:'Promo codes',v:n.code,c:C_BLUE},{n:'Given by you',v:n.admin,c:'#8a66d6'},{n:'Set in the console',v:n.console,c:'#7d8790'}],v=>String(v),{unit:'Pro',empty:'Nobody has Pro yet.'}));B.append(pcg)}
+  {const n={stripe:subUids.size,code:0,admin:0,ref:0,console:0};D.pro.filter(proActiveDoc).forEach(p=>{if(subUids.has(p.id))return;n[p.by==='code'?'code':p.by==='admin'?'admin':p.by==='ref'?'ref':'console']++});
+   const pcg=el('div','acharts');pcg.append(donutChart('Where Pro comes from','right now',[{n:'Paying (Stripe)',v:n.stripe,c:C_GREEN},{n:'Promo codes',v:n.code,c:C_BLUE},{n:'Given by you',v:n.admin,c:'#8a66d6'},{n:'Inviting friends',v:n.ref,c:'#e0a526'},{n:'Set in the console',v:n.console,c:'#7d8790'}],v=>String(v),{unit:'Pro',empty:'Nobody has Pro yet.'}));B.append(pcg)}
   const g=el('form','aform');g.id='adm-pf';const ge=el('input','lk-in');ge.type='email';ge.placeholder='their@email.com';const gd=durSelect(365);const gbn=el('button','btn','Give Pro');gbn.type='submit';const gm=el('p','cmsg');
   g.append(l('Email (they must have signed in once)',ge),l('For',gd),gbn,gm);
   const giveTo=async(uid,days)=>{await F.setDoc(F.doc(db,'pro',uid),{by:'admin',since:F.serverTimestamp(),days:+days})};
@@ -6111,12 +6332,23 @@ function adminRender(){
   B.append(g);
   const pl=el('div','alist');pl.id='adm-pro';
   if(!D.pro.length)pl.append(el('p','muted','Nobody has Pro yet.'));
-  const srcTxt=p=>p.by==='code'?'code '+p.code:p.by==='admin'?'given by you':'set in the console';
+  const srcTxt=p=>p.by==='code'?'code '+p.code:p.by==='admin'?'given by you':p.by==='ref'?'inviting friends':'set in the console';
   D.pro.slice().sort((a,b)=>(tsMs(b.since)||0)-(tsMs(a.since)||0)).forEach(p=>{const on=proActiveDoc(p),r=el('div','arow'+(on?'':' off')),u=proUntil(p);
     const t=el('div','');t.append(el('b','',email[p.id]||p.id),el('small','',' '+srcTxt(p)+' · '+(u?(on?'until ':'ended ')+fmtDay(u):'forever')));
     const rm=el('button','ib','Remove');rm.onclick=async()=>{if(rm.dataset.s){await F.deleteDoc(F.doc(db,'pro',p.id));adminLoad()}else{rm.dataset.s=1;rm.textContent='Sure?'}};
     r.append(t,rm);pl.append(r)});
   B.append(pl);
+  // invite friends (referral): links, friends who joined / pay, rewards – and the rewards to take off in Stripe (subscribers)
+  {const RS=D.refstat||[],RF=D.refs||[],ia=el('div','astats');ia.id='adm-ref';
+   card(ia,RS.length,'Invite links made');card(ia,RF.length,'Friends who joined');card(ia,RF.filter(x=>x.paid).length,'Friends who pay for Pro','after the free week');
+   card(ia,RS.filter(x=>x.c1).length,'1 month given','3 paying friends');card(ia,RS.filter(x=>x.c2).length,'1 year given','10 paying friends');
+   B.append(el('h4','aref-h','Invite friends'),ia);
+   const todo=[];RS.forEach(x=>REF_L.forEach(l=>{const a='a'+l.k.slice(1);if(x[l.k]&&x[l.s]&&!x[a])todo.push({x,l,a})}));
+   const tl=el('div','alist');tl.id='adm-reft';tl.append(el('b','','To take off in Stripe'));
+   if(!todo.length)tl.append(el('p','muted','Nothing to do. When someone who pays with a Stripe subscription earns a reward, it shows here: give them the free time in Stripe (for example a 100% coupon on their subscription for 1 month or 12 months), then tap Done.'));
+   todo.forEach(({x,l,a})=>{const r=el('div','arow'),t=el('div','');t.append(el('b','',email[x.id]||x.id),el('small','',' '+l.t+' free · '+l.n+' paying friends · '+fmtDay(new Date(tsMs(x[l.k])||Date.now()))));
+     const ok=el('button','ib','Done');ok.onclick=async()=>{ok.disabled=true;try{await F.updateDoc(F.doc(db,'refstat',x.id),{[a]:true});adminLoad()}catch(e){ok.disabled=false;toast('Couldn’t save: '+(e.code||e.message))}};r.append(t,ok);tl.append(r)});
+   B.append(tl);}
   // store: who owns what (templates, covers, labels, sticker packs), and give something by email
   sec('Store','store');
   const OW=D.owned||[],paidT=[...TPL,...COVERS,...LABELS,...STPK].filter(t=>t.p);
@@ -6503,7 +6735,7 @@ async function makeWelcome(){
     const o=[T('Private and yours',80,60,760,80,{fm:'display',b:1,c:'#1d2b4a'})];
     rows.forEach((t,j)=>{o.push(S(j===4?16:22,80,195+j*116,76,0),T(t,170,185+j*116,680,32))});
     o.push(T('Now make it yours!',80,760,600,80,{fm:'hand',b:1,c:'#c0392b'}),
-      T('Back on your shelf, tap “New notebook”. Drag notebooks into your own order and use ⋯ for tags. With Pro, add categories like Study. The flame at the top counts your days in a row: 100 days bring rewards you can’t buy.',80,940,625,28,{c:'#56627a'}),S(0,700,760,140,-12),S(19,715,1020,105,8));
+      T('Back on your shelf, tap “New notebook”. Drag notebooks into your order, use ⋯ for tags; with Pro, add categories. The flame counts your days in a row – rewards at 100. Invite friends (☰) to get Pro free.',80,940,625,28,{c:'#56627a'}),S(0,700,760,140,-12),S(19,715,1020,105,8));
     objs.push(o)}
   // every text box gets exactly the height its text needs
   const mx=document.createElement('canvas').getContext('2d');
@@ -6556,7 +6788,7 @@ function initMenu(){
   document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
   document.querySelectorAll('#mtheme button').forEach(b=>b.onclick=e=>{e.stopPropagation();setTheme(b.dataset.v)});
-  $('#mupd').onclick=openUpd;$('#mfb').onclick=openFeedback;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
+  $('#mupd').onclick=openUpd;$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
   $('#themeb').onclick=toggleTheme;$('#acc-theme').onclick=toggleTheme;
   syncThemeBtns();
 }

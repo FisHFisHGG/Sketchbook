@@ -163,7 +163,7 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   }
 
   // ---- 9. the offline list is new (the app's files changed)
-  ok(/sb-v69/.test(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8')),'sw.js: new cache version');
+  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=69,'sw.js: new cache version');
 
   await b.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
