@@ -19,7 +19,7 @@ const sub=(uid,id,status,days=30,amt=2999,iv='year')=>admin('customers/'+uid+'/s
 (async()=>{
   // ---- the landing page, the terms, the privacy policy
   const land=fs.readFileSync(path.join(SITE,'index.html'),'utf8'),terms=fs.readFileSync(path.join(SITE,'terms.html'),'utf8'),priv=fs.readFileSync(path.join(SITE,'privacy.html'),'utf8');
-  ok(/Can I get Pro for free\?/.test(land)&&/class="refl"/.test(land)&&/When 3 of them go Pro, you get a month free – when 10 do, a whole year/.test(land),'landing: “Invite friends, get Pro free” under the plans + FAQ “Can I get Pro for free?”');
+  ok(!/class="refl"/.test(land)&&!/Can I get Pro for free\?/.test(land),'landing: the plans stay short – no invite box, no invite FAQ (the invite program lives in the app: ☰ menu and the Pro window)');
   ok(/<h2>6\. Invite friends<\/h2>/.test(terms)&&/7 days of Pro free/.test(terms)&&/<h2>9\. Changes and law<\/h2>/.test(terms),'terms: the Invite friends section (7 free days, 3 → 1 month, 10 → 1 year, no cash value)');
   ok(/<tr id="invite">/.test(priv)&&/one-way hashes of their account IDs/.test(priv)&&/Invite friends: until you delete your account/.test(priv),'privacy: what the invite program keeps, and for how long');
   ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=70,'sw.js: new cache version');
