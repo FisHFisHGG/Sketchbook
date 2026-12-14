@@ -23,8 +23,8 @@ privacy.html, terms.html   politica de confidențialitate și termenii (GDPR); a
 app/index.html             aplicația
 app/sw.js                  service worker (funcționare offline)
 app/manifest.webmanifest   PWA (instalare pe telefon)
-app/icon-*.png             iconițe
-app/favicon.svg            iconița cu caietul albastru (tab-ul browserului, landing)
+app/favicon.svg            **iconița Foliet** (Update 33, aleasă de utilizator din 6 variante): caietul albastru cu **coperta puțin deschisă** spre tine (cotorul închis, eticheta albă cu colțuri rotunjite, în perspectiva copertei), iar în dreapta se vede pagina următoare, cu linii. **Una singură peste tot**: tab-ul browserului (aplicație, landing, privacy, terms), logo-ul de pe site (`.logo i`), titlul raftului și ecranul de logare (`.bk`), fereastra de pornire (`.b-logo i`), video-ul timelapse (`TLLOGO`)
+app/icon-*.png, app/apple-touch-icon.png  iconițele pentru telefon făcute din `favicon.svg`: caietul pe o plăcuță crem (`icon-192/512` cu colțuri rotunjite, `icon-maskable-512` și `apple-touch-icon` pătrate, caietul mai mic, în zona sigură)
 app/fonts/                 fonturile (locale, fără Google Fonts – GDPR + offline)
 app/vendor/pdfjs/          pdf.js 3.11.174 pentru importul PDF (local, offline)
 app/vendor/firebase.js     Firebase JS SDK 11.10.0 (app + auth + firestore), un singur fișier (window.FB)
@@ -32,8 +32,8 @@ app/vendor/mp4-muxer.js    mp4-muxer 5.2.2 (MIT, window.Mp4Muxer) – pune video
 firebase/firestore.rules   regulile de securitate Firestore (se lipesc în consola Firebase)
 firebase/storage.rules     Storage blocat complet (nu-l folosim)
 firebase/*-test.js         teste cu simulatorul Firebase (vezi mai jos)
-og.png                     imaginea de previzualizare a site-ului (link-uri distribuite)
-brand/                     imagini pentru rețele sociale (nu se publică pe site): contul de X – poza de profil `foliet-x-profile-400x400.png` (iconița pe albastrul #23407a) și bannerul `foliet-x-banner-1500x500.png` (numele + „A digital sketchbook that opens in your browser.” + caietul de pe landing pe paginile „Sketches”; textul stă sus-stânga, ca poza rotundă de profil, pusă de X jos-stânga, să nu-l acopere); `make-x-banner.js` refăce bannerul din landing
+og.png                     imaginea de previzualizare a site-ului (link-uri distribuite; 1200×630, landing-ul cu logo-ul nou și caietul pe paginile „Sketches”)
+brand/                     imagini pentru rețele sociale (nu se publică pe site): contul de X – poza de profil `foliet-x-profile-400x400.png` (iconița pe plăcuța crem, ca pe telefon) și bannerul `foliet-x-banner-1500x500.png` (iconița + numele + „A sketchbook that opens in your browser, on your phone and tablet.” + „Draw, write, add photos and mark up PDFs.” + caietul de pe landing pe paginile „Sketches”; textul stă sus-stânga, ca poza rotundă de profil, pusă de X jos-stânga, să nu-l acopere); `make-x-banner.js` refăce bannerul din landing
 404.html                   linkul live (<site>/<nume-caiet>/<cod>) → trimite la `app/?view=<cod>` (caietul 3D al aplicației, fără cont); pentru alte adrese greșite scrie „Page not found” (întâi află rădăcina site-ului – `/Sketchbook/` sau `/` – apoi caută `<nume>/<cod>` după ea)
 robots.txt, sitemap.xml    pentru motoarele de căutare (aplicația app/ are noindex; landing-ul e indexat)
 netlify.toml               configurarea Netlify (fără build, publică rădăcina)

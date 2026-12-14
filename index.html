@@ -37,7 +37,7 @@
 <script>try{var t=(JSON.parse(localStorage.getItem('sb-set')||'{}').theme)||'auto',r=document.documentElement;if(t==='amoled'){r.setAttribute('data-theme','dark');r.setAttribute('data-amoled','')}else if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="icon" href="app/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="app/icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
 <style>
 @font-face{font-family: 'Bricolage Grotesque';font-style: normal;font-weight: 400;font-stretch: 100%;font-display: swap;src: url(app/fonts/bricolage-grotesque-latin-ext-90a9a1.woff2) format('woff2');unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family: 'Bricolage Grotesque';font-style: normal;font-weight: 400;font-stretch: 100%;font-display: swap;src: url(app/fonts/bricolage-grotesque-latin-ca98c3.woff2) format('woff2');unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
@@ -71,7 +71,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:co
 .nav{display:flex;align-items:center;gap:20px;height:64px}
 .logo{font-weight:700;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
 .logo small{font-weight:600;font-size:.72em;color:var(--muted);letter-spacing:0;margin-left:-4px;align-self:flex-end;padding-bottom:2px}
-.logo i{display:block;width:20px;height:26px;background:var(--cover);border-radius:2px 5px 5px 2px;box-shadow:inset 4px 0 0 rgba(0,0,0,.25),2px 2px 0 #0f1e40}
+.logo i{display:block;width:30px;height:30px;margin:-2px -4px -2px -2px;background:url(app/favicon.svg) center/contain no-repeat}
 .nav a.l{text-decoration:none;color:var(--muted);font-weight:600}
 .nav a.l:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid transparent;border-radius:999px;padding:11px 22px;font-weight:700;text-decoration:none;line-height:1.1;white-space:nowrap}
