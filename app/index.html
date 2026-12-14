@@ -358,6 +358,12 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 #lockd .gbtn{margin:0 0 8px}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 #block.on{color:var(--accent);border-color:var(--accent)}
+.lkhc .lkbg{position:absolute;inset:-14%;background:inherit;filter:blur(14px) saturate(1.15);transform:scale(1.04)}.lkhc .lkbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lkhc .lkbg .lbl{pointer-events:none}
+.lkhc::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.18),rgba(0,0,0,.12) 70%)}
+.lkbig{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);display:grid;place-items:center;width:40cqw;max-width:72px;min-width:22px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.93);color:#23304a;box-shadow:0 6px 20px rgba(0,0,0,.32),0 0 0 4px rgba(255,255,255,.25)}.lkbig .ic{width:50%;height:50%;stroke-width:2.2}
+#lockd .card.lkset{max-height:calc(100dvh - 40px);overflow:auto}.lk-opts{display:grid;gap:6px;margin:12px 0 4px;text-align:left}.lk-oh{font-size:.8em;opacity:.65;font-weight:600}
+.lk-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer}.lk-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.lk-opt input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}.lk-opt span{display:flex;flex-direction:column;gap:1px;min-width:0}.lk-opt b{font-size:.92em}.lk-opt small{opacity:.65;font-size:.8em}
 .lkb{position:absolute;right:8%;top:6%;z-index:2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#23304a;box-shadow:0 2px 6px rgba(0,0,0,.25)}.lkb .ic{width:17px;height:17px}
 #npd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(460px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}#npd h2{margin:0 0 4px;font-size:1.3em}#npd p{margin:0 0 14px;opacity:.7}
 #npd .opts2{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));margin-bottom:6px}
@@ -1427,10 +1433,17 @@ function makeBook(b){
   const el=document.createElement('div');el.className='book';el.style.aspectRatio=b.o==='l'?'4/3':'3/4';
   el.innerHTML='<div class="pages"></div><div class="cover"><div class="front"><div class="lbl"></div></div><div class="inside"></div></div>';
   const f=el.querySelector('.front');f.style.setProperty('--c',b.color);f.style.setProperty('--ct',covImg(b));
-  if(b.lock){const k=document.createElement('i');k.className='lkb';k.innerHTML=LOCK_IC;f.append(k)}
-  const cv0=b.lock?null:(b.cpv||b.cover);
-  if(cv0){const m=new Image();m.alt='';m.src=cv0;f.prepend(m);f.querySelector('.lbl').remove()}
-  else f.querySelector('.lbl').textContent=b.title||'Untitled';
+  const lk=b.lock,hc=!!(lk&&lk.hc),hn=hideName(b),lb=f.querySelector('.lbl');
+  if(hc){ // the cover hidden: a blurred copy of it, a big padlock in the middle
+    f.classList.add('lkhc');const bg=document.createElement('div');bg.className='lkbg';const cv=b.cpv||b.cover;
+    if(cv){const m=new Image();m.alt='';m.src=cv;bg.append(m);lb.remove()}else{lb.textContent=hn?'':b.title||'Untitled';bg.append(lb)}
+    f.prepend(bg);const k=document.createElement('i');k.className='lkbig';k.innerHTML=LOCK_IC;f.append(k);return el;
+  }
+  if(lk){const k=document.createElement('i');k.className='lkb';k.innerHTML=LOCK_IC;f.append(k)}
+  const cv0=lk?null:(b.cpv||b.cover);
+  if(cv0){const m=new Image();m.alt='';m.src=cv0;f.prepend(m);lb.remove()}
+  else if(hn)lb.remove(); // the name hidden: no label on the cover either
+  else lb.textContent=b.title||'Untitled';
   return el;
 }
 function renderShelf(){
@@ -1439,19 +1452,19 @@ function renderShelf(){
   const store=$('#storeb').getAttribute('aria-pressed')==='true';
   const tb=$('#trashb');if(tb){tb.textContent='Recently deleted ('+TRASH.length+')';tb.classList.toggle('hidden',!TRASH.length||g.classList.contains('hidden'))}
   const here=data.filter(b=>!b._imp&&catOf(b)===LIB.cat);
-  renderTags(here,store||!!q);
+  renderTags(here.filter(b=>!hideName(b)),store||!!q); // a notebook that hides its name hides its tags too
   // searching looks in every category; otherwise the open category (and tag)
-  let items=(q?data.filter(b=>!b._imp):here.filter(b=>!LIB.tag||hasTag(b,LIB.tag))).map(b=>({b,m:libMatch(b,q)})).filter(x=>x.m.ok);
+  let items=(q?data.filter(b=>!b._imp):here.filter(b=>!LIB.tag||(!hideName(b)&&hasTag(b,LIB.tag)))).map(b=>({b,m:libMatch(b,q)})).filter(x=>x.m.ok);
   const cmp=shelfCmp();items.sort((x,y)=>cmp(x.b,y.b));
   items.forEach(({b,m})=>{
     const w=el('div','cw');w.dataset.id=String(b.id);
     const c=el('button','cell');c.append(makeBook(b));
-    const cap=el('span','cap');hl(cap,b.title||'Untitled',q);
-    const sm=el('small');sm.textContent=(isTeam(b)?'Shared · ':'')+b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');if(isMem(b)&&plan!=='pro')sm.append(' ',el('span','soon','Pro'));cap.append(sm);
-    if(b.tags&&b.tags.length)cap.append(tagChips(b.tags,LIB.view==='list'?6:3));
+    const hn=hideName(b),cap=el('span','cap');if(hn)cap.textContent=bkName(b);else hl(cap,b.title||'Untitled',q);
+    const sm=el('small');sm.textContent=hn?'Locked':(isTeam(b)?'Shared · ':'')+b.pages.length+(b.pages.length===1?' page':' pages')+(LIB.view==='list'?' · '+ago(b.u||created(b)):'')+(q&&catOf(b)!==LIB.cat?' · in '+catName(catOf(b)):'');if(!hn&&isMem(b)&&plan!=='pro')sm.append(' ',el('span','soon','Pro'));cap.append(sm);
+    if(!hn&&b.tags&&b.tags.length)cap.append(tagChips(b.tags,LIB.view==='list'?6:3)); // a hidden name hides its tags too
     if(m.snip){const sn=el('span','snip');sn.append('Page '+(m.page+1)+': ');hl(sn,m.snip,q,true);cap.append(sn)}
     c.append(cap);
-    const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+(b.title||'Untitled'));x.setAttribute('aria-haspopup','menu');
+    const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+bkName(b));x.setAttribute('aria-haspopup','menu');
     x.onclick=e=>{e.stopPropagation();bookMenu(b,x)};
     c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');showBrowse(b)};
     c.oncontextmenu=e=>{e.preventDefault();if(DRAG||Date.now()-DRAGT<900)return;bookMenu(b,x)};
@@ -1481,7 +1494,7 @@ function closeBook(){if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const
 /* ----- Recently deleted: a deleted notebook is kept 30 days and can be restored ----- */
 function trashBook(b,remote){
   const id=String(b.id);data=data.filter(k=>k!==b);UNL.delete(id);
-  const now=Date.now();TRASH=[{id,title:b.title||'Untitled',at:now,x:now+trashDays()*864e5,n:b.pages.length,c:b.color,...(remote?{r:1}:{})},...TRASH.filter(t=>t.id!==id)];
+  const now=Date.now();TRASH=[{id,title:hideName(b)?bkName(b):b.title||'Untitled',at:now,x:now+trashDays()*864e5,n:b.pages.length,c:b.color,...(remote?{r:1}:{})},...TRASH.filter(t=>t.id!==id)];
   if(!data.length)data=[mk('Sketches',0)];
   persist();if(!$('#shelf').classList.contains('hidden'))renderShelf();
 }
@@ -3360,7 +3373,7 @@ async function pdfImport(f,target){use('pdf');
   const pick=new Set([...Array(Math.min(N,PDF_MAX)).keys()].map(i=>i+1)); // every page is ticked to begin with (up to 500)
   body.className='pd-body';body.innerHTML='';
   const lt=el('label','alab');lt.append(el('span','','Add to'));const sel=el('select','lk-in');sel.id='pi-to';
-  sel.append(new Option('A new notebook','new'));books.forEach(b=>sel.append(new Option((b.lock?'🔒 ':'')+(b.title||'Untitled')+' · '+b.pages.length+(b.pages.length===1?' page':' pages'),String(b.id))));
+  sel.append(new Option('A new notebook','new'));books.forEach(b=>sel.append(new Option((b.lock?'🔒 ':'')+(hideName(b)?bkName(b):(b.title||'Untitled')+' · '+b.pages.length+(b.pages.length===1?' page':' pages')),String(b.id))));
   sel.value=to;lt.append(sel);body.append(lt);
   const nb=el('div','pd-o');const oseg=el('div','seg2');[['p','Portrait'],['l','Landscape']].forEach(([kk,n])=>oseg.append(btn(n,'',()=>{o=kk;sync()})));
   oseg.querySelectorAll('button').forEach((b,i)=>b.dataset.o=i?'l':'p');
@@ -6602,12 +6615,15 @@ function admShow(){
 }
 
 /* ---------- Locked notebooks ----------
-   b.lock = {t:'pin'|'pw', s:salt, i:iterations, h:hash}: saved and synced with the notebook.
+   b.lock = {t:'pin'|'pw', s:salt, i:iterations, h:hash, hc?:1 (hide the cover on the shelf), hn?:1 (hide the name and page count)}: saved and synced with the notebook.
    It stops other people from opening the notebook in the app; the files on the device are not encrypted.
    Android only: unlock with fingerprint through the phone's own prompt (WebAuthn, platform authenticator).
    That credential lives on this phone only (localStorage sb-bio:<uid>, books in sb-bioon:<uid>).
    Forgot the PIN: confirm the account (password or Google) and the lock is removed. */
 const UNL=new Set(); // notebooks unlocked until they are closed (or the app goes to the background)
+// b.lock.hc: the shelf hides the cover (blurred, a big padlock); b.lock.hn: it hides the name, page count and tags (“Locked notebook”) – until it's opened
+const hideName=b=>!!(b&&b.lock&&b.lock.hn&&!UNL.has(String(b.id)));
+const bkName=b=>hideName(b)?'Locked notebook':(b&&b.title)||'Untitled';
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function lockHash(secret,salt,it){
   if(window.crypto&&crypto.subtle){
@@ -6656,7 +6672,7 @@ function unlockBook(b){
   const pin=b.lock.t==='pin',id=String(b.id);
   return lockDlg((c,close)=>{
     c.append(el('div','lk-ic'));c.lastChild.innerHTML=LOCK_IC;
-    c.append(el('h2','',(b.title||'Untitled')+' is locked'),el('p','lk-sub',pin?'Enter the 4-digit PIN to open it.':'Enter the password to open it.'));
+    c.append(el('h2','',hideName(b)?'This notebook is locked':(b.title||'Untitled')+' is locked'),el('p','lk-sub',pin?'Enter the 4-digit PIN to open it.':'Enter the password to open it.'));
     const f=el('form');const inp=secretInput(pin,pin?'••••':'Password','lk-open');f.append(inp);c.append(f);
     const err=el('p','lk-err');err.setAttribute('role','alert');c.append(err);
     const acts=el('div','acts2');const no=el('button','ib','Cancel');no.type='button';no.onclick=()=>close(false);
@@ -6686,7 +6702,7 @@ function forgotLock(b,c,close){
   const u=ACC.user,F=ACC.F;
   if(!u||!F){c.append(el('p','lk-sub','Connect to the internet and sign in, then try again.'));const b2=el('button','btn','OK');b2.onclick=()=>close(false);c.append(b2);return}
   const google=u.providerData.some(p=>p.providerId==='google.com');
-  c.append(el('p','lk-sub','To open “'+(b.title||'Untitled')+'” without the '+(b.lock.t==='pin'?'PIN':'password')+', confirm it’s you. The lock will be removed and you can set a new one.'));
+  c.append(el('p','lk-sub','To open '+(hideName(b)?'this notebook':'“'+(b.title||'Untitled')+'”')+' without the '+(b.lock.t==='pin'?'PIN':'password')+', confirm it’s you. The lock will be removed and you can set a new one.'));
   const err=el('p','lk-err');err.setAttribute('role','alert');
   const done=()=>{delete b.lock;setBioOn(b.id,false);UNL.add(String(b.id));persist();toast('Lock removed');close(true)};
   const acts=el('div','acts2');const no=el('button','ib','Cancel');no.type='button';no.onclick=()=>close(false);acts.append(no);
@@ -6704,10 +6720,17 @@ function forgotLock(b,c,close){
 /* the lock button in the notebook's top bar */
 function guestUI(){if(!cur)return;const gst=!!cur._guest||!!cur._view;$('#block').classList.toggle('hidden',gst);$('#btitle').readOnly=gst||isMem(cur);$('#bv').classList.toggle('guest',gst)} // someone else's notebook: only the owner renames it
 function syncLockBtn(){const b=$('#block');if(!b||!cur)return;const on=!!cur.lock;b.innerHTML=on?LOCK_IC:UNLOCK_IC;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Notebook lock settings':'Lock this notebook');b.title=on?'Locked – lock settings':'Lock this notebook'}
-async function lockSettings(){use('lock');
+function lockOpts(c,o,on){ // “On your shelf”: hide the cover / hide the name and page count (o: the lock now, on: when one changes)
+  const w=el('div','lk-opts');w.append(el('b','lk-oh','On your shelf'));
+  const row=(k,txt,sub)=>{const l=el('label','lk-opt'),cb=el('input');cb.type='checkbox';cb.id='lk-'+k;cb.checked=!!(o&&o[k]);const t=el('span','');t.append(el('b','',txt),el('small','',sub));l.append(cb,t);w.append(l);if(on)cb.onchange=()=>on(k,cb.checked);return cb};
+  const r={hc:row('hc','Hide the cover','A blurred cover with a big padlock'),hn:row('hn','Hide the name and page count','It shows as “Locked notebook”')};
+  c.append(w);return r;
+}
+async function lockSettings(p){use('lock');
+  const prev=p&&p.h?p:null; // changing the PIN: the shelf options stay as they were
   const b=cur;if(!b)return;const android=await bioAvailable(),id=String(b.id);
   await lockDlg((c,close)=>{
-    c.append(el('div','lk-ic'));c.lastChild.innerHTML=LOCK_IC;
+    c.classList.add('lkset');c.append(el('div','lk-ic'));c.lastChild.innerHTML=LOCK_IC;
     const err=el('p','lk-err');err.setAttribute('role','alert');
     if(b.lock){
       const pin=b.lock.t==='pin';
@@ -6717,10 +6740,11 @@ async function lockSettings(){use('lock');
         cb.onchange=async()=>{try{if(cb.checked)await bioEnroll();setBioOn(id,cb.checked)}catch(e){cb.checked=false;err.textContent='Fingerprint isn’t available right now.'}};
         l.append(cb,' Unlock with fingerprint on this phone');c.append(l);
       }
+      lockOpts(c,b.lock,(k,v)=>{if(!b.lock)return;if(v)b.lock[k]=1;else delete b.lock[k];persist();toast(k==='hc'?(v?'The cover is hidden on your shelf':'The cover shows on your shelf again'):(v?'The name and page count are hidden on your shelf':'The name and page count show again'))});
       c.append(err);
       const acts=el('div','acts2 wrap');
       const rm=el('button','ib','Remove lock');rm.onclick=()=>{delete b.lock;setBioOn(id,false);persist();syncLockBtn();toast('Lock removed');close(true)};
-      const ch=el('button','ib','Change '+(pin?'PIN':'password'));ch.onclick=()=>{const keep=b.lock;delete b.lock;close(true);lockSettings().then(()=>{if(!b.lock){b.lock=keep;syncLockBtn()}})};
+      const ch=el('button','ib','Change '+(pin?'PIN':'password'));ch.onclick=()=>{const keep=b.lock;delete b.lock;close(true);lockSettings(keep).then(()=>{if(!b.lock){b.lock=keep;syncLockBtn()}})};
       const ok=el('button','btn','Done');ok.onclick=()=>close(true);
       acts.append(rm,ch,ok);c.append(acts);return;
     }
@@ -6734,6 +6758,7 @@ async function lockSettings(){use('lock');
       a1=secretInput(pin,pin?'••••':'At least 6 characters');a2=secretInput(pin,pin?'••••':'Same password again');
       box.append(lab(pin?'New PIN':'New password',a1),lab(pin?'Repeat the PIN':'Repeat the password',a2));err.textContent='';setTimeout(()=>a1.focus(),50)};
     bp.onclick=()=>{t='pin';build()};bw.onclick=()=>{t='pw';build()};build();
+    const op=lockOpts(c,prev);
     let cb=null;
     if(android){const l=el('label','chk');cb=el('input');cb.type='checkbox';cb.checked=true;l.append(cb,' Also unlock with fingerprint on this phone');c.append(l)}
     c.append(err,el('p','lk-note','If you forget it, you can remove the lock by confirming your Foliet account.'));
@@ -6744,7 +6769,7 @@ async function lockSettings(){use('lock');
       if(t==='pw'&&v.length<6){err.textContent='Use at least 6 characters.';return}
       if(v!==a2.value){err.textContent=t==='pin'?'The PINs don’t match.':'The passwords don’t match.';return}
       ok.disabled=true;
-      b.lock=await makeLock(t,v);UNL.add(id);
+      b.lock=await makeLock(t,v);if(op.hc.checked)b.lock.hc=1;if(op.hn.checked)b.lock.hn=1;UNL.add(id);
       if(cb&&cb.checked){try{await bioEnroll();setBioOn(id,true)}catch(e){setBioOn(id,false)}}
       persist();syncLockBtn();toast('Notebook locked');close(true);
     };
@@ -6827,7 +6852,7 @@ async function makeWelcome(){
       N('Pro: import a PDF and write on it, export to PDF or images.',500,1000,340,170,NC[4],-3,28),S(6,700,150,150,0)])}
   // 6 – private and yours
   {const [c,x]=page();x.strokeStyle='#e0a526';x.lineWidth=8;wave(x,90,905,500,9,30);ink.push(c);ps.push({p:'lines',c:PAPER});
-    const rows=['Lock a notebook with a PIN or a password (the padlock at the top).','On Android, open it with your fingerprint.','Saved on your device. Works offline.','In Settings: light or dark, a handwritten font, and backups.','With Pro: sync, live links, and notebooks shared with friends.'];
+    const rows=['Lock a notebook with a PIN (the padlock at the top) and hide its cover.','On Android, open it with your fingerprint.','Saved on your device. Works offline.','In Settings: light or dark, a handwritten font, and backups.','With Pro: sync, live links, and notebooks shared with friends.'];
     const o=[T('Private and yours',80,60,760,80,{fm:'display',b:1,c:'#1d2b4a'})];
     rows.forEach((t,j)=>{o.push(S(j===4?16:22,80,195+j*116,76,0),T(t,170,185+j*116,680,32))});
     o.push(T('Now make it yours!',80,760,600,80,{fm:'hand',b:1,c:'#c0392b'}),
@@ -7236,7 +7261,7 @@ const ownsItem=it=>!!it&&(it.sk?ACC.owned.has(it.id)||(it.id==='stk-medals'&&myM
 const ownsTpl=ownsItem;
 const myBooks=()=>data.filter(b=>!b.welcome).sort((a,b)=>(b.u||0)-(a.u||0));
 function bookSelect(books){const sel=el('select','lk-in');sel.id='t-book';sel.setAttribute('aria-label','Notebook');
-  books.forEach(b=>sel.append(new Option((b.lock?'🔒 ':'')+(b.title||'Untitled')+' · '+b.pages.length+(b.pages.length===1?' page':' pages'),String(b.id))));return sel}
+  books.forEach(b=>sel.append(new Option((b.lock?'🔒 ':'')+(hideName(b)?bkName(b):(b.title||'Untitled')+' · '+b.pages.length+(b.pages.length===1?' page':' pages')),String(b.id))));return sel}
 function setOwned(list){ACC.owned=new Set(list||[]);if(ACC.user)lsSet('sb-own:'+ACC.user.uid,JSON.stringify([...ACC.owned]));if(tplReady)renderTpl(true)}
 let tplReady=false,TFILT='all',SKIND='tpl';const TPV={};
 function tplThumb(t){
@@ -7577,6 +7602,7 @@ function ago(t){
 }
 function libMatch(b,q){
   if(!q)return {ok:true};
+  if(hideName(b))return {ok:false}; // its name is hidden: not searched at all
   if((b.title||'').toLowerCase().includes(q))return {ok:true,title:true};
   if(b.lock)return {ok:false}; // a locked notebook's pages are not searched
   for(let i=0;i<b.objs.length;i++)for(const o of (b.objs[i]||[])){
@@ -7692,7 +7718,7 @@ async function addCat(b){use('cat_new');
   if(cats().some(c=>sameTag(c.n,n))||sameTag(n,'Notebooks')){toast('There is already a category called “'+n+'”.');return}
   const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,u:Date.now()};
   SHELF.cats=[...(SHELF.cats||[]),c];LIB.cat=c.id;LIB.tag='';saveLib();
-  if(b){b.cat=c.id;toast('“'+(b.title||'Untitled')+'” is now in '+n+'.')}
+  if(b){b.cat=c.id;toast('“'+bkName(b)+'” is now in '+n+'.')}
   else toast('“'+n+'” is ready. Drag notebooks onto its tab, or use ⋯ → Move to category.');
   shelfSaved();
 }
@@ -7713,7 +7739,7 @@ function catMenu(id,anchor){
 function moveToCat(b,id){
   if(catOf(b)===id)return;if(id&&plan!=='pro'){renderShelf();upsell(CAT_PRO);return} // free plan: back to Notebooks only
   if(id)b.cat=id;else delete b.cat;persist();renderShelf();
-  toast('“'+(b.title||'Untitled')+'” moved to '+catName(id)+'.');
+  toast('“'+bkName(b)+'” moved to '+catName(id)+'.');
 }
 function moveMenu(b,anchor){
   if(!cats().length){addCat(b);return}
@@ -7726,7 +7752,7 @@ function moveMenu(b,anchor){
 function bookMenu(b,anchor,held){
   const vis=[...$('#grid').querySelectorAll('.cw[data-id]')].map(e=>e.dataset.id),i=vis.indexOf(String(b.id)),q=!!LIB.q.trim();
   const guard=f=>async()=>{if(b.lock&&!await unlockBook(b))return;f()};
-  popMenu(anchor,[{h:b.title||'Untitled'},
+  popMenu(anchor,[{h:bkName(b)},
     {t:'Open',ic:'open',fn:async()=>{if(!await unlockBook(b))return;use('book_open');showBrowse(b)}},
     {t:'Rename',ic:'pen',dis:isMem(b),fn:guard(()=>renameBook(b))},
     {t:'Tags',ic:'tag',fn:guard(()=>tagDlg(b))},
@@ -7738,8 +7764,8 @@ function bookMenu(b,anchor,held){
     isMem(b)?{t:'Leave',ic:'trash',danger:1,fn:guard(()=>teamLeave(b))}:
     {t:'Delete',ic:'trash',danger:1,fn:guard(async()=>{
       const d=trashDays(),sh=b.share?(isTeam(b)?' It stops being shared: the people in it keep their own copy.':' Its live link stops working.'):'';
-      if(!await askYes('Delete “'+(b.title||'Untitled')+'”?','It goes to Recently deleted, where you can restore it for '+d+(d===1?' day.':' days.')+sh,'Delete'))return;
-      if(b.share&&!b._guest&&ACC.user)shareEnd(b);trashBook(b);toast('“'+(b.title||'Untitled')+'” moved to Recently deleted. You can restore it for '+d+(d===1?' day.':' days.'))})}],held);
+      if(!await askYes('Delete “'+bkName(b)+'”?','It goes to Recently deleted, where you can restore it for '+d+(d===1?' day.':' days.')+sh,'Delete'))return;
+      if(b.share&&!b._guest&&ACC.user)shareEnd(b);const nm=bkName(b);trashBook(b);toast('“'+nm+'” moved to Recently deleted. You can restore it for '+d+(d===1?' day.':' days.'))})}],held);
 }
 async function renameBook(b){
   const v=await askName('Rename notebook','',b.title||'','Save',40);if(!v||v===b.title)return;
