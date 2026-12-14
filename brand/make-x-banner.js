@@ -1,7 +1,7 @@
 // Makes the X (Twitter) banner: 1500×500, the landing's notebook on its "Sketches" spread + the name and what it is.
 // Run from the project folder: node brand/make-x-banner.js /some/folder/banner@2x.png  (3000×1000; resize to 1500×500)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const SITE='/home/user/Sketchbook',OUT=process.argv[2];
+const SITE=path.join(__dirname,'..'),OUT=process.argv[2];
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
 const srv=require('http').createServer((q,res)=>{let u=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=path.join(SITE,u);if(u.endsWith('/'))f=path.join(f,'index.html');if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});return res.end(fs.readFileSync(f))}res.writeHead(404);res.end()}).listen(5303,'127.0.0.1');
 (async()=>{
