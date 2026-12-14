@@ -29,7 +29,7 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:i%2?'lines':'dots',c:'#f6f2e8'}}data.push(nb);persist();SET.oanim=false;showBrowse(nb)});
   await A.waitForTimeout(900);
   const st=()=>A.evaluate(()=>{const pr=$('#pr').style.boxShadow,pl=$('#pl').style.boxShadow,sp=$('#sp'),a=getComputedStyle(sp,'::after'),bf=getComputedStyle(sp,'::before');
-    const gold=s=>/rgb\(201, 154, 46\)/.test(s);return {pr,pl,shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,
+    const gold=s=>/rgb\(201, ?154, ?46\)/.test(s);return {pr,pl,shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,
       gr:gold(pr),gl:gold(pl),nr:(pr.match(/px 0px/g)||[]).length,blur:bf.filter,bl:parseFloat(bf.left)/sp.offsetWidth}});
   let s0=await st();
   ok(s0.shut&&!s0.gut&&s0.bl>.4&&s0.dk===0,'closed: no gutter, and the shadow sits only under the cover (not on the empty left half)');
@@ -37,10 +37,10 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.evaluate(()=>flip(0));await A.waitForTimeout(1500);
   let s1=await st();
   ok(!s1.shut&&s1.gut&&s1.dk===0,'open: the gutter is shaded and there are no slabs fanned out behind the pages (before: big blocks on the side)');
-  ok(s1.gr&&s1.gl,'the cover board in the notebook’s colour shows around the pages – the back cover on the right, the inside of the front cover on the left');
+  ok(s1.gr&&s1.gl,'the cover board in the notebook’s colour shows around the pages – the back cover on the right, the inside of the front cover on the left'+(s1.gr&&s1.gl?'':' ['+s1.pr.slice(0,300)+']'));
   await A.evaluate(()=>{cs=30;renderBrowse()});await A.waitForTimeout(400);
   const s2=await st();
-  const sheets=x=>(x.match(/rgb\(\d+, \d+, \d+\)/g)||[]).length;
+  const sheets=x=>(x.match(/rgb\(\d+, ?\d+, ?\d+\)/g)||[]).length;
   ok(s2.gr&&s2.gl&&sheets(s2.pr)>=8&&sheets(s2.pl)>=8,'in the middle: thin sheets on both sides, with the front and back covers under them');
   ok(s2.blur==='none','the shadow under the book has no blur filter (light for tablets)');
   await shot(A,'middle');
