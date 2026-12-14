@@ -153,7 +153,12 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
 #bmain{perspective:1500px;background:radial-gradient(ellipse at 50% 45%,var(--bar),var(--desk) 72%)}
 #tilt{transform:rotateX(8deg);transform-origin:50% 50%;transition:transform .35s ease,translate .35s ease}
 @media (max-height:500px){#bv>.bar{padding-top:2px;padding-bottom:2px}} /* phones held sideways: a little more room for the book */
-#sp::before{content:"";position:absolute;left:4%;right:4%;bottom:-6%;height:11%;background:radial-gradient(ellipse at center,var(--sh),transparent 68%);z-index:-1;pointer-events:none}
+/* Update 36 (like a real album, asked by the owner): a big soft shadow under the whole book, a little lower and to the right
+   (no blur filter – kept light for tablets), and the gutter: the pages curve down into the spine */
+#sp::before{content:"";position:absolute;left:1%;right:-4%;top:9%;bottom:-12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 62%,transparent) 25%,color-mix(in srgb,var(--sh) 24%,transparent) 66%,transparent);z-index:-1;pointer-events:none;transition:left .5s ease}
+#sp.shut::before{left:48%;right:-6%} /* closed: only under the cover (the left half is empty) */
+#sp::after{content:"";position:absolute;top:0;bottom:0;left:40%;width:20%;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent,rgba(40,32,18,.035) 28%,rgba(40,32,18,.12) 44%,rgba(40,32,18,.2) 49.4%,rgba(40,32,18,.05) 50.2%,rgba(40,32,18,.1) 51.5%,rgba(40,32,18,.035) 70%,transparent)}
+#sp.shut::after{display:none}
 #sp{position:relative;perspective:1800px;display:grid;grid-template-columns:1fr 1fr;width:min(100cqw - 36px,(100cqh - 28px)*var(--spr,1.5));aspect-ratio:var(--sar,3/2);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sp.in{animation:enter .5s cubic-bezier(.2,.7,.2,1)}
 @keyframes enter{from{opacity:0;scale:.88}}
@@ -863,7 +868,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #ov>.bar .ib.i{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%}
 #ov>.bar.bot{padding-bottom:10px}
 /* the tool dock: all tools in one pill, in the middle */
-#dockrow{justify-content:center}
+#dockrow{flex-direction:column;justify-content:flex-end;align-items:center;gap:0;position:relative}
+/* Update 36 (asked by the owner, like a drawer): the tab above the tools slides them away into the bottom edge – the page
+   gets their room – and brings them back (dockHide(), remembered in sb-opt as ENV.dh) */
+.dgrab{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:56px;min-width:0;height:17px;min-height:0;margin:0 0 -1px;padding:0;border:1px solid var(--fbl);border-bottom:0;border-radius:13px 13px 0 0;background:var(--fb);color:var(--ink);box-shadow:none;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dgrab .ic{width:17px;height:17px;opacity:.7;transition:transform .26s ease}
+.dgrab:hover .ic,.dgrab:focus-visible .ic{opacity:1}
+#dock{transition:transform .28s cubic-bezier(.3,.7,.2,1),opacity .2s ease,visibility 0s}
+#ed.dh #dock{position:absolute;left:50%;bottom:0;translate:-50% 0;transform:translateY(150%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .26s ease,opacity .2s ease,visibility 0s .26s}
+#ed.dh .dgrab{width:64px;height:24px;margin:0;border-bottom:1px solid var(--fbl);border-radius:14px;box-shadow:0 8px 20px -10px var(--sh)}
+#ed.dh .dgrab .ic{transform:rotate(180deg)}
+@media (pointer:coarse){.dgrab{width:64px;height:20px}#ed.dh .dgrab{width:72px;height:28px}}
+@media (prefers-reduced-motion:reduce){#dock,.dgrab .ic{transition:none}}
 .dock{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--fb);border:1px solid var(--fbl);box-shadow:0 14px 36px -14px var(--sh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-width:100%}
 #ed .dock #tools{flex:none;overflow:visible;gap:2px;min-width:0}
 .dock .ib.i,.ed .dock .ib.i{position:relative;width:46px;height:46px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none}
@@ -899,6 +915,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #ed>#main{grid-column:1;grid-row:2}
   #ed>.bar.bot.ed{grid-column:2;grid-row:2;justify-content:safe center;align-items:center;gap:6px;width:270px;padding:4px 10px 8px 2px;overflow-y:auto}
   #ed .bar.bot.ed>.row{width:auto;max-width:100%}
+  #ed.dh>.bar.bot.ed{width:auto;padding-left:6px}
   #ed .bar.bot.ed>#tbar{flex-wrap:wrap}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
   #ed #tbar .ib.i,#ed #obar .ib.i{width:36px;height:36px;min-width:36px;min-height:36px}#t-font{max-width:96px;min-height:34px;padding:3px 6px}
   #ed .dock,#ed .dock #tools{flex-wrap:wrap;justify-content:center}#ed .dock{max-width:100%;gap:2px}#ed .dock #tools{display:contents} /* the tools and + wrap together, two rows */.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}.dock{padding:4px;border-radius:24px}.dsep{display:none}
@@ -992,7 +1009,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </div>
   <div id="main"><button class="ib" id="zrs" title="Reset zoom">100%</button><div class="paper" id="paper"><div id="pbg" class="pt-blank"></div><img id="bgimg" alt=""><canvas id="cv" width="900" height="1200"></canvas><div id="marq" class="hidden"></div><div id="ol"></div></div></div>
   <div class="bar bot ed">
-    <div class="row" id="dockrow"><div class="dock" id="dock"><div class="grp" id="tools">
+    <div class="row" id="dockrow"><button class="dgrab" id="dgrab" type="button" aria-label="Hide the tools" title="Hide the tools" aria-expanded="true" aria-controls="dock"><svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button><div class="dock" id="dock"><div class="grp" id="tools">
       <button class="ib i" data-t="pen" data-g="draw" aria-pressed="true" aria-label="Draw: Pen" title="Draw: pen, pencil, brush, marker"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l5 6-3 8h-4L7 9z"/><circle cx="12" cy="12" r="1.2"/><path d="M12 17v4"/></svg><i class="cdot" aria-hidden="true"></i></button>
       <button class="ib i" data-t="hl" aria-pressed="false" aria-label="Highlighter" title="Highlighter"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4l6 6-7 7H7v-6z"/><path d="M4 21h9" stroke-width="3.2" opacity=".45"/></svg><i class="cdot" aria-hidden="true"></i></button>
       <button class="ib i" data-t="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser"><svg class="ic" viewBox="0 0 24 24"><path d="M20 20H9L4 15a2 2 0 010-2.8l8-8a2 2 0 012.8 0l5 5a2 2 0 010 2.8L13 20"/><path d="M8 11l6 6"/></svg></button>
@@ -1586,7 +1603,7 @@ function tiltBox(h,eb,deg){ // how far a tilted box h tall reaches below (b) and
   return {b:yb*c*k,t:h/2*c*PERSP/(PERSP+h/2*s),k}; // k: how much bigger the bottom looks
 }
 function spFit(W,H,a,P,far){
-  const box=w=>{const pt=thick(w,P).pt,q=tiltBox(w/a,pt*.4,TILT);q.x=w/2*q.k+(far?pt:Math.min(pt,6));return q}; // x: half the width
+  const box=w=>{const e=edgeW(w,P),q=tiltBox(w/a,e.b,TILT);q.x=w/2*q.k+(far?e.x:Math.min(e.x,8));return q}; // x: half the width
   // (on a phone or tablet held upright the side edges of the pages may go a little past the screen, so the pages are bigger)
   const fh=far?H*.88:H-6,fw=far?W*.94:W;let lo=120,hi=8000;
   for(let i=0;i<26;i++){const m=(lo+hi)/2,q=box(m);if(q.b+q.t<=fh&&2*q.x<=fw)lo=m;else hi=m}
@@ -1599,6 +1616,7 @@ function fitSp(){
 }
 function renderDecks(){
   const sp=$('#sp');sp.querySelectorAll('.dk').forEach(e=>e.remove());
+  return; // Update 36: the pages under the open ones are thin sheets on the edges (setEdges), not slabs fanned out behind
   if(cs<0)return;
   const P=cur.pages.length;
   for(let k=1;k<=4;k++){
@@ -1628,21 +1646,29 @@ function edgeSh(side,parts,dy){
   return out;
 }
 const boardCol=(b,f)=>b&&b.cbg?(f>.25?'#dedcd2':'#e7e5dd'):shade(b.color,f); // a cover with a photo: its sides look like the pages
+/* The edges of an open book (Update 36, like a real album): the pages under the open ones show as thin sheets, each one
+   a little further out and lower, and under them the cover board in the notebook's colour – the front cover under the left
+   pages, the back cover under the right ones – with rounded corners. A notebook always looks like a notebook: at least
+   3 sheets while there are pages on that side. The closed book keeps its cover edge. */
+function stackSh(side,n,P,w){
+  const T=thick(w,P),st=Math.max(2,Math.round(w*.005)),E=n?Math.max(3*st,Math.min(8*st,Math.max(T.pt,3*st)*n/P)):0,m=n?Math.max(3,Math.min(8,Math.round(E/st))):0,dy=.42,out=[];
+  const pc=PAPER,face=shade(pc,.015),line=shade(pc,.17),bc=boardCol(cur,0),bd=boardCol(cur,.28),bw=Math.max(3,Math.round(st*1.5)),bb=bw+3;
+  for(let k=1;k<=m;k++){const x=k*E/m;out.push(side*(x-1).toFixed(1)+'px '+((x-1)*dy).toFixed(1)+'px 0 '+face,side*x.toFixed(1)+'px '+(x*dy).toFixed(1)+'px 0 '+line)}
+  const X=E+bw,Y=E*dy+bb;
+  out.push(side*X.toFixed(1)+'px '+Y.toFixed(1)+'px 0 '+bc,'0 '+Y.toFixed(1)+'px 0 '+bc,side*(X+1.5).toFixed(1)+'px '+(Y+1.5).toFixed(1)+'px 0 '+bd,'0 '+(Y+1.5).toFixed(1)+'px 0 '+bd);
+  return out;
+}
+const edgeW=(w,P)=>{const st=Math.max(2,Math.round(w*.005)),E=Math.max(3*st,Math.min(8*st,thick(w,P).pt)),bw=Math.max(3,Math.round(st*1.5));return {x:E+bw+1.5,b:E*.42+bw+4.5}}; // how far the edges reach out and down (for fitting the book)
 function setEdges(el,side,s){
-  const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2),pg=n=>n>0?Math.max(2,T.pt*n/P):0;let parts;
-  if(side===1){
-    if(s<0)parts=[[T.tc,cc],[T.pt,'p']];
-    else parts=[[pg(Math.max(0,P-(2*s+2))),'p']];
-  }else{
-    if(s<0)return;
-    parts=s===0?[[T.tc,cc]]:[[pg(Math.max(0,2*s)),'p']];
-  }
-  el.style.boxShadow=edgeSh(side,parts).concat(['0 20px 36px -12px var(--sh)']).join(',');
+  const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2);
+  if(side===-1&&s<0)return;
+  const sh=s<0?edgeSh(side,[[T.tc,cc],[T.pt,'p']]):stackSh(side,side===1?Math.max(0,P-(2*s+2)):Math.max(0,2*s),P,$('#sp').offsetWidth||600);
+  el.style.boxShadow=sh.concat(['0 20px 36px -12px var(--sh)']).join(',');
 }
 function renderBrowse(){
   fitSp();renderDecks();applyZoom();
   setImg($('#pl'),L(cs));setImg($('#pr'),R(cs));setEdges($('#pr'),1,cs);setEdges($('#pl'),-1,cs);
-  $('#sp').style.transform=cs<0?'translateX(-25%)':'';
+  $('#sp').style.transform=cs<0?'translateX(-25%)':'';$('#sp').classList.toggle('shut',cs<0);
   const P=cur.pages.length,a=[L(cs),R(cs)].filter(i=>typeof i==='number'&&i>=0&&i<P).map(i=>i+1);
   $('#bpg').textContent=cs<0?'Cover':(a.length>1?'Pages ':'Page ')+a.join('–')+' of '+P;
   $('#hint').textContent=cur._view?(cs<0?'Tap the cover to open it':'Drag a page to turn it · tap it to zoom'):cs<0?'Tap the cover to customize it · drag it to open':'Tap a page to draw on it · drag it to turn';
@@ -1906,7 +1932,7 @@ function showEditor(i){use('page_open');
   if(cur&&cur._view)return;
   if(flipping)return;if(cur&&isGuest(cur)&&i<0){toast('Only the owner can change the cover.');return}
   if(cur&&isMem(cur)&&!ACC.pro){upsell(TEAM_PRO);return}pi=i;
-  $('#bv').classList.add('hidden');$('#ed').classList.remove('hidden');
+  $('#bv').classList.add('hidden');$('#ed').classList.remove('hidden');dockHide(ENV.dh,true); // the tools stay away if you put them away
   setView(false);$('#pstyle').classList.toggle('hidden',pi<0||isPdfPg(cur,pi));$('#psheet').classList.add('hidden');$('#cc').classList.toggle('hidden',pi>=0);$('#delp').classList.toggle('hidden',pi<0);resetDel();$('#etl').innerHTML=pi<0?'Cover':'<span class="wl">Page </span><span class="ws">p.&nbsp;</span>'+(pi+1);$('#tlb').classList.toggle('hidden',pi<0||!!cur._guest);
   loadPage();
   if(tIdx>=1&&tIdx<=2)setTimeout(()=>{if(!$('#ed').classList.contains('hidden'))tourShow(tIdx)},700);
@@ -3152,6 +3178,20 @@ function openTS(a,m=''){
   const t=$('#tsheet');fillTs();t.classList.remove('hidden');placeTS();
 }
 function closeTS(){$('#tsheet').classList.add('hidden');TS.m=''}
+/* The tools slide away into the bottom edge and come back (Update 36): the tab above them (#dgrab). While they're away you
+   keep drawing with the tool you had; the page grows into their room. */
+function dockHide(on,quick){
+  const ed=$('#ed'),row=$('#dockrow'),g=$('#dgrab');on=!!on;
+  if(ed.classList.contains('dh')!==on){
+    const anim=!quick&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
+    ed.classList.toggle('dh',on);
+    if(anim){const h1=row.offsetHeight;clearTimeout(row._t);row.style.transition='none';row.style.height=h0+'px';row.offsetHeight;row.style.transition='height .26s ease';row.style.height=h1+'px';
+      row._t=setTimeout(()=>{row.style.height='';row.style.transition=''},300)}
+  }
+  if(on){closeTS();$('#sheet').classList.add('hidden')}
+  const t=on?'Show the tools':'Hide the tools';g.setAttribute('aria-expanded',String(!on));g.setAttribute('aria-label',t);g.title=t;
+  if(!quick&&!!ENV.dh!==on){ENV.dh=on;saveOpt()}
+}
 function initOpts(){
   $('#tsx').onclick=closeTS;
   $('#op').addEventListener('input',previewStroke);
@@ -3234,6 +3274,7 @@ function pane(p){
     box.append(g);
   }
 }
+$('#dgrab').onclick=()=>dockHide(!$('#ed').classList.contains('dh'));
 $('#plus').onclick=()=>{$('#psheet').classList.add('hidden');const s=$('#sheet');if(s.classList.contains('hidden')){s.classList.remove('hidden');pane('emoji')}else closeSheet()};
 $('#shx').onclick=closeSheet;
 document.querySelectorAll('#stabs button').forEach(b=>b.onclick=()=>pane(b.dataset.p));
@@ -6980,7 +7021,8 @@ function tourSave(n){tIdx=n;try{localStorage.setItem('sb-tour',n)}catch(e){}}
 function tourClose(){$('#tour').classList.add('hidden')}
 function tourShow(i){
   if(i>=TOUR.length){tourSave(TOUR.length);return}
-  const T=TOUR[i],el=document.querySelector(T.sel);if(!el||!el.offsetWidth)return;
+  const T=TOUR[i];if(/#dock|#plus/.test(T.sel)&&$('#ed').classList.contains('dh'))dockHide(false,true); // the tools the tour points at are out
+  const el=document.querySelector(T.sel);if(!el||!el.offsetWidth)return;
   const r=el.getBoundingClientRect(),pad=8,sp=document.querySelector('.tsp'),card=document.querySelector('.tcard');
   $('#tour').classList.remove('hidden');
   sp.style.cssText='left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px';
@@ -8605,7 +8647,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small tab above the tools: they slide away into the bottom edge and the page gets bigger. Tap the tab again to bring them back.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;

@@ -52,8 +52,8 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'/book.png'});
   ok(await A.evaluate(()=>$('#bpg').textContent==='Pages 81–82 of 120'),'… and it’s at pages 81–82');
   // the open book fits between the bars and sits in the middle; a computer shows it a bit further back
-  const fitOf=p=>p.evaluate(()=>{const m=$('#bmain').getBoundingClientRect(),l=$('#pl').getBoundingClientRect(),r=$('#pr').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect(),pt=thick().pt;
-    const top=Math.min(l.top,r.top),bot=Math.max(l.bottom,r.bottom)+pt*.42;return {gt:Math.round(top-m.top),gb:Math.round(m.bottom-bot),fill:Math.round((bot-top)/m.height*100),under:bot<=bb.top+1}});
+  const fitOf=p=>p.evaluate(()=>{const m=$('#bmain').getBoundingClientRect(),l=$('#pl').getBoundingClientRect(),r=$('#pr').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect(),eb=edgeW($('#sp').offsetWidth,cur.pages.length).b; // the sheets and the cover board under the pages (Update 36)
+    const top=Math.min(l.top,r.top),bot=Math.max(l.bottom,r.bottom)+eb;return {gt:Math.round(top-m.top),gb:Math.round(m.bottom-bot),fill:Math.round((bot-top)/m.height*100),under:bot<=bb.top+1}});
   const f1=await fitOf(A);
   ok(f1.gt>8&&f1.gb>8&&Math.abs(f1.gt-f1.gb)<=4&&f1.fill>=80&&f1.fill<=90,'a computer: the open book is in the middle, a bit back from the bars (gap '+f1.gt+' / '+f1.gb+' px, '+f1.fill+'% of the height)');
   await A.click('#bzoom');await A.waitForTimeout(500);
@@ -61,7 +61,8 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
   await A.evaluate(()=>resetZoom());
   ok(z1,'zoom: the page gets bigger and still stays between the bars');
   // lighter for tablets
-  ok(await A.evaluate(()=>{const d=[...document.querySelectorAll('#sp .dk')];return d.length===8&&d.every(x=>!x.querySelector('img')&&!x.style.filter)}),'the pages stacked behind are plain paper: no pictures, no filters');
+  ok(await A.evaluate(()=>{const sh=$('#pr').style.boxShadow+$('#pl').style.boxShadow;return !document.querySelector('#sp .dk')&&(sh.match(/px/g)||[]).length>30&&!$('#pl').style.filter}),'the pages stacked under the open ones are thin sheets drawn as edges (Update 36): no slabs behind, no pictures, no filters');
+  ok(await A.evaluate(()=>{const c=getComputedStyle($('#sp'),'::after');return c.content!=='none'&&c.filter==='none'&&/gradient/.test(c.backgroundImage)}),'… and the gutter is a light gradient (no filter)');
   ok(await A.evaluate(()=>getComputedStyle($('#sp'),'::before').filter==='none'),'the shadow under the book has no blur filter');
   const same=await A.evaluate(()=>{const a=$('#pl img'),b2=$('#pr img');renderBrowse();return a===$('#pl img')&&b2===$('#pr img')});
   ok(same,'drawing the spread again keeps the pictures that are already there (no blank flash)');
