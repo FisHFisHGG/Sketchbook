@@ -22,7 +22,7 @@ const sub=(uid,id,status,days=30,amt=2999,iv='year')=>admin('customers/'+uid+'/s
   ok(/Can I get Pro for free\?/.test(land)&&/class="refl"/.test(land)&&/When 3 of them go Pro, you get a month free – when 10 do, a whole year/.test(land),'landing: “Invite friends, get Pro free” under the plans + FAQ “Can I get Pro for free?”');
   ok(/<h2>6\. Invite friends<\/h2>/.test(terms)&&/7 days of Pro free/.test(terms)&&/<h2>9\. Changes and law<\/h2>/.test(terms),'terms: the Invite friends section (7 free days, 3 → 1 month, 10 → 1 year, no cash value)');
   ok(/<tr id="invite">/.test(priv)&&/one-way hashes of their account IDs/.test(priv)&&/Invite friends: until you delete your account/.test(priv),'privacy: what the invite program keeps, and for how long');
-  ok(/sb-v70/.test(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8')),'sw.js: new cache version');
+  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=70,'sw.js: new cache version');
 
   require('http').createServer((q,res)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);f=path.join(SITE,f);if(f.endsWith(path.sep))f=path.join(f,'index.html');
     if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}else{res.writeHead(404);res.end('nf')}}).listen(5231,'127.0.0.1');
