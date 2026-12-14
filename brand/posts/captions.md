@@ -2,6 +2,8 @@
 
 Each image is in this folder. Short captions in English – copy, paste, post. End with the link (website field / link in bio).
 
+**Vertical versions (1080 × 1920)** for TikTok and Instagram Stories / Reels are in `vertical/`, with the same names – the same captions work for them.
+
 **01-math.png**
 Math notes that don’t look like a mess. ✏️ Equations, the graph and a sticky note for the test – all on one page.
 Try Foliet free – a notebook that opens in your browser. #math #studytips

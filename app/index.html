@@ -6,6 +6,7 @@
 <title>Foliet Sketchbook</title>
 <meta name="description" content="Foliet Sketchbook: your notebooks, sketches and plans.">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
 <meta name="theme-color" content="#e4e9e6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -4826,7 +4827,7 @@ async function touchProfile(u){
   if(lsGet(ak)!==ym){try{await F.setDoc(F.doc(ACC.db,'act',ym+'_'+u.uid),{ym,uid:u.uid,at:F.serverTimestamp()})}catch(e){}lsSet(ak,ym)} // "active this month", once a month
   const k='sb-seen:'+u.uid;if(Date.now()-(+lsGet(k)||0)<20*36e5)return; // about once a day: keeps the free plan's cloud use tiny
   const ref=F.doc(ACC.db,'profiles',u.uid),via=(u.providerData[0]&&u.providerData[0].providerId)||'password';
-  const base={email:u.email||'',name:u.displayName||'',via,os:devOS(),lang:(navigator.language||'').slice(0,12),app:asApp(),seen:F.serverTimestamp()};
+  const base={email:u.email||'',name:(u.displayName||'').slice(0,100),via:String(via).slice(0,40),os:devOS(),lang:(navigator.language||'').slice(0,12),app:asApp(),seen:F.serverTimestamp()};
   try{await F.updateDoc(ref,base)}
   catch(e){try{await F.setDoc(ref,{...base,created:F.serverTimestamp()})}catch(e2){return}}
   lsSet(k,String(Date.now()));
@@ -5516,7 +5517,7 @@ function goTo(u){location.assign(u)}
 async function startCheckout(o){ // o: {plan:'month'|'year', trial: days, promo}
   if(!payOn()||!ACC.user)return {soon:true};
   const F=ACC.F,back=location.href.split('#')[0],d={price:PUB.pay[o.plan],mode:'subscription',success_url:back,cancel_url:back};
-  if(o.trial)d.trial_period_days=Math.min(730,o.trial);
+  if(o.trial)d.trial_period_days=Math.round(Math.min(730,o.trial));
   if(o.promo)d.promotion_code=o.promo;else d.allow_promotion_codes=true;
   try{
     const ref=F.doc(F.collection(ACC.db,'customers',ACC.user.uid,'checkout_sessions'));await F.setDoc(ref,d);
@@ -8016,7 +8017,12 @@ const shareURL=(sl,code)=>location.origin+siteRoot()+sl+'/'+code;
 const SHS={};let GUEST=null;
 const shareOf=b=>b&&(b._share||(b.share&&b.share.code))||'';
 const shState=code=>SHS[code]||(SHS[code]={h:null,man:null,n:0,busy:false,again:false,t:0,un:null});
-function shareMeta(b){const m=metaOf(b);['id','lock','cat','tags','share','cs','u','wu','welcome','lbl0','n'].forEach(k=>delete m[k]);return m} // the same on every copy (each copy has its own id), so a new cover or name comes to the others
+const META_NO=['id','lock','cat','tags','share','cs','u','wu','welcome','lbl0','n'];
+function shareMeta(b){const m=metaOf(b);META_NO.forEach(k=>delete m[k]);return m} // the same on every copy (each copy has its own id), so a new cover or name comes to the others
+/* A cover and name that came from a link or a shared notebook: only what shareMeta() sends – never the pages, a lock, a
+   category, tags or where it's shared (Update 35: a made-up “cover” could empty a notebook or lock someone out of it). */
+function metaIn(r){const m={};if(r&&typeof r==='object'&&!Array.isArray(r))for(const f of Object.keys(r))if(!META_NO.includes(f)&&!PK.includes(f)&&f[0]!=='_'&&f!=='__proto__'&&f!=='constructor'&&f!=='prototype')m[f]=r[f];
+  if(typeof m.title!=='string')delete m.title;else m.title=m.title.slice(0,200);if(typeof m.color!=='string'||!/^#[0-9a-f]{6}$/i.test(m.color))delete m.color;if(m.o!=='p'&&m.o!=='l')delete m.o;return m}
 const shRef=(code,...p)=>p.length?ACC.F.doc(ACC.db,'shares',code,...p):ACC.F.doc(ACC.db,'shares',code);
 /* Send pages of a live link: several pages per write (the owner: up to 15 chunks – the rules read the link once for each
    chunk, at most 20 reads per write; someone editing: 6, their Pro is checked too), 4 writes at a time.
@@ -8105,7 +8111,7 @@ async function shareOnce(b,code,S){
   }
   let got=0;const pd=PEND.get(String(b.id));
   await pool(pull,8,async k=>{if(S.dead)return;const x=await shPull(code,k).catch(()=>undefined);if(!x||S.dead)return; // 8 at a time (a big shared notebook on a new device)
-    if(k==='meta'){for(const f in x.r)if(f!=='id')b[f]=x.r[f]}else{shApplyPage(b,+k.slice(2),x.r);if(pd)pendDone('p:'+b.id+':'+k.slice(2))}
+    if(k==='meta'){Object.assign(b,metaIn(x.r))}else{shApplyPage(b,+k.slice(2),x.r);if(pd)pendDone('p:'+b.id+':'+k.slice(2))}
     S.h[k]=S.man[k].h;changed=true;if(keep&&++got%20===0)persist()});
   if(guest&&drop.length){const n=Math.min(...drop.map(k=>+k.slice(2)));PK.forEach(a=>{if(b[a].length>n)b[a].length=n});drop.forEach(k=>delete S.h[k]);changed=true}
   if(changed){if(keep)persist();if(b===cur&&!$('#bv').classList.contains('hidden'))renderBrowse();else if(!cur&&!$('#shelf').classList.contains('hidden'))renderShelf()}
@@ -8116,6 +8122,7 @@ async function shareOnce(b,code,S){
     await F.setDoc(shRef(code),{m:u,n,upd:F.serverTimestamp(),...(guest?{}:{title:b.title||'Untitled'})},{merge:true});
     Object.keys(u).forEach(k=>{if(upd[k]===u[k])delete upd[k]});S.n=n;last=Date.now();shareProg(b);
     try{await idbSet('share:'+code+':'+ACC.user.uid,S.h)}catch(e){}};
+  if(guest&&push.includes('meta'))push.splice(push.indexOf('meta'),1); // the cover and name are only the owner's (the rules say so too)
   S.prog={done:0,total:push.length};shareProg(b);
   try{
   // the cover first, then the pages: several per write, 4 writes at a time; the link's list every 1.5 s
@@ -8234,7 +8241,7 @@ async function startViewer(code){
   if(!d||!d.on){viewGone();return}
   S.man={...(d.m||{})};S.n=d.n||0;S.edit=!!d.edit;S.h={};
   const meta=S.man.meta?await shPull(code,'meta'):null;
-  const b=ens({...((meta&&meta.r)||{title:d.title,o:d.o}),id:'view-'+code,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
+  const b=ens({title:d.title,o:d.o,color:BC[0],...(meta?metaIn(meta.r):{}),id:'view-'+code,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
   ['lock','cs','share','cat','tags'].forEach(f=>delete b[f]);b._view=1;b._share=code;b._title=d.title;
   if(meta)S.h.meta=S.man.meta.h;
   viewSize(b,S.n);showBrowse(b);viewInfo(d);
@@ -8277,7 +8284,7 @@ function viewKick(b){ // load what's missing or changed, 8 at a time, the pages 
       try{x=await shPull(VIEWC,k)}catch(e){x=undefined}VQ.busy.delete(k);
       if(!x||!S.man[k]||S.man[k].h!==h){if(x===undefined)await sleep(1200);continue} // changing right now: again in a moment
       const again=S.h[k]!==undefined;S.h[k]=h;
-      if(k==='meta'){for(const f in x.r)if(!['id','lock','cs','share','cat','tags'].includes(f))b[f]=x.r[f];$('#btitle').value=b.title||'';docTitle()}
+      if(k==='meta'){Object.assign(b,metaIn(x.r));$('#btitle').value=b.title||'';docTitle()}
       else{const i=+k.slice(2);shApplyPage(b,i,x.r);pendDone('p:'+b.id+':'+i)}
       bvSoon();if(again&&!VQ.first){clearTimeout(VQ.chT);VQ.ch++;VQ.chT=setTimeout(()=>{toast(VQ.ch===1?'A page just changed':VQ.ch+' pages just changed');VQ.ch=0},600)}
     }}finally{VQ.run--}};
@@ -8308,7 +8315,7 @@ async function openShared(code){
   if(!ACC.pro){const v=await shareProDlg(d.title);if(v==='look')goTo(view);else if(v==='pro')upsell('Editing notebooks that others share with you is part of Pro. Looking at them is free.');return}
   toast('Opening “'+(d.title||'Untitled')+'”…');
   const S=shState(code);S.man={...(d.m||{})};S.n=S.n0=d.n||0;S.edit=true;S.h={};
-  const meta=await shPull(code,'meta'),b=ens({...((meta&&meta.r)||{title:d.title,o:d.o}),id:'share-'+code,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
+  const meta=await shPull(code,'meta'),b=ens({title:d.title,o:d.o,color:BC[0],...(meta?metaIn(meta.r):{}),id:'share-'+code,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
   b._share=code;b._guest=1;b._edit=true;b._title=d.title;if(meta)S.h.meta=S.man.meta.h;
   for(let i=0;i<S.n;i++){const x=await shPull(code,'p~'+i);if(x){shApplyPage(b,i,x.r);S.h['p~'+i]=S.man['p~'+i].h}else b.pages[i]=b.pages[i]??null}
   if(!b.pages.length)b.pages=[null];
@@ -8475,7 +8482,7 @@ function teamDraw(){
 }
 async function teamRemove(b,uid,name){
   if(!await askYes('Take '+name+' out?','They keep their own copy of “'+(b.title||'Untitled')+'”, but changes stop coming to them – and theirs to you.','Take out'))return;
-  try{await ACC.F.updateDoc(shRef(b.share.code),{['mem.'+uid]:ACC.F.deleteField()});toast(name+' isn’t in this notebook any more.')}catch(e){toast('Couldn’t do it. Check your connection.')}
+  try{await ACC.F.updateDoc(shRef(b.share.code),{['mem.'+uid]:ACC.F.deleteField(),['out.'+uid]:true});toast(name+' isn’t in this notebook any more.')}catch(e){toast('Couldn’t do it. Check your connection.')}
 }
 async function teamLeave(b){
   const t=b.title||'Untitled';
@@ -8581,7 +8588,7 @@ async function teamFetch(code){
   const id='team-'+code;let b=data.find(x=>String(x.id)===id);
   if(!b){
     const meta=await shPull(code,'meta');
-    b=ens({...((meta&&meta.r)||{title:d.title,o:d.o}),id,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
+    b=ens({title:d.title,o:d.o,color:BC[0],...(meta?metaIn(meta.r):{}),id,pages:[],objs:[],pv:[],bg:[],ps:[],lay:[]});
     if(meta)S.h.meta=S.man.meta.h;for(let i=0;i<Math.max(1,S.n);i++)b.pages[i]=null;
     b.u=Date.now();catNew(b);data.push(b);
     const pd=new Set([...Array(S.n).keys()].filter(i=>S.man['p~'+i]));if(pd.size)PEND.set(String(b.id),pd);

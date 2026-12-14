@@ -1,7 +1,10 @@
 // Social posts (1080×1080): the landing's notebook, open on a subject, with a headline and the Foliet logo.
 // Run from the project folder: node brand/make-posts.js /some/folder  (writes NN-name@2x.png, 2160×2160; resize to 1080×1080)
+// Vertical (TikTok, Instagram Stories / Reels, 1080×1920): node brand/make-posts.js /some/folder vertical (2160×3840; resize).
+//   Everything stays in the safe area: nothing in the top ~250 px (the app's bar, the profile) or the bottom ~380 px (the
+//   caption, the reply box), and the notebook keeps clear of TikTok's buttons on the right.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const SITE=path.join(__dirname,'..'),OUT=process.argv[2];
+const SITE=path.join(__dirname,'..'),OUT=process.argv[2],VERT=process.argv[3]==='vertical',H=VERT?1920:1080;
 const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json'};
 const srv=require('http').createServer((q,res)=>{let u=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=path.join(SITE,u);if(u.endsWith('/'))f=path.join(f,'index.html');if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});return res.end(fs.readFileSync(f))}res.writeHead(404);res.end()}).listen(5305,'127.0.0.1');
 const star=w=>`<svg class="hstk" viewBox="0 0 100 100" style="${w}"><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" fill="#ffd23f" stroke="#e0a800" stroke-width="5" stroke-linejoin="round"/></svg>`;
@@ -53,7 +56,7 @@ const POSTS=[
  ['09-sketches',{m:'Sketches'},'#e8eeec','Draw a little <em>every day</em>.'],
 ];
 (async()=>{
-  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1080,height:1080},deviceScaleFactor:2});
+  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1080,height:H},deviceScaleFactor:2});
   await ctx.addInitScript(()=>{try{localStorage.setItem('sb-set',JSON.stringify({theme:'light'}))}catch(e){}});
   const p=await ctx.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
   await p.goto('http://127.0.0.1:5305/');await p.waitForSelector('#hb');
@@ -66,7 +69,7 @@ const POSTS=[
     await p.waitForTimeout(150);
   }
   console.log('spreads found:',Object.keys(got).join(', '));
-  await p.evaluate(()=>{const last=setTimeout(()=>{},0);for(let i=0;i<=last+50;i++){clearTimeout(i);clearInterval(i)}window.setTimeout=()=>0;window.setInterval=()=>0;
+  await p.evaluate(VERT=>{const last=setTimeout(()=>{},0);for(let i=0;i<=last+50;i++){clearTimeout(i);clearInterval(i)}window.setTimeout=()=>0;window.setInterval=()=>0;
     const st=document.querySelector('.stage');const x=document.createElement('div');x.id='post';
     x.innerHTML='<h1 class="ph1"></h1><div class="pnb"></div><div class="pft"><div class="plg"><img src="app/favicon.svg" alt=""><b>Foliet</b><span>Sketchbook</span></div><div class="ptry">Free in your browser · phone · tablet · laptop</div></div>';
     document.body.append(x);x.querySelector('.pnb').append(st);document.getElementById('hb').className='hb';
@@ -83,13 +86,22 @@ const POSTS=[
       #post .pft{display:flex;align-items:center;justify-content:space-between;padding:0 72px 64px}
       #post .plg{display:flex;align-items:center;gap:10px;line-height:1}#post .plg img{width:58px;height:58px;margin:0 -6px 0 -8px}
       #post .plg b{font-size:40px;font-weight:800;letter-spacing:-.03em}#post .plg span{font-size:22px;font-weight:600;color:#23407a;margin-top:10px}
-      #post .ptry{font-size:20px;font-weight:600;color:#3d4a5a;background:rgba(255,255,255,.7);border:1px solid rgba(35,64,122,.15);padding:10px 18px;border-radius:999px}`;
-    document.head.append(css);});
+      #post .ptry{font-size:20px;font-weight:600;color:#3d4a5a;background:rgba(255,255,255,.7);border:1px solid rgba(35,64,122,.15);padding:10px 18px;border-radius:999px}`
+      +(VERT?`
+      #post{height:1920px;background:radial-gradient(70% 40% at 50% 52%,rgba(255,255,255,.8),rgba(255,255,255,0) 70%),radial-gradient(circle at 1px 1px,rgba(35,64,122,.12) 1.3px,transparent 1.6px) 0 0/28px 28px,var(--pbg)}
+      #post .ph1{padding:300px 90px 0;font-size:88px;line-height:1.05}#post .ph1 em{white-space:nowrap}
+      #post .ph1::after{content:"Draw, write, add photos and mark up PDFs.";display:block;margin-top:30px;font-size:34px;font-weight:600;letter-spacing:-.01em;color:#3d4a5a}
+      #post .pnb{padding-right:20px}
+      #post .stage{--pw:444px}
+      #post .pft{flex-direction:column;justify-content:center;gap:26px;padding:0 96px 400px}
+      #post .plg img{width:74px;height:74px}#post .plg b{font-size:54px}#post .plg span{font-size:28px;margin-top:14px}
+      #post .ptry{font-size:26px;padding:12px 24px}`:'');
+    document.head.append(css);},VERT);
   for(const [f,sp,bg,h] of POSTS){
     const pg=sp.k?NEW[sp.k]:got[sp.m];if(!pg){console.log('missing',f);continue}
     await p.evaluate(([pg,bg,h])=>{const post=document.getElementById('post');post.style.setProperty('--pbg',bg);post.querySelector('.ph1').innerHTML=h;
       const hb=document.getElementById('hb');hb.querySelector('.hb-l').innerHTML=pg[0];hb.querySelector('.hb-r').innerHTML=pg[1]},[pg,bg,h]);
-    await p.waitForTimeout(400);await p.screenshot({path:path.join(OUT,f+'@2x.png'),clip:{x:0,y:0,width:1080,height:1080}});console.log('made',f);
+    await p.waitForTimeout(400);await p.screenshot({path:path.join(OUT,f+'@2x.png'),clip:{x:0,y:0,width:1080,height:H}});console.log('made',f);
   }
   await b.close();srv.close();
 })().catch(e=>{console.error(e);process.exit(1)});

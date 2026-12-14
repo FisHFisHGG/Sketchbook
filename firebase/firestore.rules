@@ -407,7 +407,8 @@ service cloud.firestore {
         && d.mem.diff(r.mem).affectedKeys().hasOnly([request.auth.uid])
         && d.mem[request.auth.uid] is string && d.mem[request.auth.uid].size() <= 80
         && r.mem.size() < 10
-        && inv.code == code && (inv.to == '' || inv.to == request.auth.uid);
+        && inv.code == code && (inv.to == request.auth.uid
+          || (inv.to == '' && !(request.auth.uid in r.get('out', {})))); // someone taken out can't come back with the link (Update 35)
     }
     // leave: take only yourself out
     function teamLeave() {
@@ -430,25 +431,32 @@ service cloud.firestore {
       allow update: if signedIn() && resource.data.on == true && (
           // the owner: anything but who owns it and whether it's a shared notebook; people can only be taken out, never added
           (resource.data.owner == request.auth.uid && request.resource.data.owner == resource.data.owner
-            && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd', 'team', 'by', 'mem', 'lk', 'j'])
+            && request.resource.data.keys().hasOnly(['owner', 'slug', 'title', 'o', 'n', 'edit', 'on', 'm', 'at', 'upd', 'team', 'by', 'mem', 'lk', 'j', 'out'])
             && request.resource.data.get('team', false) == resource.data.get('team', false)
             && (!shTeam(resource.data) || (request.resource.data.edit == false
               && request.resource.data.mem.keys().hasOnly(resource.data.mem.keys())
               && request.resource.data.get('j', '') == resource.data.get('j', ''))))
           // someone allowed to change it: the pages and the list of pages (n = how many)
+          // (Update 35: they add or change pages in the list – never the cover's entry, never take a page out of it)
           || (((!shTeam(resource.data) && resource.data.edit == true) || shMem(resource.data)) && isPro()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'n', 'upd'])
-            && request.resource.data.n is int && request.resource.data.n <= 2000)
+            && request.resource.data.n is int && request.resource.data.n <= 2000
+            && request.resource.data.m is map && request.resource.data.m.keys().hasAll(resource.data.m.keys())
+            && !('meta' in request.resource.data.m.diff(resource.data.m).affectedKeys()))
           || teamJoin(code)
           || teamLeave());
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      // records: 'meta' (the cover and name – only the owner writes it: Update 35, before someone editing could send a
+      // “cover” that emptied the owner's notebook) and the pages 'p~N', each in chunks (~~1, ~~2…)
       match /r/{rec} {
         allow get: if shOpen(get(/databases/$(database)/documents/shares/$(code)).data);
-        allow create, update: if shareEditable(code)
+        allow create, update: if shareEditable(code) && rec.matches('^(meta|p~[0-9]{1,4})(~~[0-9]{1,3})?$')
+          && (rec.matches('^p~.*') || shareOwner(code))
           && request.resource.data.keys().hasOnly(['h', 'n', 'i', 'd'])
           && request.resource.data.d is string && request.resource.data.d.size() <= 400000;
-        // the owner can remove the pages of a link that was stopped (Stop sharing switches it off first, so it stops at once)
-        allow delete: if shareOwner(code) || shareEditable(code);
+        // the owner can remove the pages of a link that was stopped (Stop sharing switches it off first, so it stops at once);
+        // someone editing only the extra chunks of a page that got smaller
+        allow delete: if shareOwner(code) || (shareEditable(code) && rec.matches('^p~[0-9]{1,4}~~[0-9]{1,3}$'));
       }
     }
 
@@ -471,9 +479,10 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.fu == request.auth.uid || resource.data.to == request.auth.uid);
     }
     // email → account, for invitations by email: each account writes only its own (the hash of its own email), and p only
-    // with Pro; anyone signed in can look up one email (not list them)
+    // with Pro; only Pro accounts (the ones who can invite) look up one email, not list them (Update 35: before, any account
+    // could check whether an email has a Foliet account)
     match /dir/{h} {
-      allow get: if signedIn();
+      allow get: if isPro() || (signedIn() && resource.data.u == request.auth.uid);
       allow create, update: if signedIn() && request.auth.token.get('email', '') != ''
         && h == hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
         && request.resource.data.keys().hasOnly(['u', 'p', 'at'])
@@ -489,6 +498,8 @@ service cloud.firestore {
 
     function profileOk(d) {
       return d.email == request.auth.token.get('email', '') && d.seen == request.time
+        && (!('name' in d) || (d.name is string && d.name.size() <= 100))
+        && (!('via' in d) || (d.via is string && d.via.size() <= 40))
         && (!('os' in d) || (d.os is string && d.os.size() <= 20))
         && (!('lang' in d) || (d.lang is string && d.lang.size() <= 20))
         && (!('app' in d) || d.app is bool);
@@ -516,10 +527,52 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
     }
 
+    // a payment page (customers/{uid}/checkout_sessions): Pro monthly or yearly at the price IDs from config/public; a free
+    // trial only of 7 days for someone invited by a friend (refs, not paid yet) or of exactly the days of their card offer
+    // (offers, within 24 hours); a Stripe promotion code only the welcome offer's (Pro yearly, a new account) or the one of
+    // the discount code saved on the account (disc → codes/{code}.sp, for this plan). Store items (mode 'payment') aren't for sale yet.
+    function validCheckout(uid) {
+      let d = request.resource.data;
+      let pay = get(/databases/$(database)/documents/config/public).data.get('pay', {});
+      return d.keys().hasOnly(['price', 'mode', 'success_url', 'cancel_url', 'trial_period_days', 'promotion_code', 'allow_promotion_codes'])
+        && pay.get('on', false) == true && d.mode == 'subscription'
+        && d.price is string && d.price != '' && (d.price == pay.get('month', '') || d.price == pay.get('year', ''))
+        && d.success_url is string && d.success_url.size() <= 2000
+        && d.cancel_url is string && d.cancel_url.size() <= 2000
+        && (!('allow_promotion_codes' in d) || d.allow_promotion_codes == true)
+        && (!('trial_period_days' in d) || checkoutTrial(uid, d.trial_period_days))
+        && (!('promotion_code' in d) || checkoutPromo(uid, d, pay));
+    }
+    function checkoutTrial(uid, t) {
+      let rp = /databases/$(database)/documents/refs/$(uid);
+      let op = /databases/$(database)/documents/offers/$(uid);
+      return t is int && ((t == 7 && exists(rp) && get(rp).data.get('paid', false) != true)
+        || (exists(op) && get(op).data.days == t && get(op).data.at + duration.value(25, 'h') > request.time));
+    }
+    function checkoutPromo(uid, d, pay) {
+      let intro = get(/databases/$(database)/documents/config/public).data.get('intro', {});
+      let pp = /databases/$(database)/documents/profiles/$(uid);
+      let dp = /databases/$(database)/documents/disc/$(uid);
+      return d.promotion_code is string && d.promotion_code != '' && (
+        (intro.get('on', true) == true && d.promotion_code == intro.get('promo', '') && d.price == pay.get('year', '')
+          && exists(pp) && get(pp).data.created + duration.value(40, 'd') > request.time)
+        || (exists(dp) && discPlan(get(dp).data, d.price, pay)
+          && d.promotion_code == get(/databases/$(database)/documents/codes/$(get(dp).data.code)).data.get('sp', '')));
+    }
+    function discPlan(x, price, pay) {
+      return x.get('for', '') in ['pro', 'all'] || (x.get('for', '') == 'pro-m' && price == pay.get('month', ''))
+        || (x.get('for', '') == 'pro-y' && price == pay.get('year', ''));
+    }
+
     // Stripe extension data (the extension writes with admin rights; these rules are for the app)
     match /customers/{uid} {
       allow read: if owner(uid) || isAdmin();
-      match /checkout_sessions/{id} { allow read, create: if owner(uid); }
+      // a payment page: only what the app itself asks for (Security, Update 35) – the Stripe extension does whatever this
+      // document says, so without these checks anyone could ask for 2 free years, someone else's discount or another price
+      match /checkout_sessions/{id} {
+        allow read: if owner(uid);
+        allow create: if owner(uid) && validCheckout(uid);
+      }
       match /subscriptions/{id} { allow read: if owner(uid) || isAdmin(); }
       match /payments/{id} { allow read: if owner(uid) || isAdmin(); }
     }
