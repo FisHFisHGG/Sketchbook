@@ -157,7 +157,10 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
    (no blur filter – kept light for tablets), and the gutter: the pages curve down into the spine */
 #sp::before{content:"";position:absolute;left:1%;right:-4%;top:9%;bottom:-12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 62%,transparent) 25%,color-mix(in srgb,var(--sh) 24%,transparent) 66%,transparent);z-index:-1;pointer-events:none;transition:left .5s ease}
 #sp.shut::before{left:48%;right:-6%} /* closed: only under the cover (the left half is empty) */
-#sp::after{content:"";position:absolute;top:0;bottom:0;left:40%;width:20%;pointer-events:none;z-index:3;background:linear-gradient(90deg,transparent,rgba(40,32,18,.035) 28%,rgba(40,32,18,.12) 44%,rgba(40,32,18,.2) 49.4%,rgba(40,32,18,.05) 50.2%,rgba(40,32,18,.1) 51.5%,rgba(40,32,18,.035) 70%,transparent)}
+#bkbody{position:absolute;pointer-events:none}#sp.gl::before{display:none} /* the graphics card draws the sheets, boards and shadow (glbDraw) */
+#sp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:10px;
+  background:linear-gradient(90deg,transparent 40%,rgba(40,32,18,.035) 45.6%,rgba(40,32,18,.12) 48.8%,rgba(40,32,18,.2) 49.88%,rgba(40,32,18,.05) 50.04%,rgba(40,32,18,.1) 50.3%,rgba(40,32,18,.035) 54%,transparent 60%),
+    linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%,transparent 62%,rgba(60,48,28,.06))} /* the gutter, and the light from above */
 #sp.shut::after{display:none}
 #sp{position:relative;perspective:1800px;display:grid;grid-template-columns:1fr 1fr;width:min(100cqw - 36px,(100cqh - 28px)*var(--spr,1.5));aspect-ratio:var(--sar,3/2);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sp.in{animation:enter .5s cubic-bezier(.2,.7,.2,1)}
@@ -871,18 +874,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #dockrow{justify-content:center;position:relative}
 /* Update 36 (asked by the owner, like a drawer): the tab above the tools slides them away into the bottom edge – the page
    gets their room – and brings them back (dockHide(), remembered in sb-opt as ENV.dh) */
-/* the tab takes no room of its own: it sits on top of the tools (so the page and the menus stay where they were) */
-.dgrab{position:absolute;left:50%;bottom:calc(100% - 1px);translate:-50% 0;z-index:1;display:grid;place-items:center;flex:none;width:56px;min-width:0;height:17px;min-height:0;margin:0;padding:0;border:1px solid var(--fbl);border-bottom:0;border-radius:13px 13px 0 0;background:var(--fb);color:var(--ink);box-shadow:none;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-/* while the text bar, the selection bar or an object's buttons sit above the tools, the tab steps aside */
+/* the small bar takes no room of its own: it sits on top of the tools (so the page and the menus stay where they were);
+   tap it or pull it down, and the tools slide away; tap it or pull it up, and they come back (Update 37: a small bar, like a drawer's) */
+.dgrab{position:absolute;left:50%;bottom:calc(100% - 3px);translate:-50% 0;z-index:1;display:grid;place-items:center;flex:none;width:68px;min-width:0;height:18px;min-height:0;margin:0;padding:0;border:0;border-radius:9px;background:none;box-shadow:none;cursor:grab;touch-action:none}
+.dgrab::before{content:"";width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 32%,transparent);box-shadow:0 1px 0 color-mix(in srgb,var(--bar) 70%,transparent);transition:background .2s,width .2s}
+.dgrab:hover::before,.dgrab:focus-visible::before{background:color-mix(in srgb,var(--ink) 58%,transparent);width:48px}
+.dgrab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* while the text bar, the selection bar or an object's buttons sit above the tools, the bar steps aside */
 #ed .bar.bot.ed:has(>#tbar:not(.hidden)) .dgrab,#ed .bar.bot.ed:has(>#sbar:not(.hidden)) .dgrab,#ed.vm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab,#ed.tm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab{visibility:hidden}
-.dgrab .ic{width:17px;height:17px;opacity:.7;transition:transform .26s ease}
-.dgrab:hover .ic,.dgrab:focus-visible .ic{opacity:1}
 #dock{transition:transform .28s cubic-bezier(.3,.7,.2,1),opacity .2s ease,visibility 0s}
 #ed.dh #dock{position:absolute;left:50%;bottom:0;translate:-50% 0;transform:translateY(150%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .26s ease,opacity .2s ease,visibility 0s .26s}
-#ed.dh #dockrow #dgrab{position:relative;left:auto;bottom:auto;translate:none;visibility:visible;width:64px;height:24px;margin:0;border-bottom:1px solid var(--fbl);border-radius:14px;box-shadow:0 8px 20px -10px var(--sh)}
-#ed.dh .dgrab .ic{transform:rotate(180deg)}
-@media (pointer:coarse){.dgrab{width:64px;height:20px}#ed.dh .dgrab{width:72px;height:28px}}
-@media (prefers-reduced-motion:reduce){#dock,.dgrab .ic{transition:none}}
+#ed.dh #dockrow #dgrab{position:relative;left:auto;bottom:auto;translate:none;visibility:visible;width:76px;height:26px;margin:0;border:1px solid var(--fbl);border-radius:14px;background:var(--fb);box-shadow:0 8px 20px -10px var(--sh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (pointer:coarse){.dgrab{width:76px;height:22px}#ed.dh #dockrow #dgrab{width:84px;height:30px}}
+@media (prefers-reduced-motion:reduce){#dock,.dgrab::before{transition:none}}
 .dock{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--fb);border:1px solid var(--fbl);box-shadow:0 14px 36px -14px var(--sh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-width:100%}
 #ed .dock #tools{flex:none;overflow:visible;gap:2px;min-width:0}
 .dock .ib.i,.ed .dock .ib.i{position:relative;width:46px;height:46px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none}
@@ -1012,7 +1016,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </div>
   <div id="main"><button class="ib" id="zrs" title="Reset zoom">100%</button><div class="paper" id="paper"><div id="pbg" class="pt-blank"></div><img id="bgimg" alt=""><canvas id="cv" width="900" height="1200"></canvas><div id="marq" class="hidden"></div><div id="ol"></div></div></div>
   <div class="bar bot ed">
-    <div class="row" id="dockrow"><button class="dgrab" id="dgrab" type="button" aria-label="Hide the tools" title="Hide the tools" aria-expanded="true" aria-controls="dock"><svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button><div class="dock" id="dock"><div class="grp" id="tools">
+    <div class="row" id="dockrow"><button class="dgrab" id="dgrab" type="button" aria-label="Hide the tools" title="Hide the tools" aria-expanded="true" aria-controls="dock"></button><div class="dock" id="dock"><div class="grp" id="tools">
       <button class="ib i" data-t="pen" data-g="draw" aria-pressed="true" aria-label="Draw: Pen" title="Draw: pen, pencil, brush, marker"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l5 6-3 8h-4L7 9z"/><circle cx="12" cy="12" r="1.2"/><path d="M12 17v4"/></svg><i class="cdot" aria-hidden="true"></i></button>
       <button class="ib i" data-t="hl" aria-pressed="false" aria-label="Highlighter" title="Highlighter"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4l6 6-7 7H7v-6z"/><path d="M4 21h9" stroke-width="3.2" opacity=".45"/></svg><i class="cdot" aria-hidden="true"></i></button>
       <button class="ib i" data-t="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser"><svg class="ic" viewBox="0 0 24 24"><path d="M20 20H9L4 15a2 2 0 010-2.8l8-8a2 2 0 012.8 0l5 5a2 2 0 010 2.8L13 20"/><path d="M8 11l6 6"/></svg></button>
@@ -1661,12 +1665,105 @@ function stackSh(side,n,P,w){
   out.push(side*X.toFixed(1)+'px '+Y.toFixed(1)+'px 0 '+bc,'0 '+Y.toFixed(1)+'px 0 '+bc,side*(X+1.5).toFixed(1)+'px '+(Y+1.5).toFixed(1)+'px 0 '+bd,'0 '+(Y+1.5).toFixed(1)+'px 0 '+bd);
   return out;
 }
-const edgeW=(w,P)=>{const st=Math.max(2,Math.round(w*.005)),E=Math.max(3*st,Math.min(8*st,thick(w,P).pt)),bw=Math.max(3,Math.round(st*1.5));return {x:E+bw+1.5,b:E*.42+bw+4.5}}; // how far the edges reach out and down (for fitting the book)
+const edgeW=(w,P)=>{if(GLB.ok){const g=glbGeo(w),E=(glbSheets(P)+1.25)*g.s;return {x:E+g.bw+2,b:E*.3+g.bw*1.15+2}}
+  const st=Math.max(2,Math.round(w*.005)),E=Math.max(3*st,Math.min(8*st,thick(w,P).pt)),bw=Math.max(3,Math.round(st*1.5));return {x:E+bw+1.5,b:E*.42+bw+4.5}}; // how far the edges reach out and down (for fitting the book)
 function setEdges(el,side,s){
-  const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2);
+  const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2),n=side===1?(s<0?P:Math.max(0,P-(2*s+2))):Math.max(0,2*s);
+  if(glbInit()){ // drawn by the graphics card (below): the page itself casts no CSS shadow
+    GLB[side===1?'R':'L']=side===1?{m:s<0?2:1,n}:{m:s<0?0:1,n};el.style.boxShadow='none';glbSoon();return}
   if(side===-1&&s<0)return;
-  const sh=s<0?edgeSh(side,[[T.tc,cc],[T.pt,'p']]):stackSh(side,side===1?Math.max(0,P-(2*s+2)):Math.max(0,2*s),P,$('#sp').offsetWidth||600);
+  const sh=s<0?edgeSh(side,[[T.tc,cc],[T.pt,'p']]):stackSh(side,n,P,$('#sp').offsetWidth||600);
   el.style.boxShadow=sh.concat(['0 20px 36px -12px var(--sh)']).join(',');
+}
+/* The open book's body, drawn by the graphics card (Update 37, asked by the owner: “the best-looking notebooks”, after
+   photos of another app): a small program in GLSL (the graphics card's own language, through WebGL) draws, under the
+   pages, the sheets of the notebook – each one a little further out and lower, with a little air and a soft shadow between
+   them, the bottom ones in the shade –, the cover boards in the notebook's colour with their thickness, and the soft shadow
+   the book casts on the desk with the light coming from above. Every pixel is worked out exactly (soft shadows without blur
+   filters, sharp on any screen); it's drawn again only when something changes (a page turn, the size, the theme). The
+   pages themselves stay HTML. Without WebGL the edges stay box-shadows (stackSh()). Data: GLB.L / GLB.R = {m: 0 none,
+   1 open, 2 closed (the cover on top), n: pages on that side}. */
+const GLB_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const GLB_FS=`precision highp float;
+uniform vec2 uRes,uOff,uL,uRt;uniform float uDpr,uW,uH,uS,uR,uBw,uE,uEL,uER;uniform vec3 uBoard,uBoardD,uPaper;uniform vec4 uSh;
+float box(vec2 p,vec2 a,vec2 b,vec4 r){ // signed distance to a box; corner radii r = top-left, top-right, bottom-right, bottom-left (y goes down)
+  vec2 c=(a+b)*.5,h=(b-a)*.5;p-=c;float k=p.x<0.?(p.y<0.?r.x:r.w):(p.y<0.?r.y:r.z);
+  vec2 q=abs(p)-h+k;return min(max(q.x,q.y),0.)+length(max(q,0.))-k;}
+float sheet(vec2 p,float sd,float o){ // a sheet of one side, o px out from the open page: it fans out from the spine, a little lower too
+  float dy=o*.3;
+  if(sd>0.)return box(p,vec2(uW*.5,dy),vec2(uW+o,uH+dy),vec4(0.,uR,uR,0.));
+  return box(p,vec2(-o,dy),vec2(uW*.5,uH+dy),vec4(uR,0.,0.,uR));}
+float board(vec2 p,float sd,float m){ // the cover board under one side (m: 2 = a closed book, only its back cover): just past that side's sheets
+  float x=(sd>0.?uER:uEL)+uBw,y0=m>1.5?uS*.6:3.,y1=uH+uE*.3+uBw*1.15,rb=uR+4.;
+  if(sd>0.)return box(p,vec2(uW*.5-(m>1.5?1.:0.),y0),vec2(uW+x,y1),vec4(m>1.5?3.:0.,rb,rb,m>1.5?3.:0.));
+  return box(p,vec2(-x,y0),vec2(uW*.5,y1),vec4(rb,0.,0.,rb));}
+vec4 over(vec4 top,vec4 bot){return top+bot*(1.-top.a);}
+float cov(float d){return clamp(.5-d*uDpr,0.,1.);}
+vec4 side(vec2 p,float sd,vec2 st){
+  float m=st.x,n=st.y;vec4 acc=vec4(0.);if(m<.5)return acc;
+  float closed=step(1.5,m),o0=closed*uS*1.25; // a closed book: the cover's own thickness first
+  // the cover board, its edge a little darker (its thickness), a contact shadow where the sheets lie on it
+  float db=board(p,sd,m);float last=n>0.?sheet(p,sd,o0+n*uS):(closed>.5?sheet(p,sd,o0):sheet(p,sd,0.));
+  vec3 bc=mix(uBoardD,uBoard,smoothstep(0.,2.6,-db));
+  bc*=1.-.42*exp(-max(last,0.)/(uS*.55)); // the stack's shadow on the board
+  bc*=1.+.06*(1.-smoothstep(0.,uH*.5,p.y)); // light from above
+  float c=cov(db);acc=over(vec4(bc*c,c),acc);
+  // the sheets, the lowest first; the one above throws a soft shadow just past its edge: a little air between them
+  for(int i=8;i>=1;i--){float k=float(i);if(k>n)continue;
+    float o=o0+k*uS,d=sheet(p,sd,o),da=sheet(p,sd,o-uS);
+    vec3 pc=uPaper*(1.-.016*k);
+    pc*=1.-.30*exp(-max(da,0.)/(uS*.34));
+    pc*=1.-.07*smoothstep(-1.3,0.,d); // the paper's own edge
+    pc*=1.-.025*step(uH,p.y); // the bottom edges get a little less light than the sides
+    float cc=cov(d);acc=over(vec4(pc*cc,cc),acc);}
+  if(closed>.5){float d=sheet(p,sd,o0),da=sheet(p,sd,0.);vec3 tc=uBoardD*(1.-.25*exp(-max(da,0.)/(uS*.4)));float cc=cov(d);acc=over(vec4(tc*cc,cc),acc);}
+  float dp=sheet(p,sd,0.);float cp=cov(dp);acc=over(vec4(uPaper*cp,cp),acc); // under the page (the page itself is HTML)
+  return acc;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr-uOff;
+  float sd=p.x<uW*.5?-1.:1.;vec2 st=sd>0.?uRt:uL;
+  vec4 col=side(p,sd,st);
+  // the shadow on the desk: light from above, a little to the left – soft and wide, darker close to the book
+  float dl=uL.x>.5?board(p-vec2(uW*.008,uH*.04),-1.,uL.x):1e4,dr=uRt.x>.5?board(p-vec2(uW*.008,uH*.04),1.,uRt.x):1e4;
+  float ds=min(dl,dr),a=uSh.a*(1.-smoothstep(-uH*.02,uH*.08,ds))*.85;
+  float dc=min(uL.x>.5?board(p,-1.,uL.x):1e4,uRt.x>.5?board(p,1.,uRt.x):1e4);a=max(a,uSh.a*.55*(1.-smoothstep(0.,7.,dc)));
+  gl_FragColor=over(col,vec4(uSh.rgb*a,a));}`;
+const GLB={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0};
+function glbInit(){
+  if(GLB.ok!==null)return GLB.ok;GLB.ok=false;
+  try{
+    if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the box-shadow edges)
+    const cv=document.createElement('canvas');cv.id='bkbody';cv.setAttribute('aria-hidden','true');
+    const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return false;
+    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,GLB_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLB_FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    'uRes uOff uL uRt uDpr uW uH uS uR uBw uE uEL uER uBoard uBoardD uPaper uSh'.split(' ').forEach(n=>GLB.u[n]=gl.getUniformLocation(pr,n));
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;cv.remove();$('#sp').classList.remove('gl');if(cur&&!$('#bv').classList.contains('hidden'))renderBrowse()}); // the graphics card was reset: back to the CSS edges
+    GLB.gl=gl;GLB.cv=cv;GLB.ok=true;$('#sp').classList.add('gl');
+  }catch(e){console.warn('book body',e);GLB.ok=false}
+  return GLB.ok;
+}
+const rgb3=c=>{const m=String(c).match(/^#([0-9a-f]{6})$/i);if(m){const v=parseInt(m[1],16);return [(v>>16)/255,(v>>8&255)/255,(v&255)/255]}
+  const q=String(c).match(/[\d.]+/g)||[0,0,0];return [q[0]/255,q[1]/255,q[2]/255,q[3]==null?1:+q[3]]};
+function glbGeo(W){const s=Math.max(3,Math.min(8,W*.0068)),bw=Math.max(4,Math.round(s*1.35));return {s,bw,E:8.25*s}}
+const glbSheets=n=>n?Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(n)*.6))):0; // sheets shown for n pages on a side
+function glbSoon(){if(!GLB.raf)GLB.raf=requestAnimationFrame(glbDraw)}
+function glbDraw(){
+  GLB.raf=0;if(!GLB.ok||!cur)return;const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight;if(W<40||H<40)return;
+  const cv=GLB.cv,gl=GLB.gl,u=GLB.u;if(cv.parentNode!==sp)sp.prepend(cv);
+  const g=glbGeo(W),mL=glbSheets(GLB.L.n),mR=glbSheets(GLB.R.n),EL=mL*g.s,ER=(mR+(GLB.R.m===2?1.25:0))*g.s,E=Math.max(EL,ER),mx=Math.ceil(g.E+g.bw+W*.03+4),mt=Math.ceil(H*.07),mb=Math.ceil(H*.17),cw=W+2*mx,ch=H+mt+mb;
+  let dpr=Math.min(2,devicePixelRatio||1)*(GLB.zk||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
+  const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  cv.style.cssText='left:'+(-mx)+'px;top:'+(-mt)+'px;width:'+cw+'px;height:'+ch+'px';
+  const sh=rgb3(getComputedStyle($('#bv')).getPropertyValue('--sh').trim()||'rgba(20,30,35,.34)'),bc=rgb3(boardCol(cur,0)),bd=rgb3(boardCol(cur,.3)),pp=rgb3(PAPER).map(v=>v*.985);
+  gl.viewport(0,0,pw,ph);gl.uniform2f(u.uRes,pw,ph);gl.uniform2f(u.uOff,mx,mt);gl.uniform1f(u.uDpr,pw/cw);gl.uniform1f(u.uW,W);gl.uniform1f(u.uH,H);
+  gl.uniform1f(u.uS,g.s);gl.uniform1f(u.uR,10);gl.uniform1f(u.uBw,g.bw);gl.uniform1f(u.uE,E);gl.uniform1f(u.uEL,EL);gl.uniform1f(u.uER,ER);
+  gl.uniform2f(u.uL,GLB.L.m,mL);gl.uniform2f(u.uRt,GLB.R.m,mR);
+  gl.uniform3f(u.uBoard,bc[0],bc[1],bc[2]);gl.uniform3f(u.uBoardD,bd[0],bd[1],bd[2]);gl.uniform3f(u.uPaper,pp[0],pp[1],pp[2]);gl.uniform4f(u.uSh,sh[0],sh[1],sh[2],Math.min(.75,(sh[3]??.34)*1.25));
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function renderBrowse(){
   fitSp();renderDecks();applyZoom();
@@ -1806,11 +1903,12 @@ let zs=0;
 function resetZoom(){if(!zs)return;zs=0;$('#bzoom').setAttribute('aria-pressed',false);const t=$('#tilt');t.style.transition='none';applyZoom();t.offsetWidth;t.style.transition=''}
 function applyZoom(){
   const t=$('#tilt'),m=$('#bmain'),sp=$('#sp');
+  if(GLB.ok&&(GLB.zk||1)!==1){GLB.zk=1;glbSoon()}
   if(!zs){t.style.transform='';t.style.translate=spDy?'0 '+(-spDy)+'px':'';return} // in the middle (see fitSp)
   const pw=sp.offsetWidth/2,ph=sp.offsetHeight,W=m.clientWidth-12,H=m.clientHeight-12,eb=thick().pt*.4;let k=1,hi=3; // as big as fits, tilt included
   for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
   const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6);
-  t.style.transform='rotateX(6deg) scale('+k+') translateX('+(-off)+'px)';t.style.translate='0 '+(-Math.round((q.b-q.t)/2))+'px';
+  t.style.transform='rotateX(6deg) scale('+k+') translateX('+(-off)+'px)';if(GLB.ok){GLB.zk=k;glbSoon()} // zoomed in: the body drawn again, sharpert.style.translate='0 '+(-Math.round((q.b-q.t)/2))+'px';
 }
 $('#bzoom').onclick=()=>{use('zoom');zs=cs<0?(zs?0:2):(zs+1)%3;$('#bzoom').setAttribute('aria-pressed',zs>0);applyZoom()};
 $('#bprev').onclick=()=>flip(cs-1);
@@ -3277,7 +3375,13 @@ function pane(p){
     box.append(g);
   }
 }
-$('#dgrab').onclick=()=>dockHide(!$('#ed').classList.contains('dh'));
+(()=>{const g=$('#dgrab');let y0=null,mv=false; // tap = put away / bring back; pull down = away, pull up = back
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
+  g.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>6)mv=true});
+  g.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;if(mv&&Math.abs(dy)>12){g._drag=1;dockHide(dy>0)}});
+  g.addEventListener('pointercancel',()=>{y0=null});
+  g.onclick=()=>{if(g._drag){g._drag=0;return}dockHide(!$('#ed').classList.contains('dh'))};
+})();
 $('#plus').onclick=()=>{$('#psheet').classList.add('hidden');const s=$('#sheet');if(s.classList.contains('hidden')){s.classList.remove('hidden');pane('emoji')}else closeSheet()};
 $('#shx').onclick=closeSheet;
 document.querySelectorAll('#stabs button').forEach(b=>b.onclick=()=>pane(b.dataset.p));
@@ -4379,6 +4483,7 @@ function applySet(){
   r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
+  try{if(GLB.ok&&cur)glbSoon()}catch(e){} // the book's shadow follows the theme
 }
 applySet();
 /* ---------- Account + cloud sync (Firebase) ----------

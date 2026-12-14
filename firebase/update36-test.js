@@ -11,7 +11,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.screenshot({path:path.join(SHOTS,n+'.png')})}};
 (async()=>{
-  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=74,'sw.js: new cache version');
+  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=75,'sw.js: new cache version');
   require('http').createServer((q,res)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);f=path.join(SITE,f);if(f.endsWith(path.sep))f=path.join(f,'index.html');
     if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}else{res.writeHead(404);res.end('nf')}}).listen(5243,'127.0.0.1');
   const b=await chromium.launch();
@@ -28,21 +28,30 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   // a notebook of 120 pages with a golden cover
   await A.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:i%2?'lines':'dots',c:'#f6f2e8'}}data.push(nb);persist();SET.oanim=false;showBrowse(nb)});
   await A.waitForTimeout(900);
-  const st=()=>A.evaluate(()=>{const pr=$('#pr').style.boxShadow,pl=$('#pl').style.boxShadow,sp=$('#sp'),a=getComputedStyle(sp,'::after'),bf=getComputedStyle(sp,'::before');
-    const gold=s=>/rgb\(201, ?154, ?46\)/.test(s);return {pr,pl,shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,
-      gr:gold(pr),gl:gold(pl),nr:(pr.match(/px 0px/g)||[]).length,blur:bf.filter,bl:parseFloat(bf.left)/sp.offsetWidth}});
-  let s0=await st();
-  ok(s0.shut&&!s0.gut&&s0.bl>.4&&s0.dk===0,'closed: no gutter, and the shadow sits only under the cover (not on the empty left half)');
+  // the book's body is drawn by the graphics card (Update 37, GLSL): read its pixels (x, y in the spread's own px)
+  const body=()=>A.evaluate(()=>{const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight,c=GLB.cv,k=document.createElement('canvas');
+    if(!GLB.ok||!c||c.parentNode!==sp)return {ok:false};k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);
+    const sc=c.width/parseFloat(c.style.width),ox=-parseFloat(c.style.left),oy=-parseFloat(c.style.top);
+    const px=(a,b)=>[...x.getImageData(Math.round((a+ox)*sc),Math.round((b+oy)*sc),1,1).data];
+    const g=glbGeo(W),mR=glbSheets(GLB.R.n),mL=glbSheets(GLB.L.n),gold=q=>q[3]>200&&q[0]>q[1]+20&&q[1]>q[2]+40;
+    const row=[];for(let i=1;i<mR*g.s;i++){const q=px(W+i,H*.5);row.push((q[0]+q[1]+q[2])/3)}
+    let dips=0;for(let i=1;i<row.length-1;i++)if(row[i]<row[i-1]-3&&row[i]<=row[i+1])dips++;
+    const a=getComputedStyle(sp,'::after');
+    return {ok:true,gl:sp.classList.contains('gl'),shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,mR,mL,dips,
+      goldR:gold(px(W+(mR+(GLB.R.m===2?1.25:0))*g.s+g.bw*.5,H*.5)),goldL:gold(px(-(mL*g.s+g.bw*.5),H*.5)),leftEmpty:px(W*.2,H*.5)[3]<8,
+      shadow:px(W*.5,H+H*.09)[3],far:px(W*.5,H+H*.165)[3],css:$('#pr').style.boxShadow,blur:getComputedStyle(sp,'::before').display}});
+  let s0=await body();
+  ok(s0.ok&&s0.gl&&s0.shut&&!s0.gut&&s0.dk===0&&s0.goldR&&s0.leftEmpty,'closed: drawn by the graphics card – the back cover board in the notebook’s colour shows under the cover, nothing on the empty left half, no gutter');
   await shot(A,'closed');
   await A.evaluate(()=>flip(0));await A.waitForTimeout(1500);
-  let s1=await st();
-  ok(!s1.shut&&s1.gut&&s1.dk===0,'open: the gutter is shaded and there are no slabs fanned out behind the pages (before: big blocks on the side)');
-  ok(s1.gr&&s1.gl,'the cover board in the notebook’s colour shows around the pages – the back cover on the right, the inside of the front cover on the left'+(s1.gr&&s1.gl?'':' ['+s1.pr.slice(0,300)+']'));
+  let s1=await body();
+  ok(!s1.shut&&s1.gut&&s1.dk===0&&s1.css==='none','open: the gutter is shaded, no slabs behind, and the page casts no CSS shadow (the graphics card draws it)');
+  ok(s1.goldR&&s1.goldL&&s1.mL===0,'pages 1–2: the inside of the front cover on the left (board only), the back cover’s board on the right');
   await A.evaluate(()=>{cs=30;renderBrowse()});await A.waitForTimeout(400);
-  const s2=await st();
-  const sheets=x=>(x.match(/rgb\(\d+, ?\d+, ?\d+\)/g)||[]).length;
-  ok(s2.gr&&s2.gl&&sheets(s2.pr)>=8&&sheets(s2.pl)>=8,'in the middle: thin sheets on both sides, with the front and back covers under them');
-  ok(s2.blur==='none','the shadow under the book has no blur filter (light for tablets)');
+  const s2=await body();
+  ok(s2.goldR&&s2.goldL&&s2.mR>=4&&s2.mL>=4,'in the middle: sheets on both sides ('+s2.mL+' / '+s2.mR+'), the covers under them');
+  ok(s2.dips>=s2.mR-1,'… the sheets are apart, with a little shadow between them ('+s2.dips+' gaps for '+s2.mR+' sheets) – not glued together');
+  ok(s2.shadow>40&&s2.far<12,'… a soft shadow under the book, fading out on the desk (alpha '+s2.shadow+' → '+s2.far+')');
   await shot(A,'middle');
   // fitting: the book with its edges still stays between the bars
   ok(await A.evaluate(()=>{const r=$('#sp').getBoundingClientRect(),t=$('#bv .bar').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect(),e=edgeW($('#sp').offsetWidth,cur.pages.length);return r.top>=t.bottom&&r.bottom+e.b<=bb.top+2&&r.left-e.x>=0&&r.right+e.x<=innerWidth}),'the book with its sheets and board fits between the bars');
@@ -50,13 +59,24 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.evaluate(()=>flip(31,600));await A.waitForTimeout(1300);
   ok(await A.evaluate(()=>cs===31&&!flipping&&$('#fl').style.display==='none'&&!document.querySelector('#sp .dk')),'a page turn works and lands (no slabs come back)');
   await A.evaluate(()=>{cs=59;renderBrowse()});await A.waitForTimeout(300);
-  const s3=await st();ok(s3.gr&&sheets(s3.pr)<=4,'the last pages: the right side is the back cover only');
-
+  const s3=await body();ok(s3.mR===0&&s3.goldR&&s3.mL>=6,'the last pages: the right side is the back cover only');
+  // zoomed in: drawn again, sharper; the theme: the shadow follows it
+  await A.click('#bzoom');await A.waitForTimeout(500);
+  const zk=await A.evaluate(()=>({zk:GLB.zk,r:GLB.cv.width/parseFloat(GLB.cv.style.width),zs}));
+  ok(zk.zk>1.1&&zk.r>1.1,'zoomed in: the body is drawn again at a higher resolution (stays sharp) '+JSON.stringify(zk));
+  await A.evaluate(()=>resetZoom());await A.waitForTimeout(300);
+  // without WebGL: the same notebook with the CSS edges (box-shadows), as before
+  const B=await (await b.newContext({viewport:{width:1100,height:760}})).newPage();B.errs=[];B.on('pageerror',e=>B.errs.push(e.message));all.push(B);
+  await B.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());await B.goto(URL0+'&gl=0');
+  await B.waitForSelector('#a-em',{timeout:15000});await B.fill('#a-em','album36@example.com');await B.fill('#a-pw','secret123');await B.click('#acc-body button[type=submit]');
+  await B.waitForFunction(()=>ACC.libUid&&!ACC.gate&&data.length,null,{timeout:20000});await B.waitForTimeout(800);
+  const fb=await B.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:'lines',c:'#f6f2e8'}}data.push(nb);SET.oanim=false;showBrowse(nb);cs=30;renderBrowse();return {ok:GLB.ok,canvas:!!document.querySelector('#sp #bkbody'),sh:$('#pr').style.boxShadow}});
+  ok(fb.ok===false&&!fb.canvas&&/rgb\(201, ?154, ?46\)/.test(fb.sh)&&(fb.sh.match(/px/g)||[]).length>=20,'without WebGL (or if the graphics card resets): the same edges as box-shadows, nothing missing'+' '+JSON.stringify({ok:fb.ok,c:fb.canvas,n:(fb.sh.match(/px/g)||[]).length}));
   // ---- the tools slide away
   await A.evaluate(()=>{cs=1;renderBrowse();showEditor(2)});await A.waitForTimeout(900);
   const ed0=await A.evaluate(()=>{const g=$('#dgrab'),d=$('#dock'),gr=g.getBoundingClientRect(),dr=d.getBoundingClientRect();return {ph:$('#paper').getBoundingClientRect().height,ex:g.getAttribute('aria-expanded'),lab:g.getAttribute('aria-label'),
-    above:gr.bottom<=dr.top+2&&Math.abs((gr.left+gr.width/2)-(dr.left+dr.width/2))<2,vis:getComputedStyle(d).visibility}});
-  ok(ed0.above&&ed0.ex==='true'&&ed0.lab==='Hide the tools'&&ed0.vis==='visible','the editor: a small tab sits on top of the tools, in the middle (“Hide the tools”)');
+    above:gr.bottom<=dr.top+4&&Math.abs((gr.left+gr.width/2)-(dr.left+dr.width/2))<2,vis:getComputedStyle(d).visibility}});
+  ok(ed0.above&&ed0.ex==='true'&&ed0.lab==='Hide the tools'&&ed0.vis==='visible','the editor: a small bar sits on top of the tools, in the middle (“Hide the tools”)');
   ok(await A.evaluate(()=>{const b=$('#ed>.bar.bot.ed').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return Math.abs(d.top-b.top)<=6}),'… the tab takes no room of its own: the tools, the page and the menus stay where they were');
   await A.click('#dock [data-t="pen"]');await A.waitForSelector('#tsheet:not(.hidden)');
   ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return t.bottom<=d.top-4&&t.bottom>=d.top-24}),'… the tool menu opens just above the tools, as before');
@@ -79,6 +99,13 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.focus('#dgrab');await A.keyboard.press('Enter');await A.waitForTimeout(500);
   const ed2=await A.evaluate(()=>({dh:$('#ed').classList.contains('dh'),vis:getComputedStyle($('#dock')).visibility,ph:$('#paper').getBoundingClientRect().height,lab:$('#dgrab').getAttribute('aria-label')}));
   ok(!ed2.dh&&ed2.vis==='visible'&&Math.abs(ed2.ph-ed0.ph)<2&&ed2.lab==='Hide the tools','Enter on the tab (keyboard): the tools come back, the page as before');
+  // pull the bar down: away; pull it up: back
+  const gb=await A.evaluate(()=>{const r=$('#dgrab').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  await A.mouse.move(gb[0],gb[1]);await A.mouse.down();await A.mouse.move(gb[0],gb[1]+40,{steps:5});await A.mouse.up();await A.waitForTimeout(500);
+  ok(await A.evaluate(()=>$('#ed').classList.contains('dh')),'pull the bar down: the tools go away');
+  const gb2=await A.evaluate(()=>{const r=$('#dgrab').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  await A.mouse.move(gb2[0],gb2[1]);await A.mouse.down();await A.mouse.move(gb2[0],gb2[1]-40,{steps:5});await A.mouse.up();await A.waitForTimeout(500);
+  ok(await A.evaluate(()=>!$('#ed').classList.contains('dh')),'pull it up: they come back');
   ok(await A.evaluate(()=>GEST.some(g=>g[0]==='Hide the tools')),'Help & shortcuts says how');
   // writing: the text bar sits above the tools – the tab steps aside so it doesn't cover it
   await A.click('#dock [data-t="text"]');await A.keyboard.press('Escape');
