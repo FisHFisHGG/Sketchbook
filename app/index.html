@@ -161,7 +161,19 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
 #sp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:10px;
   background:linear-gradient(90deg,transparent 40%,rgba(40,32,18,.035) 45.6%,rgba(40,32,18,.12) 48.8%,rgba(40,32,18,.2) 49.88%,rgba(40,32,18,.05) 50.04%,rgba(40,32,18,.1) 50.3%,rgba(40,32,18,.035) 54%,transparent 60%),
     linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%,transparent 62%,rgba(60,48,28,.06))} /* the gutter, and the light from above */
-#sp.shut::after{display:none}
+#sp.shut::after,#sp.cvf::after{display:none} /* closed, or the cover turning: no light and gutter over the empty half (Update 38: it showed as a pale panel there) */
+/* the cover (closed, and on a turning leaf): light from above on the left, a little shade bottom right, and the hinge groove
+   near the spine of a real hard cover (Update 38) */
+.pg.cv::after,.sl.cv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;
+  background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(0,0,0,.07) 1.4%,rgba(255,255,255,.06) 2.6%,transparent 4%,transparent 6.1%,rgba(0,0,0,.16) 6.7%,rgba(255,255,255,.09) 7.4%,transparent 8.8%),
+    linear-gradient(152deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 34%,transparent 55%,rgba(0,0,0,.18))}
+/* a page in the air gets less light the more it stands up (--t = how upright it is) */
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:var(--t,0);background:linear-gradient(90deg,rgba(24,18,8,.30),rgba(24,18,8,.12) 55%,rgba(24,18,8,.2))}
+.face.back::after{background:linear-gradient(270deg,rgba(24,18,8,.30),rgba(24,18,8,.12) 55%,rgba(24,18,8,.2))}
+/* the shadow of the page in the air, on the page under it: just past its edge, moving with it (setAng) */
+.fsh{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;opacity:0;--fx:0}
+.fsh.r{left:50%;border-radius:0 10px 10px 0;background:linear-gradient(90deg,transparent calc(var(--fx)*1%),rgba(24,18,8,.34) calc(var(--fx)*1%),rgba(24,18,8,.12) calc(var(--fx)*1% + 5%),transparent calc(var(--fx)*1% + 18%))}
+.fsh.l{left:0;border-radius:10px 0 0 10px;background:linear-gradient(270deg,transparent calc(var(--fx)*1%),rgba(24,18,8,.34) calc(var(--fx)*1%),rgba(24,18,8,.12) calc(var(--fx)*1% + 5%),transparent calc(var(--fx)*1% + 18%))}
 #sp{position:relative;perspective:1800px;display:grid;grid-template-columns:1fr 1fr;width:min(100cqw - 36px,(100cqh - 28px)*var(--spr,1.5));aspect-ratio:var(--sar,3/2);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sp.in{animation:enter .5s cubic-bezier(.2,.7,.2,1)}
 @keyframes enter{from{opacity:0;scale:.88}}
@@ -1689,12 +1701,13 @@ uniform vec2 uRes,uOff,uL,uRt;uniform float uDpr,uW,uH,uS,uR,uBw,uE,uEL,uER;unif
 float box(vec2 p,vec2 a,vec2 b,vec4 r){ // signed distance to a box; corner radii r = top-left, top-right, bottom-right, bottom-left (y goes down)
   vec2 c=(a+b)*.5,h=(b-a)*.5;p-=c;float k=p.x<0.?(p.y<0.?r.x:r.w):(p.y<0.?r.y:r.z);
   vec2 q=abs(p)-h+k;return min(max(q.x,q.y),0.)+length(max(q,0.))-k;}
+float kDy=.3; // how much lower each sheet is (a closed book: less – its sheets show at the side)
 float sheet(vec2 p,float sd,float o){ // a sheet of one side, o px out from the open page: it fans out from the spine, a little lower too
-  float dy=o*.3;
+  float dy=o*kDy;
   if(sd>0.)return box(p,vec2(uW*.5,dy),vec2(uW+o,uH+dy),vec4(0.,uR,uR,0.));
   return box(p,vec2(-o,dy),vec2(uW*.5,uH+dy),vec4(uR,0.,0.,uR));}
 float board(vec2 p,float sd,float m){ // the cover board under one side (m: 2 = a closed book, only its back cover): just past that side's sheets
-  float x=(sd>0.?uER:uEL)+uBw,y0=m>1.5?uS*.6:3.,y1=uH+uE*.3+uBw*1.15,rb=uR+4.;
+  float x=(sd>0.?uER:uEL)+uBw,y0=m>1.5?uS*.6:3.,y1=uH+uE*kDy+uBw*1.15,rb=uR+4.;
   if(sd>0.)return box(p,vec2(uW*.5-(m>1.5?1.:0.),y0),vec2(uW+x,y1),vec4(m>1.5?3.:0.,rb,rb,m>1.5?3.:0.));
   return box(p,vec2(-x,y0),vec2(uW*.5,y1),vec4(rb,0.,0.,rb));}
 vec4 over(vec4 top,vec4 bot){return top+bot*(1.-top.a);}
@@ -1702,6 +1715,7 @@ float cov(float d){return clamp(.5-d*uDpr,0.,1.);}
 vec4 side(vec2 p,float sd,vec2 st){
   float m=st.x,n=st.y;vec4 acc=vec4(0.);if(m<.5)return acc;
   float closed=step(1.5,m),o0=closed*uS*1.25; // a closed book: the cover's own thickness first
+  kDy=closed>.5?.12:.3;
   // the cover board, its edge a little darker (its thickness), a contact shadow where the sheets lie on it
   float db=board(p,sd,m);float last=n>0.?sheet(p,sd,o0+n*uS):(closed>.5?sheet(p,sd,o0):sheet(p,sd,0.));
   vec3 bc=mix(uBoardD,uBoard,smoothstep(0.,2.6,-db));
@@ -1716,17 +1730,18 @@ vec4 side(vec2 p,float sd,vec2 st){
     pc*=1.-.07*smoothstep(-1.3,0.,d); // the paper's own edge
     pc*=1.-.025*step(uH,p.y); // the bottom edges get a little less light than the sides
     float cc=cov(d);acc=over(vec4(pc*cc,cc),acc);}
-  if(closed>.5){float d=sheet(p,sd,o0),da=sheet(p,sd,0.);vec3 tc=uBoardD*(1.-.25*exp(-max(da,0.)/(uS*.4)));float cc=cov(d);acc=over(vec4(tc*cc,cc),acc);}
-  float dp=sheet(p,sd,0.);float cp=cov(dp);acc=over(vec4(uPaper*cp,cp),acc); // under the page (the page itself is HTML)
+  if(closed>.5){float d=sheet(p,sd,o0);vec3 tc=mix(uBoardD,uBoard,.35);float cc=cov(d);acc=over(vec4(tc*cc,cc),acc);}
+  float dp=sheet(p,sd,0.);float cp=cov(dp+.6);acc=over(vec4((closed>.5?uBoard:uPaper)*cp,cp),acc); // under the page (HTML) – under a closed cover, the cover's colour
   return acc;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr-uOff;
   float sd=p.x<uW*.5?-1.:1.;vec2 st=sd>0.?uRt:uL;
   vec4 col=side(p,sd,st);
   // the shadow on the desk: light from above, a little to the left – soft and wide, darker close to the book
-  float dl=uL.x>.5?board(p-vec2(uW*.008,uH*.04),-1.,uL.x):1e4,dr=uRt.x>.5?board(p-vec2(uW*.008,uH*.04),1.,uRt.x):1e4;
-  float ds=min(dl,dr),a=uSh.a*(1.-smoothstep(-uH*.02,uH*.08,ds))*.85;
-  float dc=min(uL.x>.5?board(p,-1.,uL.x):1e4,uRt.x>.5?board(p,1.,uRt.x):1e4);a=max(a,uSh.a*.55*(1.-smoothstep(0.,7.,dc)));
+  // (Update 38: the book floats above the desk – its shadow further down, wider and softer, no contact shadow)
+  vec2 so=vec2(uW*.01,uH*.06);float dl=uL.x>.5?board(p-so,-1.,uL.x):1e4,dr=uRt.x>.5?board(p-so,1.,uRt.x):1e4;
+  float ds=min(dl,dr),a=uSh.a*(1.-smoothstep(-uH*.025,uH*.095,ds))*.75;
+  a*=.3+.7*smoothstep(uH*.05,uH*.75,p.y); // the light comes from above: the shadow is mostly below the book
   gl_FragColor=over(col,vec4(uSh.rgb*a,a));}`;
 const GLB={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0};
 function glbInit(){
@@ -1754,7 +1769,7 @@ function glbSoon(){if(!GLB.raf)GLB.raf=requestAnimationFrame(glbDraw)}
 function glbDraw(){
   GLB.raf=0;if(!GLB.ok||!cur)return;const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight;if(W<40||H<40)return;
   const cv=GLB.cv,gl=GLB.gl,u=GLB.u;if(cv.parentNode!==sp)sp.prepend(cv);
-  const g=glbGeo(W),mL=glbSheets(GLB.L.n),mR=glbSheets(GLB.R.n),EL=mL*g.s,ER=(mR+(GLB.R.m===2?1.25:0))*g.s,E=Math.max(EL,ER),mx=Math.ceil(g.E+g.bw+W*.03+4),mt=Math.ceil(H*.07),mb=Math.ceil(H*.17),cw=W+2*mx,ch=H+mt+mb;
+  const g=glbGeo(W),mL=glbSheets(GLB.L.n),mR=glbSheets(GLB.R.n),EL=mL*g.s,ER=(mR+(GLB.R.m===2?1.25:0))*g.s,E=Math.max(EL,ER),mx=Math.ceil(g.E+g.bw+W*.03+4),mt=Math.ceil(H*.07),mb=Math.ceil(H*.25),cw=W+2*mx,ch=H+mt+mb;
   let dpr=Math.min(2,devicePixelRatio||1)*(GLB.zk||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
   const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   cv.style.cssText='left:'+(-mx)+'px;top:'+(-mt)+'px;width:'+cw+'px;height:'+ch+'px';
@@ -1789,7 +1804,9 @@ function edgeFacets(sg,pw,ph,nx,LT,ec){
 const NS=1;
 function prep(ts){
   resetZoom();
-  const nx=ts>cs,fl=$('#fl'),segs=[],pw=$('#sp').offsetWidth/2;fs={ts,nx,from:cs,segs};
+  const nx=ts>cs,fl=$('#fl'),segs=[],pw=$('#sp').offsetWidth/2;fs={ts,nx,from:cs,segs,cov:cs<0||ts<0};
+  ['l','r'].forEach(k=>{if(!$('#sp>.fsh.'+k)){const e=document.createElement('i');e.className='fsh '+k;$('#sp').insertBefore(e,fl)}});
+  $('#sp').classList.toggle('cvf',fs.cov);
   fl.innerHTML='';fl.style.left=nx?'50%':'0';
   const fr=nx?R(cs):L(cs),bk=nx?L(ts):R(ts),cov=cs<0||ts<0;
   const LT=cov?thick().tc:Math.max(3,Math.round(pw*2*.007));
@@ -1822,12 +1839,24 @@ function setAng(a){
   const sg=fs.segs,sgn=fs.nx?-1:1,c=Math.sin(a*Math.PI/180)*24/(NS-1);
   sg[0].style.transform='rotateY('+sgn*a+'deg)';
   for(let i=1;i<NS;i++)sg[i].style.transform='rotateY('+(-sgn*c)+'deg)';
-  $('#sp').style.setProperty('--t',Math.sin(a*Math.PI/180).toFixed(3));
+  const sa=Math.sin(a*Math.PI/180),ca=Math.cos(a*Math.PI/180),sp=$('#sp');
+  sp.style.setProperty('--t',sa.toFixed(3));
   const o=fs.nx&&fs.from<0?-25*(1-a/180):(!fs.nx&&fs.ts<0?-25*a/180:null);
-  if(o!==null)$('#sp').style.transform='translateX('+o+'%)';
+  if(o!==null)sp.style.transform='translateX('+o+'%)';
+  // the page's shadow on the page under it: on the side it leaves until it stands up, then on the side it lands on
+  const src=fs.nx?'r':'l',dst=fs.nx?'l':'r',on=a<90?src:dst,off=a<90?dst:src,e1=sp.querySelector('.fsh.'+on),e2=sp.querySelector('.fsh.'+off);
+  if(e1){e1.style.opacity=(sa*.95).toFixed(3);e1.style.setProperty('--fx',(Math.abs(ca)*100).toFixed(1))}if(e2)e2.style.opacity=0;
+  if(fs.cov){ // opening or closing the notebook: it lifts a little and turns towards you, then settles (like picking it up)
+    const bell=Math.sin(Math.PI*a/180),t=$('#tilt');t.style.transition='none';
+    t.style.transform='rotateX('+(TILT+2.5*bell).toFixed(2)+'deg) rotateY('+((fs.nx?-6:6)*bell).toFixed(2)+'deg) scale('+(1+.035*bell).toFixed(4)+')';
+    if(GLB.ok){const want=fs.nx?(a>172?1:0):(a<8?1:0);if(GLB.L.m!==want){GLB.L={m:want,n:0};glbSoon()}} // the front cover's edge around page 1: only while the cover lies on the left
+  }
 }
+// a whole page turn: it lifts off quickly and lands softly (cubic-bezier .38,.02,.2,1); a page let go of: it eases on
+const bez=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u-t,d=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(d)<1e-6)break;u=Math.min(1,Math.max(0,u-x/d))}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
+const EZ_TURN=bez(.38,.02,.2,1),EZ_OUT=t=>1-Math.pow(1-t,3);
 function tween(from,to,ms,done){
-  const t0=performance.now(),ez=t=>-(Math.cos(Math.PI*t)-1)/2;
+  const t0=performance.now(),ez=Math.abs(to-from)>=170?EZ_TURN:EZ_OUT;
   (function f(now){const k=Math.min(1,(now-t0)/ms);setAng(from+(to-from)*ez(k));if(k<1)requestAnimationFrame(f);else done()})(t0);
 }
 function endFlip(commit){
@@ -1836,6 +1865,7 @@ function endFlip(commit){
   return Promise.race([Promise.all(want.map(decodeSrc)),new Promise(r=>setTimeout(r,350))]).then(()=>{
     if(commit){cs=fs.ts;if(!auto){cur.cs=cs;persist()}}
     $('#fl').style.display='none';$('#fl').innerHTML='';$('#sp').style.setProperty('--t',0);
+    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');$('#tilt').style.transition='';
     fs=null;renderBrowse();flipping=false;
   });
 }

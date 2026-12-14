@@ -290,7 +290,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
     await A.fill('#pw-confirm','confirm');ok(await A.evaluate(()=>!$('#pw-go').disabled),'typing confirm (any case) turns it on');
     let sent=null;const back=await A.evaluate(()=>{const u=new URL(location.href);u.searchParams.set('pro','cancelled');return u.href});
     await A.route(/createPortalLink/,async r=>{if(r.request().method()==='POST')sent=JSON.parse(r.request().postData()||'{}');await r.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({result:{url:back}})})});
-    await A.click('#pw-go');await A.waitForFunction(()=>window.$&&/confirming|won’t renew/.test(document.body.textContent)&&!$('#pw-list'),null,{timeout:20000}).catch(()=>{}); // (window.$: the page is loading again after Stripe)
+    await A.click('#pw-go');await A.waitForFunction(()=>typeof $==='function'&&/confirming|won’t renew/.test(document.body.textContent)&&!$('#pw-list'),null,{timeout:20000}).catch(()=>{}); // (window.$: the page is loading again after Stripe)
     ok(sent&&sent.data&&sent.data.flow_data&&sent.data.flow_data.type==='subscription_cancel'&&sent.data.flow_data.subscription_cancel.subscription==='sub_test'&&/pro=cancelled/.test(sent.data.returnUrl),'CONFIRM → Stripe’s page to cancel exactly this subscription, coming back to the app ('+JSON.stringify(sent&&sent.data&&sent.data.flow_data)+')');
     // back from Stripe: the window opens by itself and waits for Stripe's answer
     await A.waitForSelector('#pw-status',{timeout:30000});

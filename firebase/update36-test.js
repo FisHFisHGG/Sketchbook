@@ -39,7 +39,7 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
     const a=getComputedStyle(sp,'::after');
     return {ok:true,gl:sp.classList.contains('gl'),shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,mR,mL,dips,
       goldR:gold(px(W+(mR+(GLB.R.m===2?1.25:0))*g.s+g.bw*.5,H*.5)),goldL:gold(px(-(mL*g.s+g.bw*.5),H*.5)),leftEmpty:px(W*.2,H*.5)[3]<8,
-      shadow:px(W*.5,H+H*.09)[3],far:px(W*.5,H+H*.165)[3],css:$('#pr').style.boxShadow,blur:getComputedStyle(sp,'::before').display}});
+      shadow:px(W*.5,H+H*.09)[3],far:px(W*.5,H+H*.24)[3],css:$('#pr').style.boxShadow,blur:getComputedStyle(sp,'::before').display}});
   let s0=await body();
   ok(s0.ok&&s0.gl&&s0.shut&&!s0.gut&&s0.dk===0&&s0.goldR&&s0.leftEmpty,'closed: drawn by the graphics card – the back cover board in the notebook’s colour shows under the cover, nothing on the empty left half, no gutter');
   await shot(A,'closed');
