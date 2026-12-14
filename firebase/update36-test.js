@@ -57,12 +57,14 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   const ed0=await A.evaluate(()=>{const g=$('#dgrab'),d=$('#dock'),gr=g.getBoundingClientRect(),dr=d.getBoundingClientRect();return {ph:$('#paper').getBoundingClientRect().height,ex:g.getAttribute('aria-expanded'),lab:g.getAttribute('aria-label'),
     above:gr.bottom<=dr.top+2&&Math.abs((gr.left+gr.width/2)-(dr.left+dr.width/2))<2,vis:getComputedStyle(d).visibility}});
   ok(ed0.above&&ed0.ex==='true'&&ed0.lab==='Hide the tools'&&ed0.vis==='visible','the editor: a small tab sits on top of the tools, in the middle (“Hide the tools”)');
+  ok(await A.evaluate(()=>{const b=$('#ed>.bar.bot.ed').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return Math.abs(d.top-b.top)<=6}),'… the tab takes no room of its own: the tools, the page and the menus stay where they were');
   await A.click('#dock [data-t="pen"]');await A.waitForSelector('#tsheet:not(.hidden)');
+  ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return t.bottom<=d.top-4&&t.bottom>=d.top-24}),'… the tool menu opens just above the tools, as before');
   await A.click('#dgrab');await A.waitForTimeout(500);
   const ed1=await A.evaluate(()=>{const g=$('#dgrab'),gr=g.getBoundingClientRect();return {dh:$('#ed').classList.contains('dh'),vis:getComputedStyle($('#dock')).visibility,ph:$('#paper').getBoundingClientRect().height,ts:$('#tsheet').classList.contains('hidden'),
     ex:g.getAttribute('aria-expanded'),lab:g.getAttribute('aria-label'),bottom:innerHeight-gr.bottom,env:JSON.parse(localStorage.getItem('sb-opt')).e.dh}});
   ok(ed1.dh&&ed1.vis==='hidden'&&ed1.ts,'tap the tab: the tools slide away into the bottom edge (and the tool menu closes)');
-  ok(ed1.ph>ed0.ph+30,'… the page gets their room ('+Math.round(ed0.ph)+' → '+Math.round(ed1.ph)+' px tall)');
+  ok(ed1.ph>ed0.ph+20,'… the page gets their room ('+Math.round(ed0.ph)+' → '+Math.round(ed1.ph)+' px tall)');
   ok(ed1.ex==='false'&&ed1.lab==='Show the tools'&&ed1.bottom<30,'… the tab stays at the bottom: “Show the tools”');
   ok(ed1.env===true,'… remembered (sb-opt)');
   await shot(A,'tools-away');
@@ -78,6 +80,12 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   const ed2=await A.evaluate(()=>({dh:$('#ed').classList.contains('dh'),vis:getComputedStyle($('#dock')).visibility,ph:$('#paper').getBoundingClientRect().height,lab:$('#dgrab').getAttribute('aria-label')}));
   ok(!ed2.dh&&ed2.vis==='visible'&&Math.abs(ed2.ph-ed0.ph)<2&&ed2.lab==='Hide the tools','Enter on the tab (keyboard): the tools come back, the page as before');
   ok(await A.evaluate(()=>GEST.some(g=>g[0]==='Hide the tools')),'Help & shortcuts says how');
+  // writing: the text bar sits above the tools – the tab steps aside so it doesn't cover it
+  await A.click('#dock [data-t="text"]');await A.keyboard.press('Escape');
+  const r2=await A.evaluate(()=>{const q=$('#cv').getBoundingClientRect();return [q.left+q.width*.4,q.top+q.height*.5]});
+  await A.mouse.click(r2[0],r2[1]);await A.waitForTimeout(400);await A.keyboard.type('Hello');await A.waitForTimeout(200);
+  ok(await A.evaluate(()=>!$('#tbar').classList.contains('hidden')&&getComputedStyle($('#dgrab')).visibility==='hidden'),'writing: the text bar shows above the tools and the tab steps aside');
+  await A.evaluate(()=>{endFloat&&endFloat()});await A.keyboard.press('Escape');await A.waitForTimeout(200);
   // phones: 390 and 360 px, and one turned sideways
   for(const [w,h] of [[390,844],[360,740]]){
     const P=await start({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true},'album36p'+w+'@example.com');

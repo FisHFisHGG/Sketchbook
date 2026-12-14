@@ -868,15 +868,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #ov>.bar .ib.i{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%}
 #ov>.bar.bot{padding-bottom:10px}
 /* the tool dock: all tools in one pill, in the middle */
-#dockrow{flex-direction:column;justify-content:flex-end;align-items:center;gap:0;position:relative}
+#dockrow{justify-content:center;position:relative}
 /* Update 36 (asked by the owner, like a drawer): the tab above the tools slides them away into the bottom edge – the page
    gets their room – and brings them back (dockHide(), remembered in sb-opt as ENV.dh) */
-.dgrab{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:56px;min-width:0;height:17px;min-height:0;margin:0 0 -1px;padding:0;border:1px solid var(--fbl);border-bottom:0;border-radius:13px 13px 0 0;background:var(--fb);color:var(--ink);box-shadow:none;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* the tab takes no room of its own: it sits on top of the tools (so the page and the menus stay where they were) */
+.dgrab{position:absolute;left:50%;bottom:calc(100% - 1px);translate:-50% 0;z-index:1;display:grid;place-items:center;flex:none;width:56px;min-width:0;height:17px;min-height:0;margin:0;padding:0;border:1px solid var(--fbl);border-bottom:0;border-radius:13px 13px 0 0;background:var(--fb);color:var(--ink);box-shadow:none;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* while the text bar, the selection bar or an object's buttons sit above the tools, the tab steps aside */
+#ed .bar.bot.ed:has(>#tbar:not(.hidden)) .dgrab,#ed .bar.bot.ed:has(>#sbar:not(.hidden)) .dgrab,#ed.vm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab,#ed.tm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab{visibility:hidden}
 .dgrab .ic{width:17px;height:17px;opacity:.7;transition:transform .26s ease}
 .dgrab:hover .ic,.dgrab:focus-visible .ic{opacity:1}
 #dock{transition:transform .28s cubic-bezier(.3,.7,.2,1),opacity .2s ease,visibility 0s}
 #ed.dh #dock{position:absolute;left:50%;bottom:0;translate:-50% 0;transform:translateY(150%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .26s ease,opacity .2s ease,visibility 0s .26s}
-#ed.dh .dgrab{width:64px;height:24px;margin:0;border-bottom:1px solid var(--fbl);border-radius:14px;box-shadow:0 8px 20px -10px var(--sh)}
+#ed.dh #dockrow #dgrab{position:relative;left:auto;bottom:auto;translate:none;visibility:visible;width:64px;height:24px;margin:0;border-bottom:1px solid var(--fbl);border-radius:14px;box-shadow:0 8px 20px -10px var(--sh)}
 #ed.dh .dgrab .ic{transform:rotate(180deg)}
 @media (pointer:coarse){.dgrab{width:64px;height:20px}#ed.dh .dgrab{width:72px;height:28px}}
 @media (prefers-reduced-motion:reduce){#dock,.dgrab .ic{transition:none}}
