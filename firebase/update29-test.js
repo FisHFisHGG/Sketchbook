@@ -76,7 +76,7 @@ const SHOTS=process.env.SHOTS||'';
   await A.waitForTimeout(900);
   await A.click('#badd');await A.waitForSelector('#npd:not(.hidden)');
   ok(await A.evaluate(()=>[...document.querySelectorAll('#npn button')].every(b=>!b.disabled)&&$('#up').classList.contains('hidden')),'New pages with 20 of 20: the window opens as usual, 1 or 2 pages');
-  await A.click('#npn [data-n="2"]');await A.click('#npw [data-k="end"]');await A.click('#npats [data-p="grid"]');await A.click('#npyes');
+  await A.click('#npn [data-n="2"]');await A.click('#npw [data-k="end"], #npw [data-k="after"]');await A.click('#npats [data-p="grid"]');await A.click('#npyes'); // (open at the last pages, “After these pages” is the end)
   await A.waitForSelector('#rdy',{timeout:4000});w=await wall(A);
   const pg=await A.evaluate(()=>[...document.querySelectorAll('#rdy .rdy-pg')].map(g=>({c:g.querySelector('.mini').className,bg:getComputedStyle(g.querySelector('.mini')).backgroundColor,n:g.querySelector('small').textContent})));
   ok(w.h==='Your 2 new pages are ready, but first…'&&w.ok==='✓ 2 pages ready'&&/20 pages in a notebook/.test(w.p)&&/page 21 is waiting/.test(w.p),'… Add pages → “Your 2 new pages are ready, but first…” ('+w.p+')');
