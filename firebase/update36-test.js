@@ -1,4 +1,4 @@
-// Update 36 (asked by the owner, after a video of another notebook app): the open notebook looks like a real album – the
+// Update 36 + 40 (asked by the owner, after a video of another notebook app; Update 40: the notebook drawn in 3D, WebGL 2): the open notebook looks like a real album – the
 // pages under the open ones are thin sheets on the edges, the cover board in the notebook's colour shows around them (front
 // cover on the left, back cover on the right), a soft shadow under the whole book and a shaded gutter – and the tools can
 // slide away into the bottom edge (the tab above them) and come back; the page gets their room.
@@ -11,7 +11,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.screenshot({path:path.join(SHOTS,n+'.png')})}};
 (async()=>{
-  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=75,'sw.js: new cache version');
+  ok(+(fs.readFileSync(path.join(SITE,'app','sw.js'),'utf8').match(/sb-v(\d+)/)||[])[1]>=78,'sw.js: new cache version');
   require('http').createServer((q,res)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);f=path.join(SITE,f);if(f.endsWith(path.sep))f=path.join(f,'index.html');
     if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}else{res.writeHead(404);res.end('nf')}}).listen(5243,'127.0.0.1');
   const b=await chromium.launch();
@@ -28,57 +28,98 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   // a notebook of 120 pages with a golden cover
   await A.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:i%2?'lines':'dots',c:'#f6f2e8'}}data.push(nb);persist();SET.oanim=false;showBrowse(nb)});
   await A.waitForTimeout(900);
-  // the book's body is drawn by the graphics card (Update 37, GLSL): read its pixels (x, y in the spread's own px)
-  const body=()=>A.evaluate(()=>{const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight,c=GLB.cv,k=document.createElement('canvas');
-    if(!GLB.ok||!c||c.parentNode!==sp)return {ok:false};k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);
-    const sc=c.width/parseFloat(c.style.width),ox=-parseFloat(c.style.left),oy=-parseFloat(c.style.top);
-    const px=(a,b)=>[...x.getImageData(Math.round((a+ox)*sc),Math.round((b+oy)*sc),1,1).data];
-    const g=glbGeo(W),mR=glbSheets(GLB.R.n),mL=glbSheets(GLB.L.n),gold=q=>q[3]>200&&q[0]>q[1]+20&&q[1]>q[2]+40;
-    const row=[];for(let i=1;i<mR*g.s;i++){const q=px(W+i,H*.5);row.push((q[0]+q[1]+q[2])/3)}
-    let dips=0;for(let i=1;i<row.length-1;i++)if(row[i]<row[i-1]-3&&row[i]<=row[i+1])dips++;
-    const a=getComputedStyle(sp,'::after');
-    return {ok:true,gl:sp.classList.contains('gl'),shut:sp.classList.contains('shut'),gut:a.display!=='none'&&/gradient/.test(a.backgroundImage),dk:sp.querySelectorAll('.dk').length,mR,mL,dips,
-      goldR:gold(px(W+(mR+(GLB.R.m===2?1.25:0))*g.s+g.bw*.5,H*.5)),goldL:gold(px(-(mL*g.s+g.bw*.5),H*.5)),leftEmpty:px(W*.2,H*.5)[3]<8,
-      shadow:px(W*.5,H+H*.09)[3],far:px(W*.5,H+H*.24)[3],css:$('#pr').style.boxShadow,blur:getComputedStyle(sp,'::before').display}});
-  let s0=await body();
-  ok(s0.ok&&s0.gl&&s0.shut&&!s0.gut&&s0.dk===0&&s0.goldR&&s0.leftEmpty,'closed: drawn by the graphics card – the back cover board in the notebook’s colour shows under the cover, nothing on the empty left half, no gutter');
+  // Update 40: the whole notebook is drawn in 3D by the graphics card (WebGL 2): read the pixels of its canvas, at points of
+  // the notebook (book coordinates, projected like the shader does)
+  const look=(pts)=>A.evaluate(pts=>{b3Draw();const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight,c=B3.cv,P=cur.pages.length,G=b3Geo(W,H,P);
+    const k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const sc=c.width/c.clientWidth;
+    const vr=$('#bv').getBoundingClientRect(),mr=$('#bmain').getBoundingClientRect(),O=[mr.left+mr.width/2-vr.left,mr.top+mr.height/2-vr.top],D=parseFloat($('#bmain').style.perspective);
+    const m=(sp.style.transform||'').match(/translateX\((-?[\d.]+)%\)/),spT=m?W*parseFloat(m[1])/100:0;
+    const at=q=>{const s=b3Proj(q,B3.c,D,O,spT);return [...x.getImageData(Math.round(s[0]*sc),Math.round(s[1]*sc),1,1).data]};
+    const raw=(X,Y)=>[...x.getImageData(Math.round(X*sc),Math.round(Y*sc),1,1).data];
+    // the first drawn pixel from the top, down a column (at a notebook point's x)
+    const topAt=q=>{const s=b3Proj(q,B3.c,D,O,spT);for(let y=0;y<c.clientHeight;y+=.5)if(raw(s[0],y)[3]>200)return y;return -1};
+    const gold=q=>q[3]>200&&q[0]>q[1]+20&&q[1]>q[2]+40;
+    const r={W,H,G,m:{L:B3.L,R:B3.R},b3:$('#bv').classList.contains('b3'),hid:getComputedStyle($('#pr').firstChild||$('#pr')).visibility,css:$('#pr').style.boxShadow};
+    const board=sd=>{const st=sd>0?B3.R:B3.L,m=b3Sheets(st.n),s1=G.pw+m*G.sx+G.bw*.5,p=b3Prof(s=>{const b=b3Beta(G,s,0,1);return sd>0?b:Math.PI-b},s1,0,-G.tb/2),i=B3_N,a=p.A[i],o=sd>0?G.tb/2:-G.tb/2;
+      return [p.X[i]-o*Math.sin(a),0,p.Z[i]+o*Math.cos(a)]}; // the middle of a cover board's edge, on its top face
+    for(const [n,q] of Object.entries(pts)){if(q[0]==='top')r[n]=topAt(q.slice(1));else{const v=at(q[0]==='bd'?board(q[1]):q);r[n]=v;r[n+'G']=gold(v)}}
+    return r},pts);
+  const g=await A.evaluate(()=>{const sp=$('#sp');return b3Geo(sp.offsetWidth,sp.offsetHeight,cur.pages.length)});
+  const pw=g.pw,H2=g.H/2,PHI=11*Math.PI/180;
+  let s0=await look({cov:[pw*.5,H2*.6,g.Tc+g.tb],left:[-pw*.5,0,0]});
+  ok(s0.b3&&s0.m.R.m===2&&s0.m.L.m===0&&s0.hid==='hidden'&&s0.css==='none','closed: the notebook is drawn in 3D (WebGL 2), the HTML pages are there but invisible');
+  ok(s0.covG&&s0.left[3]<8,'… a closed block: the golden cover on top, nothing on the empty left half '+JSON.stringify([s0.cov,s0.left]));
   await shot(A,'closed');
   await A.evaluate(()=>flip(0));await A.waitForTimeout(1500);
-  let s1=await body();
-  ok(!s1.shut&&s1.gut&&s1.dk===0&&s1.css==='none','open: the gutter is shaded, no slabs behind, and the page casts no CSS shadow (the graphics card draws it)');
-  ok(s1.goldR&&s1.goldL&&s1.mL===0,'pages 1–2: the inside of the front cover on the left (board only), the back cover’s board on the right');
+  let s1=await look({bl:['bd',-1],br:['bd',1]});
+  ok(s1.m.L.m===1&&s1.m.L.n===0&&s1.m.R.m===1,'open on pages 1–2: the front cover on the left (with page 1 on it), the pages on the right');
+  ok(s1.blG&&s1.brG,'… the cover boards show around the pages, in the notebook’s colour, on both sides');
   await A.evaluate(()=>{cs=30;renderBrowse()});await A.waitForTimeout(400);
-  const s2=await body();
-  ok(s2.goldR&&s2.goldL&&s2.mR>=4&&s2.mL>=4,'in the middle: sheets on both sides ('+s2.mL+' / '+s2.mR+'), the covers under them');
-  ok(s2.dips>=s2.mR-1,'… the sheets are apart, with a little shadow between them ('+s2.dips+' gaps for '+s2.mR+' sheets) – not glued together');
-  ok(s2.shadow>40&&s2.far<12,'… a soft shadow under the book, fading out on the desk (alpha '+s2.shadow+' → '+s2.far+')');
+  const n2=await A.evaluate(()=>[b3Sheets(B3.L.n),b3Sheets(B3.R.n)]);
+  // a row of pixels just past the right page: the sheets one by one, apart
+  const row=await A.evaluate(()=>{b3Draw();const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight,G=b3Geo(W,H,cur.pages.length),c=B3.cv,k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const sc=c.width/c.clientWidth;
+    const vr=$('#bv').getBoundingClientRect(),mr=$('#bmain').getBoundingClientRect(),O=[mr.left+mr.width/2-vr.left,mr.top+mr.height/2-vr.top],D=parseFloat($('#bmain').style.perspective);
+    const a=b3Proj([G.pw*Math.cos(B3_PHI)-2,0,G.pw*Math.sin(B3_PHI)],B3.c,D,O,0),out=[];for(let X=a[0];X<a[0]+60;X+=.5){const q=x.getImageData(Math.round(X*sc),Math.round(a[1]*sc),1,1).data;out.push([(q[0]+q[1]+q[2])/3,q[3]])}return out});
+  let dips=0;for(let i=1;i<row.length-1;i++)if(row[i][1]>200&&row[i][0]<row[i-1][0]-4&&row[i][0]<=row[i+1][0])dips++;
+  ok(n2[0]>=4&&n2[1]>=4&&dips>=n2[1]-2,'in the middle: sheets on both sides ('+n2[0]+' / '+n2[1]+'), each one apart – a fine line between them ('+dips+' lines)');
+  // the soft V: the open pages rise from the spine, so their outer corners stand higher than the spine's top
+  const v=await look({spine:['top',0,-H2,0],outer:['top',pw*.92,-H2,pw*.92*Math.sin(PHI)]});
+  ok(v.outer>=0&&v.spine>=0&&v.spine-v.outer>=3,'… the pages rise from the spine: a soft V, like a real notebook lying open (outer corner '+v.outer+' px, spine '+v.spine+' px from the top)');
+  // the shadow on the desk: under the notebook, soft, fading out
+  const sh=await look({near:[0,H2+g.H*.07,-g.tb-g.hf],far:[0,H2+g.H*.42,-g.tb-g.hf]});
+  ok(sh.near[3]>40&&sh.far[3]<12,'… it floats: a soft shadow under it on the desk, fading out (alpha '+sh.near[3]+' → '+sh.far[3]+')');
   await shot(A,'middle');
-  // fitting: the book with its edges still stays between the bars
-  ok(await A.evaluate(()=>{const r=$('#sp').getBoundingClientRect(),t=$('#bv .bar').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect(),e=edgeW($('#sp').offsetWidth,cur.pages.length);return r.top>=t.bottom&&r.bottom+e.b<=bb.top+2&&r.left-e.x>=0&&r.right+e.x<=innerWidth}),'the book with its sheets and board fits between the bars');
+  // fitting: everything drawn (pages, sheets, boards – not the soft shadow) stays between the bars
+  const box=await A.evaluate(()=>{b3Draw();const c=B3.cv,k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,c.width,c.height).data,sc=c.width/c.clientWidth;
+    let t=1e9,b=-1,l=1e9,r=-1;for(let y=0;y<c.height;y+=2)for(let X=0;X<c.width;X+=2)if(d[(y*c.width+X)*4+3]>215){t=Math.min(t,y);b=Math.max(b,y);l=Math.min(l,X);r=Math.max(r,X)}
+    const vr=$('#bv').getBoundingClientRect();return {t:t/sc+vr.top,b:b/sc+vr.top,l:l/sc,r:r/sc,top:$('#bv .bar').getBoundingClientRect().bottom,bot:$('#bv .bar.bot').getBoundingClientRect().top,w:innerWidth}});
+  ok(box.t>=box.top-1&&box.b<=box.bot+2&&box.l>=0&&box.r<=box.w,'the notebook, with its sheets and boards, fits between the bars '+JSON.stringify(box));
   // a turn still lands exactly
   await A.evaluate(()=>flip(31,600));await A.waitForTimeout(1300);
-  ok(await A.evaluate(()=>cs===31&&!flipping&&$('#fl').style.display==='none'&&!document.querySelector('#sp .dk')),'a page turn works and lands (no slabs come back)');
-  // Update 39: the page in the air lies over the gutter and the light – before, they were drawn over it and the book's
-  // edge showed through the page; lying flat it carries the same gutter, fading as it lifts
-  const tr=await A.evaluate(()=>{flipping=true;prep(32);setAng(0);const z=e=>+getComputedStyle(e).zIndex||0,sp=$('#sp'),f=[...document.querySelectorAll('#fl .face')];
-    const r={fl:z($('#fl')),gut:+getComputedStyle(sp,'::after').zIndex,sr:f.map(x=>x.classList.contains('sr')),g0:+getComputedStyle(f[0],'::before').opacity};
-    setAng(90);r.g90=+getComputedStyle(f[0],'::before').opacity;setAng(150);r.g150=+getComputedStyle(f[1],'::before').opacity;r.sh150=+getComputedStyle(f[1],'::after').opacity;return r});
-  ok(tr.fl>tr.gut&&tr.sr[0]===false&&tr.sr[1]===true&&tr.g0>.99&&tr.g90<.01&&tr.g150>.45&&tr.sh150>.45,'a page in the air is drawn over the gutter and light (nothing shows through it); flat, it has the same gutter, fading as it lifts '+JSON.stringify(tr));
+  ok(await A.evaluate(()=>cs===31&&!flipping&&$('#fl').style.display==='none'&&!document.querySelector('#sp .dk')),'a page turn works and lands');
+  // the page in the air: drawn in 3D, and its shadow falls on the page under it (worked out from the light)
+  const q0=[pw*.93,H2*.2,pw*.93*Math.sin(PHI)];
+  const lf0=await look({p:q0});
+  await A.evaluate(()=>{flipping=true;prep(32);fs.hand=false;setAng(38)});await A.waitForTimeout(150);
+  const lf1=await look({p:q0,leaf:[pw*.45*Math.cos(.66),0,pw*.45*Math.sin(.66)]});
+  const lum=q=>(q[0]+q[1]+q[2])/3;
+  ok(lf1.leaf[3]>200&&lum(lf1.p)<lum(lf0.p)-6,'a page in the air is a sheet in 3D, and it throws its shadow on the page under it ('+Math.round(lum(lf0.p))+' → '+Math.round(lum(lf1.p))+')');
+  await shot(A,'turning');
+  const bd=await A.evaluate(async()=>{fs.hand=true;for(let i=0;i<30;i++)b3Draw();const a=B3.bend;fs.hand=false;for(let i=0;i<30;i++)b3Draw();return [a,B3.bend]});
+  ok(bd[0]>.2&&bd[1]<-.2,'… it bends a little: pulled by its corner its free edge leads, let go it lags behind '+JSON.stringify(bd.map(x=>+x.toFixed(2))));
   await A.evaluate(()=>endFlip(false));await A.waitForTimeout(700);
   await A.evaluate(()=>{cs=59;renderBrowse()});await A.waitForTimeout(300);
-  const s3=await body();ok(s3.mR===0&&s3.goldR&&s3.mL>=6,'the last pages: the right side is the back cover only');
-  // zoomed in: drawn again, sharper; the theme: the shadow follows it
-  await A.click('#bzoom');await A.waitForTimeout(500);
-  const zk=await A.evaluate(()=>({zk:GLB.zk,r:GLB.cv.width/parseFloat(GLB.cv.style.width),zs}));
-  ok(zk.zk>1.1&&zk.r>1.1,'zoomed in: the body is drawn again at a higher resolution (stays sharp) '+JSON.stringify(zk));
+  ok(await A.evaluate(()=>B3.R.m===1&&B3.R.n===0&&b3Sheets(B3.L.n)>=6),'the last pages: the right side is the back cover only');
+  // the pictures of the pages: made at the size they show, kept while they're used
+  const tx=await A.evaluate(()=>{const e=[...B3.tex.values()].filter(x=>x.t);return {n:e.length,w:Math.max(...e.map(x=>x.w)),tw:B3.tw}});
+  ok(tx.n>=1&&tx.w<=2048&&tx.w>=256,'the pages’ pictures are made at the size they show ('+tx.w+' px wide, '+tx.n+' kept)');
+  // zoomed in: the pictures are made sharper, and the notebook moves to the page (the translate works again)
+  await A.click('#bzoom');await A.waitForTimeout(700);
+  const zk=await A.evaluate(()=>{b3Draw();return {k:CAM.k,tw:B3.tw,tr:$('#tilt').style.translate,zs}});
+  ok(zk.k>1.1&&zk.tw>tx.tw&&zk.tr!=='','zoomed in: the notebook comes closer, its pages are drawn sharper '+JSON.stringify(zk));
   await A.evaluate(()=>resetZoom());await A.waitForTimeout(300);
+  // opened from the shelf: it flies from its place to the middle
+  await A.evaluate(()=>closeBook());await A.waitForTimeout(400);
+  ok(await A.evaluate(()=>B3.tex.size===0),'back on the shelf: the pages’ pictures are freed');
+  const cell=await A.evaluate(()=>{const c=[...document.querySelectorAll('#grid .cell')].find(x=>x.textContent.includes('Recipes')),r=c.querySelector('.front').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  await A.evaluate(()=>{SET.oanim=true});await A.mouse.click(cell[0],cell[1]);
+  const fl0=await A.evaluate(()=>({fly:!!B3.fly,cx:B3.fly&&B3.fly.cx,cy:B3.fly&&B3.fly.cy,fade:$('#shelf').classList.contains('fade'),bv:$('#bv').classList.contains('fly')}));
+  ok(fl0.fly&&Math.abs(fl0.cx-cell[0])<3&&Math.abs(fl0.cy-cell[1])<3&&fl0.fade&&fl0.bv,'opened from the shelf: the notebook flies from its place on the shelf (the shelf fades out, the desk fades in) '+JSON.stringify(fl0));
+  await A.waitForTimeout(2600);
+  ok(await A.evaluate(()=>!B3.fly&&!$('#shelf').classList.contains('fade')&&getComputedStyle($('#shelf')).display==='none'&&!$('#bv').classList.contains('fly')&&!document.querySelector('#bvbg')),'… and lands in the middle; the shelf is gone');
+  // the graphics card resets: the notebook stays, drawn by CSS as before
+  const lost=await A.evaluate(async()=>{B3.gl.getExtension('WEBGL_lose_context').loseContext();await new Promise(r=>setTimeout(r,300));return {ok:B3.ok,b3:$('#bv').classList.contains('b3'),cv:!!document.querySelector('#b3'),n:($('#pr').style.boxShadow.match(/px/g)||[]).length}});
+  ok(lost.ok===false&&!lost.b3&&!lost.cv&&lost.n>=20,'if the graphics card resets: the same notebook with the CSS edges, nothing lost '+JSON.stringify(lost));
   // without WebGL: the same notebook with the CSS edges (box-shadows), as before
   const B=await (await b.newContext({viewport:{width:1100,height:760}})).newPage();B.errs=[];B.on('pageerror',e=>B.errs.push(e.message));all.push(B);
   await B.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());await B.goto(URL0+'&gl=0');
   await B.waitForSelector('#a-em',{timeout:15000});await B.fill('#a-em','album36@example.com');await B.fill('#a-pw','secret123');await B.click('#acc-body button[type=submit]');
   await B.waitForFunction(()=>ACC.libUid&&!ACC.gate&&data.length,null,{timeout:20000});await B.waitForTimeout(800);
-  const fb=await B.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:'lines',c:'#f6f2e8'}}data.push(nb);SET.oanim=false;showBrowse(nb);cs=30;renderBrowse();return {ok:GLB.ok,canvas:!!document.querySelector('#sp #bkbody'),sh:$('#pr').style.boxShadow}});
-  ok(fb.ok===false&&!fb.canvas&&/rgb\(201, ?154, ?46\)/.test(fb.sh)&&(fb.sh.match(/px/g)||[]).length>=20,'without WebGL (or if the graphics card resets): the same edges as box-shadows, nothing missing'+' '+JSON.stringify({ok:fb.ok,c:fb.canvas,n:(fb.sh.match(/px/g)||[]).length}));
+  const fb=await B.evaluate(()=>{const nb=mk('Recipes',data.length,'p');nb.color='#c99a2e';nb.pages=[];for(let i=0;i<120;i++){nb.pages.push(null);nb.ps[i]={p:'lines',c:'#f6f2e8'}}data.push(nb);SET.oanim=false;showBrowse(nb);cs=30;renderBrowse();return {ok:B3.ok,canvas:!!document.querySelector('#b3'),sh:$('#pr').style.boxShadow}});
+  ok(fb.ok===false&&!fb.canvas&&/rgb\(201, ?154, ?46\)/.test(fb.sh)&&(fb.sh.match(/px/g)||[]).length>=20,'without WebGL 2: the same notebook drawn by CSS – box-shadow edges, nothing missing'+' '+JSON.stringify({ok:fb.ok,c:fb.canvas,n:(fb.sh.match(/px/g)||[]).length}));
+  // a new session for the tools (the graphics card was reset above)
+  await A.reload();await A.waitForFunction(()=>ACC.libUid&&!ACC.gate&&data.length,null,{timeout:20000});await A.waitForTimeout(600);
+  await A.evaluate(()=>{SET.oanim=false;showBrowse(data.find(b=>b.title==='Recipes'))});await A.waitForTimeout(600);
   // ---- the tools slide away
   await A.evaluate(()=>{cs=1;renderBrowse();showEditor(2)});await A.waitForTimeout(900);
   const ed0=await A.evaluate(()=>{const g=$('#dgrab'),d=$('#dock'),gr=g.getBoundingClientRect(),dr=d.getBoundingClientRect();return {ph:$('#paper').getBoundingClientRect().height,ex:g.getAttribute('aria-expanded'),lab:g.getAttribute('aria-label'),

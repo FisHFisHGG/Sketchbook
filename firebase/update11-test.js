@@ -52,16 +52,20 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'/book.png'});
   ok(await A.evaluate(()=>$('#bpg').textContent==='Pages 81–82 of 120'),'… and it’s at pages 81–82');
   // the open book fits between the bars and sits in the middle; a computer shows it a bit further back
-  const fitOf=p=>p.evaluate(()=>{const m=$('#bmain').getBoundingClientRect(),l=$('#pl').getBoundingClientRect(),r=$('#pr').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect(),eb=edgeW($('#sp').offsetWidth,cur.pages.length).b; // the sheets and the cover board under the pages (Update 36)
-    const top=Math.min(l.top,r.top),bot=Math.max(l.bottom,r.bottom)+eb;return {gt:Math.round(top-m.top),gb:Math.round(m.bottom-bot),fill:Math.round((bot-top)/m.height*100),under:bot<=bb.top+1}});
+  // what shows: the notebook drawn in 3D (Update 40: the pixels of its canvas – pages, sheets and boards, not the soft shadow), or the CSS book
+  const shown=p=>p.evaluate(()=>{if(!B3.ok){const l=$('#pl').getBoundingClientRect(),r=$('#pr').getBoundingClientRect(),eb=edgeW($('#sp').offsetWidth,cur.pages.length).b;return {t:Math.min(l.top,r.top),b:Math.max(l.bottom,r.bottom)+eb,h:l.height}}
+    b3Draw();const c=B3.cv,k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const d=x.getImageData(0,0,c.width,c.height).data,sc=c.width/c.clientWidth,vr=$('#bv').getBoundingClientRect();
+    let t=1e9,b=-1;for(let y=0;y<c.height;y+=2)for(let X=0;X<c.width;X+=3)if(d[(y*c.width+X)*4+3]>215){t=Math.min(t,y);b=Math.max(b,y)}return {t:t/sc+vr.top,b:b/sc+vr.top,h:(b-t)/sc}});
+  const fitOf=async p=>{const s=await shown(p);return p.evaluate(s=>{const m=$('#bmain').getBoundingClientRect(),bb=$('#bv .bar.bot').getBoundingClientRect();
+    return {gt:Math.round(s.t-m.top),gb:Math.round(m.bottom-s.b),fill:Math.round((s.b-s.t)/m.height*100),under:s.b<=bb.top+1}},s)};
   const f1=await fitOf(A);
   ok(f1.gt>8&&f1.gb>8&&Math.abs(f1.gt-f1.gb)<=4&&f1.fill>=80&&f1.fill<=90,'a computer: the open book is in the middle, a bit back from the bars (gap '+f1.gt+' / '+f1.gb+' px, '+f1.fill+'% of the height)');
-  await A.click('#bzoom');await A.waitForTimeout(500);
-  const z1=await A.evaluate(()=>{const bb=$('#bv .bar.bot').getBoundingClientRect(),t=$('#bv .bar').getBoundingClientRect(),l=$('#pl').getBoundingClientRect();return l.bottom<=bb.top&&l.top>=t.bottom&&l.height>$('#sp').offsetHeight});
+  const h0=(await shown(A)).h;await A.click('#bzoom');await A.waitForTimeout(700);
+  const zs1=await shown(A),z1=await A.evaluate(s=>{const bb=$('#bv .bar.bot').getBoundingClientRect(),t=$('#bv .bar').getBoundingClientRect();return s.b<=bb.top+2&&s.t>=t.bottom-2},zs1)&&zs1.h>h0*1.1;
   await A.evaluate(()=>resetZoom());
   ok(z1,'zoom: the page gets bigger and still stays between the bars');
   // lighter for tablets
-  ok(await A.evaluate(()=>{const sh=$('#pr').style.boxShadow+$('#pl').style.boxShadow;return !document.querySelector('#sp .dk')&&(GLB.ok?!!document.querySelector('#sp #bkbody'):(sh.match(/px/g)||[]).length>30)&&!$('#pl').style.filter}),'the pages stacked under the open ones are thin sheets on the edges (drawn by the graphics card, Update 37 – or box-shadows without WebGL): no slabs behind, no pictures, no filters');
+  ok(await A.evaluate(()=>{const sh=$('#pr').style.boxShadow+$('#pl').style.boxShadow;return !document.querySelector('#sp .dk')&&(B3.ok?!!document.querySelector('#b3'):(sh.match(/px/g)||[]).length>30)&&!$('#pl').style.filter}),'the pages stacked under the open ones are thin sheets on the edges (the notebook drawn in 3D, Update 40 – or box-shadows without WebGL 2): no slabs behind, no pictures, no filters');
   ok(await A.evaluate(()=>{const c=getComputedStyle($('#sp'),'::after');return c.content!=='none'&&c.filter==='none'&&/gradient/.test(c.backgroundImage)}),'… and the gutter is a light gradient (no filter)');
   ok(await A.evaluate(()=>getComputedStyle($('#sp'),'::before').filter==='none'),'the shadow under the book has no blur filter');
   const same=await A.evaluate(()=>{const a=$('#pl img'),b2=$('#pr img');renderBrowse();return a===$('#pl img')&&b2===$('#pr img')});

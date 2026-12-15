@@ -157,7 +157,18 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
    (no blur filter – kept light for tablets), and the gutter: the pages curve down into the spine */
 #sp::before{content:"";position:absolute;left:1%;right:-4%;top:9%;bottom:-12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 62%,transparent) 25%,color-mix(in srgb,var(--sh) 24%,transparent) 66%,transparent);z-index:-1;pointer-events:none;transition:left .5s ease}
 #sp.shut::before{left:48%;right:-6%} /* closed: only under the cover (the left half is empty) */
-#bkbody{position:absolute;pointer-events:none}#sp.gl::before{display:none} /* the graphics card draws the sheets, boards and shadow (glbDraw) */
+/* Update 40: the notebook in 3D (WebGL 2) – the canvas under the bars; the HTML pages stay, invisible (what your finger touches) */
+#b3,#bvbg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#bv.b3>.bar,#bv.b3>#bmain{position:relative;z-index:1}
+#bv.b3 #sp .pg{background:none!important;box-shadow:none!important}
+#bv.b3 #sp .pg>*,#bv.b3 #fl,#bv.b3 #sp .rf,#bv.b3 #sp>.fsh{visibility:hidden}
+#bv.b3 #sp::before,#bv.b3 #sp::after,#bv.b3 #sp .pg.cv::after{display:none}
+#bv.b3 #sp.in{animation:none}
+/* opened from the shelf: the shelf fades out, the desk fades in, while the notebook flies to the middle (b3Fly) */
+#bv.fly{background:transparent!important}#bvbg{animation:bvin .5s ease both}#bv.fly>.bar{animation:bvin .4s ease .3s both}
+#shelf.hidden.fade{display:block!important;pointer-events:none;animation:shout .45s ease forwards}
+@keyframes bvin{from{opacity:0}}@keyframes shout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#bvbg,#bv.fly>.bar,#shelf.hidden.fade{animation-duration:1ms}}
 #sp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:10px;
   background:linear-gradient(90deg,transparent 40%,rgba(40,32,18,.035) 45.6%,rgba(40,32,18,.12) 48.8%,rgba(40,32,18,.2) 49.88%,rgba(40,32,18,.05) 50.04%,rgba(40,32,18,.1) 50.3%,rgba(40,32,18,.035) 54%,transparent 60%),
     linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%,transparent 62%,rgba(60,48,28,.06))} /* the gutter, and the light from above */
@@ -1509,7 +1520,7 @@ function renderShelf(){
     c.append(cap);
     const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+bkName(b));x.setAttribute('aria-haspopup','menu');
     x.onclick=e=>{e.stopPropagation();bookMenu(b,x)};
-    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');showBrowse(b)};
+    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');const fe=c.querySelector('.front');B3.from=fe?{r:fe.getBoundingClientRect(),fe}:null;showBrowse(b)};
     c.oncontextmenu=e=>{e.preventDefault();if(DRAG||Date.now()-DRAGT<900)return;bookMenu(b,x)};
     shelfDrag(w,c,b);
     w.append(c,x);g.append(w);
@@ -1533,7 +1544,7 @@ async function newNotebook(){
   catNew(b);data.push(b);persist();showBrowse(b);use('book_new');
   if(r.team){openTeam(b);$('#tm-make').click()} // a shared notebook: ready to invite people at once
 }
-function closeBook(){if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
+function closeBook(){if(B3.fly)b3FlyEnd();b3Free();if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
 /* ----- Recently deleted: a deleted notebook is kept 30 days and can be restored ----- */
 function trashBook(b,remote){
   const id=String(b.id);data=data.filter(k=>k!==b);UNL.delete(id);
@@ -1612,32 +1623,34 @@ function setImg(el,i){
 }
 function showBrowse(b){
   const tb=b||cur;if(tb&&isMem(tb)&&plan!=='pro'){if(!b&&cur)closeBook();teamLocked(tb);return} // someone else's shared notebook needs Pro
-  let tg=-1,still=false;if(b){cur=b;setDims(b);zs=0;cs=-1;tg=typeof b.cs==='number'?Math.max(-1,Math.min(b.cs,Math.max(0,(b.pages.length-1)>>1))):-1;
+  let tg=-1,still=false;if(b){cur=b;setDims(b);zs=0;cs=-1;B3.c=null;tg=typeof b.cs==='number'?Math.max(-1,Math.min(b.cs,Math.max(0,(b.pages.length-1)>>1))):-1;
     if(SET.oanim===false&&tg>=0){cs=tg;tg=-1;still=true}} // Settings → Opening animation off: straight to the page
   endFloat();$('#btitle').value=cur.title;
   $('#shelf').classList.add('hidden');$('#ed').classList.add('hidden');$('#bv').classList.remove('hidden');
   docTitle();syncLockBtn();guestUI();renderBrowse();
-  if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){sp.offsetWidth;sp.classList.add('in')}if(tg>=0)resume(b,tg);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
+  const fr=B3.from;B3.from=null;let fl=false;
+  if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){fl=B3.ok&&!!fr&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&b3Fly(fr);if(!fl){sp.offsetWidth;sp.classList.add('in')}}if(tg>=0)resume(b,tg,fl?430:700);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
 }
 /* The open book's size. It fills the free room exactly, counting the page edges and the tilt (the bottom of the book
    comes closer, so it looks bigger and lower), and it sits in the middle. A computer shows it a bit further back
    (88% of the height); phones and tablets show it as big as fits. */
 const TILT=8,PERSP=1500;let spDy=0;
-function tiltBox(h,eb,deg){ // how far a tilted box h tall reaches below (b) and above (t) its middle; eb = page edges under it
-  const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),yb=h/2+eb,k=PERSP/(PERSP-yb*s);
-  return {b:yb*c*k,t:h/2*c*PERSP/(PERSP+h/2*s),k}; // k: how much bigger the bottom looks
+function tiltBox(h,eb,deg,D){ // how far a tilted box h tall reaches below (b) and above (t) its middle; eb = page edges under it
+  D=D||PERSP;const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),yb=h/2+eb,k=D/(D-yb*s);
+  return {b:yb*c*k,t:h/2*c*D/(D+h/2*s),k}; // k: how much bigger the bottom looks
 }
 function spFit(W,H,a,P,far){
-  const box=w=>{const e=edgeW(w,P),q=tiltBox(w/a,e.b,TILT);q.x=w/2*q.k+(far?e.x:Math.min(e.x,8));return q}; // x: half the width
+  const box=w=>{if(B3.ok){const q=b3Ext(w,w/a,P,perspOf(w),TILT);if(!far)q.x=Math.min(q.x,w/2*1.04+8);return q} // the 3D notebook: exactly what shows
+    const e=edgeW(w,P),q=tiltBox(w/a,e.b,TILT,perspOf(w));q.x=w/2*q.k+(far?e.x:Math.min(e.x,8));return q}; // x: half the width
   // (on a phone or tablet held upright the side edges of the pages may go a little past the screen, so the pages are bigger)
   const fh=far?H*.88:H-6,fw=far?W*.94:W;let lo=120,hi=8000;
   for(let i=0;i<26;i++){const m=(lo+hi)/2,q=box(m);if(q.b+q.t<=fh&&2*q.x<=fw)lo=m;else hi=m}
   const q=box(lo);return {w:Math.floor(lo),dy:(q.b-q.t)/2};
 }
 function fitSp(){
-  const s=$('#sp'),m=$('#bmain');if(!cur||m.clientWidth<40)return;
+  const s=$('#sp'),m=$('#bmain');if(!cur||m.clientWidth<40)return;b3Init();
   const f=spFit(m.clientWidth-8,m.clientHeight-8,cur.o==='l'?8/3:1.5,cur.pages.length,!matchMedia('(pointer:coarse)').matches);
-  s.style.width=f.w+'px';spDy=Math.round(f.dy);s.style.perspective=Math.round(f.w*1.7)+'px';
+  s.style.width=f.w+'px';spDy=Math.round(f.dy);s.style.perspective=Math.round(f.w*1.7)+'px';m.style.perspective=perspOf(f.w)+'px';
 }
 function renderDecks(){
   const sp=$('#sp');sp.querySelectorAll('.dk').forEach(e=>e.remove());
@@ -1683,108 +1696,339 @@ function stackSh(side,n,P,w){
   out.push(side*X.toFixed(1)+'px '+Y.toFixed(1)+'px 0 '+bc,'0 '+Y.toFixed(1)+'px 0 '+bc,side*(X+1.5).toFixed(1)+'px '+(Y+1.5).toFixed(1)+'px 0 '+bd,'0 '+(Y+1.5).toFixed(1)+'px 0 '+bd);
   return out;
 }
-const edgeW=(w,P)=>{if(GLB.ok){const g=glbGeo(w),E=(glbSheets(P)+1.25)*g.s;return {x:E+g.bw+2,b:E*.3+g.bw*1.15+2}}
+const edgeW=(w,P)=>{if(B3.ok){const G=b3Geo(w,w/1.5,P);return {x:b3Sheets(P)*G.sx+G.bw+2,b:G.ovY+G.tb+2}}
   const st=Math.max(2,Math.round(w*.005)),E=Math.max(3*st,Math.min(8*st,thick(w,P).pt)),bw=Math.max(3,Math.round(st*1.5));return {x:E+bw+1.5,b:E*.42+bw+4.5}}; // how far the edges reach out and down (for fitting the book)
 function setEdges(el,side,s){
   const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2),n=side===1?(s<0?P:Math.max(0,P-(2*s+2))):Math.max(0,2*s);
-  if(glbInit()){ // drawn by the graphics card (below): the page itself casts no CSS shadow
-    GLB[side===1?'R':'L']=side===1?{m:s<0?2:1,n}:{m:s<0?0:1,n};el.style.boxShadow='none';glbSoon();return}
+  if(b3Init()){ // the notebook in 3D (b3Draw): its sides – m: 0 nothing, 1 open, 2 closed (the cover on top); n: pages
+    B3[side===1?'R':'L']=side===1?{m:s<0?2:1,n}:{m:s<0?0:1,n};el.style.boxShadow='none';b3Soon();return}
   if(side===-1&&s<0)return;
   const sh=s<0?edgeSh(side,[[T.tc,cc],[T.pt,'p']]):stackSh(side,n,P,$('#sp').offsetWidth||600);
   el.style.boxShadow=sh.concat(['0 20px 36px -12px var(--sh)']).join(',');
 }
-/* The open book's body, drawn by the graphics card (Update 37, asked by the owner: “the best-looking notebooks”, after
-   photos of another app): a small program in GLSL (the graphics card's own language, through WebGL) draws, under the
-   pages, the sheets of the notebook – each one a little further out and lower, with a little air and a soft shadow between
-   them, the bottom ones in the shade –, the cover boards in the notebook's colour with their thickness, and the soft shadow
-   the book casts on the desk with the light coming from above. Every pixel is worked out exactly (soft shadows without blur
-   filters, sharp on any screen); it's drawn again only when something changes (a page turn, the size, the theme). The
-   pages themselves stay HTML. Without WebGL the edges stay box-shadows (stackSh()). Data: GLB.L / GLB.R = {m: 0 none,
-   1 open, 2 closed (the cover on top), n: pages on that side}. */
-const GLB_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const GLB_FS=`precision highp float;
-uniform vec2 uRes,uOff,uL,uRt;uniform float uDpr,uW,uH,uS,uR,uBw,uE,uEL,uER;uniform vec3 uBoard,uBoardD,uPaper;uniform vec4 uSh;
-float box(vec2 p,vec2 a,vec2 b,vec4 r){ // signed distance to a box; corner radii r = top-left, top-right, bottom-right, bottom-left (y goes down)
-  vec2 c=(a+b)*.5,h=(b-a)*.5;p-=c;float k=p.x<0.?(p.y<0.?r.x:r.w):(p.y<0.?r.y:r.z);
-  vec2 q=abs(p)-h+k;return min(max(q.x,q.y),0.)+length(max(q,0.))-k;}
-float kDy=.3; // how much lower each sheet is (a closed book: less – its sheets show at the side)
-float sheet(vec2 p,float sd,float o){ // a sheet of one side, o px out from the open page: it fans out from the spine, a little lower too
-  float dy=o*kDy;
-  if(sd>0.)return box(p,vec2(uW*.5,dy),vec2(uW+o,uH+dy),vec4(0.,uR,uR,0.));
-  return box(p,vec2(-o,dy),vec2(uW*.5,uH+dy),vec4(uR,0.,0.,uR));}
-float board(vec2 p,float sd,float m){ // the cover board under one side (m: 2 = a closed book, only its back cover): just past that side's sheets
-  float x=(sd>0.?uER:uEL)+uBw,y0=m>1.5?uS*.6:3.,y1=uH+uE*kDy+uBw*1.15,rb=uR+4.;
-  if(sd>0.)return box(p,vec2(uW*.5-(m>1.5?1.:0.),y0),vec2(uW+x,y1),vec4(m>1.5?3.:0.,rb,rb,m>1.5?3.:0.));
-  return box(p,vec2(-x,y0),vec2(uW*.5,y1),vec4(rb,0.,0.,rb));}
-vec4 over(vec4 top,vec4 bot){return top+bot*(1.-top.a);}
-float cov(float d){return clamp(.5-d*uDpr,0.,1.);}
-vec4 side(vec2 p,float sd,vec2 st){
-  float m=st.x,n=st.y;vec4 acc=vec4(0.);if(m<.5)return acc;
-  float closed=step(1.5,m),o0=closed*uS*1.25; // a closed book: the cover's own thickness first
-  kDy=closed>.5?.12:.3;
-  // the cover board, its edge a little darker (its thickness), a contact shadow where the sheets lie on it
-  float db=board(p,sd,m);float last=n>0.?sheet(p,sd,o0+n*uS):(closed>.5?sheet(p,sd,o0):sheet(p,sd,0.));
-  vec3 bc=mix(uBoardD,uBoard,smoothstep(0.,2.6,-db));
-  bc*=1.-.42*exp(-max(last,0.)/(uS*.55)); // the stack's shadow on the board
-  bc*=1.+.06*(1.-smoothstep(0.,uH*.5,p.y)); // light from above
-  float c=cov(db);acc=over(vec4(bc*c,c),acc);
-  // the sheets, the lowest first; the one above throws a soft shadow just past its edge: a little air between them
-  for(int i=8;i>=1;i--){float k=float(i);if(k>n)continue;
-    float o=o0+k*uS,d=sheet(p,sd,o),da=sheet(p,sd,o-uS);
-    vec3 pc=uPaper*(1.-.016*k);
-    pc*=1.-.30*exp(-max(da,0.)/(uS*.34));
-    pc*=1.-.07*smoothstep(-1.3,0.,d); // the paper's own edge
-    pc*=1.-.025*step(uH,p.y); // the bottom edges get a little less light than the sides
-    float cc=cov(d);acc=over(vec4(pc*cc,cc),acc);}
-  if(closed>.5){float d=sheet(p,sd,o0);vec3 tc=mix(uBoardD,uBoard,.35);float cc=cov(d);acc=over(vec4(tc*cc,cc),acc);}
-  float dp=sheet(p,sd,0.);float cp=cov(dp+.6);acc=over(vec4((closed>.5?uBoard:uPaper)*cp,cp),acc); // under the page (HTML) – under a closed cover, the cover's colour
-  return acc;}
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr-uOff;
-  float sd=p.x<uW*.5?-1.:1.;vec2 st=sd>0.?uRt:uL;
-  vec4 col=side(p,sd,st);
-  // the shadow on the desk: light from above, a little to the left – soft and wide, darker close to the book
-  // (Update 38: the book floats above the desk – its shadow further down, wider and softer, no contact shadow)
-  vec2 so=vec2(uW*.01,uH*.06);float dl=uL.x>.5?board(p-so,-1.,uL.x):1e4,dr=uRt.x>.5?board(p-so,1.,uRt.x):1e4;
-  float ds=min(dl,dr),a=uSh.a*(1.-smoothstep(-uH*.025,uH*.095,ds))*.75;
-  a*=.3+.7*smoothstep(uH*.05,uH*.75,p.y); // the light comes from above: the shadow is mostly below the book
-  gl_FragColor=over(col,vec4(uSh.rgb*a,a));}`;
-const GLB={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0};
-function glbInit(){
-  if(GLB.ok!==null)return GLB.ok;GLB.ok=false;
-  try{
-    if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the box-shadow edges)
-    const cv=document.createElement('canvas');cv.id='bkbody';cv.setAttribute('aria-hidden','true');
-    const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return false;
-    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,GLB_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLB_FS));gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
-    gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    'uRes uOff uL uRt uDpr uW uH uS uR uBw uE uEL uER uBoard uBoardD uPaper uSh'.split(' ').forEach(n=>GLB.u[n]=gl.getUniformLocation(pr,n));
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;cv.remove();$('#sp').classList.remove('gl');if(cur&&!$('#bv').classList.contains('hidden'))renderBrowse()}); // the graphics card was reset: back to the CSS edges
-    GLB.gl=gl;GLB.cv=cv;GLB.ok=true;$('#sp').classList.add('gl');
-  }catch(e){console.warn('book body',e);GLB.ok=false}
-  return GLB.ok;
-}
+/* ===== The notebook in 3D (Update 40, asked by the owner: “make the album again from zero, with the best programming
+   language there is, so it looks as good as it can – study that video, the details, the animations, the shadows, how it
+   opens, how the page moves”). The open notebook is a real 3D object now, drawn by the graphics card: WebGL 2, with its
+   own small programs in GLSL (the graphics card's language). Like the notebook in the video:
+   - the two open pages rise a little from the spine (B3_PHI) and come down into it, so the spread is a soft V; the light
+     comes from above, a little from the left: the left page is a touch darker, the gutter is in the shade;
+   - under each page its sheets, each one a little further out (they fan out), and under them the cover board in the
+     notebook's colour, with its thickness; a closed notebook is a block – the cover on top, its pages' edges at the side;
+   - the page you turn is a sheet of paper in 3D: it bends a little (its free edge lags behind – or leads, when you pull it
+     by the corner), gets less light the more it stands up and throws its shadow on the page under it, worked out for
+     every pixel from where the light is; the cover turns on its hinge, with page 1 on its inside;
+   - the notebook floats above the desk: its shadow is big, soft and further down;
+   - opened from the shelf, the notebook flies from its place to the middle, turning so you see its side (b3Fly()).
+   The pages are still in the page (HTML), invisible: they're what your finger touches, and what you see without WebGL 2
+   (the CSS book; ?gl=0 in tests). Drawn only when something changes. The pictures of the pages (textures) are made at
+   the size they have on the screen and kept while they're in use (b3Tex()). Book coordinates: px of the open spread, the
+   middle of the spine at 0, x to the right, y down, z up out of the pages. */
+const B3={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0,tex:new Map(),tick:0,a:0,bend:0,fly:null,from:null,c:null,c0:null,ct:0,tw:512,white:null};
+const B3_PHI=11*Math.PI/180,B3_N=30;
+const B3_LT=(()=>{const v=[-.36,-.52,.78],l=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/l)})(); // towards the light: above, a little to the left and behind
+const b3Sheets=n=>n?Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(n)*.6))):0; // sheets shown under a page, for n pages on that side
+const perspOf=w=>Math.round(Math.max(760,w*1.75)); // how close the eye is: like the video, the raised outer edges look a little bigger
+function b3Geo(W,H,P){const pw=W/2,u=Math.max(3,Math.min(8,W*.0068)); // the sizes of the notebook's parts, for a W×H spread
+  return {W,H,pw,r:Math.max(6,Math.min(12,W*.012)),sx:u*.85,sy:H*.0024,bw:Math.max(3.5,u*1.1),ovY:Math.max(2,u*.45),tb:Math.max(2.5,u*.7),Tc:thick(W,P).pt,rg:pw*.05,hf:H*.075}}
+const b3H=(G,n,P)=>n?Math.max(b3Sheets(n)*1.3,G.Tc*Math.min(1,n/Math.max(1,P))):0; // how high a side's pages are
+// the angle of a page s px from the spine, lying on h px of pages: rising from the spine, coming down into it; c = how open (0: closed, flat)
+function b3Beta(G,s,h,c){const rl=Math.max(G.pw*.05,h*.9);return c*(Math.atan(h/rl*Math.exp(-s/rl))+B3_PHI*s/Math.sqrt(s*s+G.rg*G.rg))}
 const rgb3=c=>{const m=String(c).match(/^#([0-9a-f]{6})$/i);if(m){const v=parseInt(m[1],16);return [(v>>16)/255,(v>>8&255)/255,(v&255)/255]}
   const q=String(c).match(/[\d.]+/g)||[0,0,0];return [q[0]/255,q[1]/255,q[2]/255,q[3]==null?1:+q[3]]};
-function glbGeo(W){const s=Math.max(3,Math.min(8,W*.0068)),bw=Math.max(4,Math.round(s*1.35));return {s,bw,E:8.25*s}}
-const glbSheets=n=>n?Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(n)*.6))):0; // sheets shown for n pages on a side
-function glbSoon(){if(!GLB.raf)GLB.raf=requestAnimationFrame(glbDraw)}
-function glbDraw(){
-  GLB.raf=0;if(!GLB.ok||!cur)return;const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight;if(W<40||H<40)return;
-  const cv=GLB.cv,gl=GLB.gl,u=GLB.u;if(cv.parentNode!==sp)sp.prepend(cv);
-  const g=glbGeo(W),mL=glbSheets(GLB.L.n),mR=glbSheets(GLB.R.n),EL=mL*g.s,ER=(mR+(GLB.R.m===2?1.25:0))*g.s,E=Math.max(EL,ER),mx=Math.ceil(g.E+g.bw+W*.03+4),mt=Math.ceil(H*.07),mb=Math.ceil(H*.25),cw=W+2*mx,ch=H+mt+mb;
-  let dpr=Math.min(2,devicePixelRatio||1)*(GLB.zk||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
-  const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
-  cv.style.cssText='left:'+(-mx)+'px;top:'+(-mt)+'px;width:'+cw+'px;height:'+ch+'px';
-  const sh=rgb3(getComputedStyle($('#bv')).getPropertyValue('--sh').trim()||'rgba(20,30,35,.34)'),bc=rgb3(boardCol(cur,0)),bd=rgb3(boardCol(cur,.3)),pp=rgb3(PAPER).map(v=>v*.985);
-  gl.viewport(0,0,pw,ph);gl.uniform2f(u.uRes,pw,ph);gl.uniform2f(u.uOff,mx,mt);gl.uniform1f(u.uDpr,pw/cw);gl.uniform1f(u.uW,W);gl.uniform1f(u.uH,H);
-  gl.uniform1f(u.uS,g.s);gl.uniform1f(u.uR,10);gl.uniform1f(u.uBw,g.bw);gl.uniform1f(u.uE,E);gl.uniform1f(u.uEL,EL);gl.uniform1f(u.uER,ER);
-  gl.uniform2f(u.uL,GLB.L.m,mL);gl.uniform2f(u.uRt,GLB.R.m,mR);
-  gl.uniform3f(u.uBoard,bc[0],bc[1],bc[2]);gl.uniform3f(u.uBoardD,bd[0],bd[1],bd[2]);gl.uniform3f(u.uPaper,pp[0],pp[1],pp[2]);gl.uniform4f(u.uSh,sh[0],sh[1],sh[2],Math.min(.75,(sh[3]??.34)*1.25));
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+const c3=c=>rgb3(c).slice(0,3);
+const B3_VS=`#version 300 es
+precision highp float;
+in vec3 aP;in vec3 aN;in vec2 aS;
+uniform vec2 uCv,uO,uFlyC;uniform float uD;uniform vec4 uCam,uRot,uFly,uFR;uniform vec3 uFP;
+out vec3 vP;out vec3 vN;out vec2 vS;
+void main(){
+  vec3 q=aP-uFP; // the flight from the shelf: turned around the closed notebook's middle
+  q=vec3(q.x*uFR.x+q.z*uFR.y,q.y,-q.x*uFR.y+q.z*uFR.x);
+  q=vec3(q.x,q.y*uFR.z-q.z*uFR.w,q.y*uFR.w+q.z*uFR.z);
+  vec3 p=q+uFP;
+  p.x+=uCam.x+uCam.y;p*=uCam.z; // like the page's CSS: #sp's shift, then #tilt: translateX, scale, rotateY, rotateX, translate
+  p=vec3(p.x*uRot.z+p.z*uRot.w,p.y,-p.x*uRot.w+p.z*uRot.z);
+  p=vec3(p.x,p.y*uRot.x-p.z*uRot.y,p.y*uRot.y+p.z*uRot.x);
+  p.y+=uCam.w;
+  float w=(uD-p.z)/uD;vec2 s=uO+p.xy/w;
+  s=uFlyC+(s-uFlyC)*uFly.x+uFly.yz;
+  gl_Position=vec4((s.x/uCv.x*2.-1.)*w,(1.-s.y/uCv.y*2.)*w,clamp(-p.z/6000.,-1.,1.)*w,w);
+  vP=aP;vN=aN;vS=aS;}`;
+const B3_FS=`#version 300 es
+precision highp float;
+in vec3 vP;in vec3 vN;in vec2 vS;
+uniform sampler2D uTA,uTB;
+uniform vec4 uA,uB,uSz,uIn,uF,uLeaf,uShC,uR0,uR1,uPen;uniform vec3 uL;uniform float uLeafZ;
+out vec4 o;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}
+float foot(vec2 p,vec4 r){return r.z<=r.x?1e5:rbox(p-(r.xy+r.zw)*.5,(r.zw-r.xy)*.5,uPen.z);}
+void main(){
+  if(uF.w>1.5){ // the shadow on the desk: soft and wide, the notebook floats above it
+    float d=min(foot(vS,uR0),foot(vS,uR1));
+    float a=uShC.a*(.55*(1.-smoothstep(-uPen.x,uPen.x,d))+.45*(1.-smoothstep(-uPen.y*.25,uPen.y,d)));
+    o=vec4(uShC.rgb*a,a);return;}
+  bool A=gl_FrontFacing;vec4 S=A?uA:uB;float w=uSz.x,h=uSz.y,m=S.x;
+  float d=-1e3,cov=1.;
+  if(uF.w<.5){ // a page, a sheet or a board: rounded outer corners, smooth edges (no edge on the spine's side)
+    d=rbox(vec2(max(vS.x,w*.5),vS.y)-vec2(w,h)*.5,vec2(w,h)*.5,uSz.z);
+    cov=clamp(.5-d/max(fwidth(d),1e-3),0.,1.);if(cov<.004)discard;}
+  vec3 n=normalize(uF.w>.5?vN:(A?vN:-vN));
+  vec2 uv=vec2(vS.x/w,vS.y/h);if(!A)uv.x=1.-uv.x; // the other side: a left page
+  vec3 c=S.yzw;
+  if(m>.5&&m<1.5)c=A?texture(uTA,uv).rgb:texture(uTB,uv).rgb;
+  else if(m>1.5&&m<2.5){ // the inside of the front cover: page 1 on the board
+    vec2 pu=vec2(1.-vS.x/uIn.z,(vS.y-uIn.y)/uIn.w),pp=vec2(vS.x,vS.y-uIn.y);
+    float dd=rbox(vec2(max(pp.x,uIn.z*.5),pp.y)-uIn.zw*.5,uIn.zw*.5,uSz.z-2.),k=clamp(.5-dd/max(fwidth(dd),1e-3),0.,1.);
+    c=mix(c,texture(uTB,pu).rgb,k)*(1.-(1.-k)*.14*exp(-max(dd,0.)/3.));} // with the page's soft edge on the board
+  else if(m>2.5&&m<3.5){ // a page flying by in a riffle: paper with faint lines
+    c*=1.-.07*step(.84,fract(vS.y/13.))*step(.1,uv.y)*step(uv.y,.9)*step(.09,uv.x)*step(uv.x,.9);}
+  else if(m>3.5&&m<4.5){ // the cover: its picture, light from the top left, the hinge's groove near the spine
+    vec3 t=texture(uTA,uv).rgb;float sn=vS.x/w;
+    c=t*(1.-.34*exp(-sn/.012)-.2*exp(-pow((sn-.072)/.011,2.))+.07*exp(-pow((sn-.094)/.012,2.)))*(1.05-.09*uv.y-.03*uv.x);}
+  else if(m>4.5){ // the edges of the pages: fine lines, one per sheet
+    c*=1.-.13*smoothstep(.55,1.,fract(vS.y/1.6))-.04*vn(vec2(vS.x*.02,vS.y*.6));}
+  // light: a page lying flat shows its true colours; turned away from the light it gets darker
+  float lam=max(dot(n,uL),0.)/uL.z,lit=mix(1.,mix(lam,1.,.6),uF.z);lit=min(lit,1.04); // paper: light comes back from all around too
+  // the gutter: the paper going down into the spine gets less light
+  float ao=1.-uF.x*(.18*exp(-vS.x/(w*.026))+.06*exp(-vS.x/(w*.15)));
+  float lg=1.+uF.x*.022*(.5-vS.y/max(h,1.)); // a touch brighter at the top, the light comes from above
+  float e=1.-uSz.w*(1.-smoothstep(0.,1.5,-d)); // the paper's own edge
+  float g=1.+uF.y*((vn(vS*1.15)-.5)*.022+(vn(vS*.06)-.5)*.014); // the grain of the paper
+  float sh=0.;
+  if(uLeaf.x>.5){ // the shadow of the page in the air: does the way to the light cross it?
+    float al=uLeaf.y;vec3 nl=vec3(-sin(al),0.,cos(al)),el=vec3(cos(al),0.,sin(al)),P=vP-vec3(0.,0.,uLeafZ);float dn=dot(uL,nl);
+    if(abs(dn)>1e-3){float t=-dot(P,nl)/dn;if(t>0.){vec3 hp=P+t*uL;float r=dot(hp,el),pen=1.6+t*.1;
+      sh=smoothstep(-pen,pen,r)*smoothstep(-pen,pen,uLeaf.z-r)*smoothstep(-pen,pen,uLeaf.w-abs(hp.y))*mix(.44,.13,clamp(t/(uLeaf.z*1.3),0.,1.));}}}
+  c*=lit*ao*lg*e*g*(1.-sh);
+  o=vec4(c*cov,cov);}`;
+function b3Init(){
+  if(B3.ok!==null)return B3.ok;B3.ok=false;
+  try{
+    if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the CSS book)
+    const cv=document.createElement('canvas');cv.id='b3';cv.setAttribute('aria-hidden','true');
+    const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true,preserveDrawingBuffer:true});if(!gl)return false;
+    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,B3_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,B3_FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    'uCv uO uFlyC uD uCam uRot uFly uFR uFP uTA uTB uA uB uSz uIn uF uLeaf uShC uR0 uR1 uPen uL uLeafZ'.split(' ').forEach(n=>B3.u[n]=gl.getUniformLocation(pr,n));
+    gl.uniform1i(B3.u.uTA,0);gl.uniform1i(B3.u.uTB,1);
+    B3.va=gl.createVertexArray();gl.bindVertexArray(B3.va);B3.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B3.vb);
+    [['aP',3,0],['aN',3,12],['aS',2,24]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,32,o)});
+    const one=rgba=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rgba));return t};
+    B3.white=one([255,255,255,255]);B3.paperT=one(c3(PAPER).map(v=>Math.round(v*255)).concat(255)); // blank paper (page 1 with nothing on it)
+    B3.an=gl.getExtension('EXT_texture_filter_anisotropic');
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();b3Lost()}); // the graphics card was reset: back to the CSS book
+    $('#bv').prepend(cv);$('#bv').classList.add('b3');
+    B3.gl=gl;B3.cv=cv;B3.ok=true;
+  }catch(e){console.warn('book 3d',e);B3.ok=false}
+  return B3.ok;
+}
+function b3Lost(){B3.ok=false;B3.tex.clear();if(B3.fly)b3FlyEnd();try{B3.cv.remove()}catch(e){}$('#bv').classList.remove('b3');if(cur&&!$('#bv').classList.contains('hidden'))renderBrowse()}
+function b3Soon(){if(B3.ok&&!B3.raf)B3.raf=requestAnimationFrame(b3Draw)}
+// the camera: the page's own 3D (CSS) – it moves the same way, so the notebook stays exactly where your finger finds it
+const CAM={rx:TILT,ry:0,k:1,ox:0,dy:0,bell:0,bry:0};
+const camOf=()=>[CAM.rx+2.5*CAM.bell,CAM.bry*CAM.bell,CAM.k*(1+.035*CAM.bell),CAM.ox,CAM.dy];
+function camCss(snap){ // #tilt follows CAM; snap: at once (a cover turning), else it glides (.35 s, like the CSS transition)
+  const c=camOf(),t=$('#tilt');
+  t.style.transform='rotateX('+c[0].toFixed(2)+'deg)'+(c[1]?' rotateY('+c[1].toFixed(2)+'deg)':'')+' scale('+c[2].toFixed(4)+')'+(c[3]?' translateX('+c[3].toFixed(1)+'px)':'');
+  t.style.translate=c[4]?'0 '+c[4].toFixed(1)+'px':'';
+  if(!B3.ok)return;
+  if(snap||!B3.c){B3.c=c;B3.c0=null}else{B3.c0=B3.c.slice();B3.ct=performance.now()}
+  b3Soon();
+}
+function b3Proj(p,c,D,O,spT){ // a point of the notebook → the screen (like the vertex shader, without the flight)
+  let x=(p[0]+spT+c[3])*c[2],y=p[1]*c[2],z=p[2]*c[2];
+  const ry=c[1]*Math.PI/180,rx=c[0]*Math.PI/180;[x,z]=[x*Math.cos(ry)+z*Math.sin(ry),-x*Math.sin(ry)+z*Math.cos(ry)];
+  [y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];y+=c[4];
+  const w=(D-z)/D;return [O[0]+x/w,O[1]+y/w];
+}
+function b3Ext(w,h,P,D,deg){ // how far the open notebook reaches on the screen from its middle (for fitting it between the bars)
+  const G=b3Geo(w,h,P),m=b3Sheets(P),reach=G.pw+m*G.sx+G.bw,zo=reach*Math.sin(B3_PHI)+G.Tc,Y=h/2+G.ovY,c=[deg,0,1,0,0];let t=0,b=0,x=0;
+  [[reach,-Y,zo],[reach,Y,zo],[reach,Y,zo-G.tb-G.Tc],[0,-Y,0],[0,Y,-G.tb]].forEach(q=>[1,-1].forEach(sd=>{const s=b3Proj([q[0]*sd*Math.cos(B3_PHI),q[1],q[2]],c,D,[0,0],0);t=Math.max(t,-s[1]);b=Math.max(b,s[1]);x=Math.max(x,Math.abs(s[0]))}));
+  return {t,b,x};
+}
+/* ---- the pictures of the pages (textures): made at the size they show on the screen, kept while they're in use ---- */
+const b3Sig=k=>k==='c'?[cur.color,cur.design||'',cur.tex||'',cur.cpv||cur.cover||'',cur.cpv||cur.cover?'':cur.title||'Untitled']:pgParts(k);
+const b3Img=src=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});
+function b3Label(x,tw,th,title){ // a cover without a picture: its name on a label (like .lbl)
+  const q=tw/100,bw=68*q,fs=11*q,pad=6*q;x.font='700 '+fs+'px Caveat,cursive';
+  const words=String(title).split(/\s+/),lines=[];let ln='';
+  for(const wd of words){const t=ln?ln+' '+wd:wd;if(x.measureText(t).width<=bw-2*pad||!ln)ln=t;else{lines.push(ln);ln=wd}}if(ln)lines.push(ln);
+  const lh=fs*1.05,bh=pad+lines.length*lh+3*q+.7*q+5*q,cx=tw/2,cy=th*.4,x0=cx-bw/2,y0=cy-bh/2;
+  x.save();x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=4*q;x.shadowOffsetY=1.5*q;x.fillStyle='#fbf8ef';rrx(x,x0,y0,bw,bh,2.5*q);x.fill();x.restore();
+  x.strokeStyle='rgba(35,48,74,.3)';x.lineWidth=.4*q;rrx(x,x0+1.6*q,y0+1.6*q,bw-3.2*q,bh-3.2*q,1.2*q);x.stroke();
+  x.fillStyle='#23304a';x.textAlign='center';x.textBaseline='top';lines.forEach((l,i)=>x.fillText(l,cx,y0+pad+i*lh));
+  const uw=(bw-2*pad)*.55;x.fillStyle='rgba(35,48,74,.32)';x.fillRect(cx-uw/2,y0+pad+lines.length*lh+3*q,uw,.7*q);
+}
+async function b3Paint(k,sig,tw){
+  const th=Math.round(tw*H/W),c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  if(k==='c'){
+    x.fillStyle=cur.color;x.fillRect(0,0,tw,th);
+    if(cur.tex&&TEX[cur.tex]){const ti=await b3Img(texData(cur));if(ti){const pt=x.createPattern(ti,'repeat'),sc=tw/Math.max(60,$('#sp').offsetWidth/2);pt.setTransform(new DOMMatrix().scale(sc));x.fillStyle=pt;x.fillRect(0,0,tw,th)}}
+    if(cur.design&&DES[cur.design]){const di=await b3Img(desData(cur.design));if(di)x.drawImage(di,0,0,tw,th)}
+    const s=cur.cpv||cur.cover;
+    if(s){const m=await b3Img(s);if(m)x.drawImage(m,0,0,tw,th)}
+    else{try{await document.fonts.load('700 40px Caveat')}catch(e){}b3Label(x,tw,th,cur.title||'Untitled')}
+  }else{x.fillStyle=PAPER;x.fillRect(0,0,tw,th);for(const s of sig){const m=await b3Img(s);if(m)x.drawImage(m,0,0,tw,th)}}
+  return c;
+}
+function b3Tex(k){ // → the texture of page k ('c': the cover) – null while there's none yet (blank paper shows meanwhile)
+  if(!B3.ok||!cur||k==null||k==='x')return null;
+  if(typeof k==='number'&&(k<0||k>=cur.pages.length||pendPg(cur,k)))return null;
+  const sig=b3Sig(k);if(k!=='c'&&!sig.length)return null;
+  const id=cur.id+':'+k,tw=B3.tw;let e=B3.tex.get(id);
+  if(!e){e={t:null,w:0,sig:null,use:0,busy:0,p:null,z:0};B3.tex.set(id,e)}
+  e.use=B3.tick;
+  const same=e.sig&&e.sig.length===sig.length&&e.sig.every((v,i)=>v===sig[i]);
+  if(!e.busy&&(!same||e.w<tw*.8)){
+    e.busy=1;const b=cur;
+    e.p=b3Paint(k,sig,tw).then(c=>{
+      e.busy=0;if(!B3.ok||cur!==b)return;const gl=B3.gl,t=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      if(B3.an)gl.texParameterf(gl.TEXTURE_2D,B3.an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(B3.an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      if(e.t)gl.deleteTexture(e.t);e.t=t;e.w=c.width;e.sig=sig;e.z=c.width*c.height*5.4;b3Soon();
+    }).catch(err=>{e.busy=0;console.warn('page picture',err)});
+  }
+  return e.t;
+}
+function b3Ready(ks){if(!B3.ok)return Promise.resolve();return Promise.all(ks.map(k=>{b3Tex(k);const e=cur&&B3.tex.get(cur.id+':'+k);return e&&e.busy?e.p:null}))}
+function b3Trim(){ // keep the pictures in use; free the oldest past ~150 MB (90 MB on phones and tablets)
+  const cap=matchMedia('(pointer:coarse)').matches?9e7:1.5e8;let tot=0;B3.tex.forEach(e=>tot+=e.z);if(tot<=cap&&B3.tex.size<=16)return;
+  [...B3.tex.entries()].filter(([,e])=>e.use<B3.tick&&!e.busy).sort((a,b)=>a[1].use-b[1].use).forEach(([id,e])=>{if(tot<=cap*.8&&B3.tex.size<=12)return;if(e.t)B3.gl.deleteTexture(e.t);tot-=e.z;B3.tex.delete(id)});
+}
+function b3Free(){if(!B3.ok)return;B3.tex.forEach(e=>{if(e.t)B3.gl.deleteTexture(e.t)});B3.tex.clear();const gl=B3.gl;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+/* ---- the notebook's parts, built again for every picture (a few thousand points – nothing for a graphics card) ---- */
+let B3V=new Float32Array(1<<15),B3VN=0;const B3DC=[];
+function b3V(x,y,z,nx,ny,nz,s,t){if(B3VN+8>B3V.length){const n=new Float32Array(B3V.length*2);n.set(B3V);B3V=n}const v=B3V,i=B3VN;v[i]=x;v[i+1]=y;v[i+2]=z;v[i+3]=nx;v[i+4]=ny;v[i+5]=nz;v[i+6]=s;v[i+7]=t;B3VN+=8}
+function b3Prof(beta,s1,x0,z0){ // along a surface from the spine (closer points near it): x, z, its angle, its length so far
+  const X=new Float32Array(B3_N+1),Z=new Float32Array(B3_N+1),A=new Float32Array(B3_N+1),S=new Float32Array(B3_N+1);let x=x0,z=z0,sp=0;
+  for(let i=0;i<=B3_N;i++){const s=s1*Math.pow(i/B3_N,1.5);if(i){const b=beta((s+sp)/2),ds=s-sp;x+=Math.cos(b)*ds;z+=Math.sin(b)*ds}X[i]=x;Z[i]=z;A[i]=beta(s);S[i]=s;sp=s}
+  return {X,Z,A,S,s1};
+}
+function b3Surf(p,y0,y1,off,u){ // a surface over a profile, from y0 to y1; off = how far along its normal (a board's faces)
+  const f=B3VN/8;for(let i=0;i<=B3_N;i++){const a=p.A[i],nx=-Math.sin(a),nz=Math.cos(a),x=p.X[i]+off*nx,z=p.Z[i]+off*nz;b3V(x,y0,z,nx,0,nz,p.S[i],0);b3V(x,y1,z,nx,0,nz,p.S[i],y1-y0)}
+  B3DC.push({f,n:(B3_N+1)*2,u});
+}
+function b3Rims(p,y0,y1,o1,o2,u,r){ // a board's thickness: its outer edge, top and bottom (between its two faces), short of its round corners
+  let f=B3VN/8;const i=B3_N,a=p.A[i],nx=-Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=Math.sin(a),X=p.X[i],Z=p.Z[i],ya=y0+r*.7,yb=y1-r*.7;
+  b3V(X+o1*nx,ya,Z+o1*nz,tx,0,tz,0,0);b3V(X+o2*nx,ya,Z+o2*nz,tx,0,tz,0,o2-o1);b3V(X+o1*nx,yb,Z+o1*nz,tx,0,tz,yb-ya,0);b3V(X+o2*nx,yb,Z+o2*nz,tx,0,tz,yb-ya,o2-o1);B3DC.push({f,n:4,u});
+  const smax=p.s1-r*.7;
+  [[y0,-1],[y1,1]].forEach(([y,ny])=>{f=B3VN/8;let k=0;for(let j=0;j<=B3_N;j++){if(p.S[j]>smax&&j)break;const b=p.A[j],mx=-Math.sin(b),mz=Math.cos(b);b3V(p.X[j]+o1*mx,y,p.Z[j]+o1*mz,0,ny,0,p.S[j],0);b3V(p.X[j]+o2*mx,y,p.Z[j]+o2*mz,0,ny,0,p.S[j],o2-o1);k+=2}B3DC.push({f,n:k,u})});
+}
+function b3Walls(pa,pb,y0,y1,u){ // the edges of a block of pages, between its lowest (pa) and its top page (pb)
+  let f=B3VN/8;const i=B3_N,a=pa.A[i],tx=Math.cos(a),tz=Math.sin(a),dz=Math.hypot(pb.X[i]-pa.X[i],pb.Z[i]-pa.Z[i]);
+  b3V(pa.X[i],y0,pa.Z[i],tx,0,tz,0,0);b3V(pb.X[i],y0,pb.Z[i],tx,0,tz,0,dz);b3V(pa.X[i],y1,pa.Z[i],tx,0,tz,y1-y0,0);b3V(pb.X[i],y1,pb.Z[i],tx,0,tz,y1-y0,dz);B3DC.push({f,n:4,u});
+  [[y0,-1],[y1,1]].forEach(([y,ny])=>{f=B3VN/8;for(let j=0;j<=B3_N;j++){const d=Math.hypot(pb.X[j]-pa.X[j],pb.Z[j]-pa.Z[j]);b3V(pa.X[j],y,pa.Z[j],0,ny,0,pa.S[j],0);b3V(pb.X[j],y,pb.Z[j],0,ny,0,pa.S[j],d)}B3DC.push({f,n:(B3_N+1)*2,u})});
+}
+const b3U=(o)=>Object.assign({k:0,A:[0,1,1,1],B:[0,1,1,1],tA:null,tB:null,sz:[1,1,0,0],ins:[0,0,1,1],f:[0,0,1,0],leaf:0},o);
+function b3Side(G,sd,st,h,c,top,K){ // one side: its cover board, its sheets, its top page
+  if(!st.m)return;
+  const P=cur.pages.length,closed=st.m===2,m=closed?Math.max(4,b3Sheets(P)):b3Sheets(st.n),reach=G.pw+m*G.sx*c+G.bw,Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY,tb=G.tb,H2=G.H/2;
+  const bet=(hh,cc)=>s=>{const b=b3Beta(G,s,hh,cc);return sd>0?b:Math.PI-b};
+  const brd=b3Prof(bet(0,c),reach,0,-tb/2),front=sd<0,t0=front?b3Tex(0)||B3.paperT:null;
+  const bu=b3U({A:[0,...K.bc],B:front?[2,...K.bi]:[0,...K.bc],tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
+  b3Surf(brd,Y0,Y1,-tb/2,bu);b3Surf(brd,Y0,Y1,tb/2,bu);b3Rims(brd,Y0,Y1,-tb/2,tb/2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],f:[0,0,1,1]}),G.r+2);
+  if(c<.999&&h>1){const pa=b3Prof(bet(0,c),G.pw,0,0),pb=b3Prof(bet(h,c),G.pw,0,(1-c)*h);b3Walls(pa,pb,-H2,H2,b3U({A:[5,...K.pe],B:[5,...K.pe],f:[0,0,1,1]}))}
+  for(let k=m;k>=1;k--){ // the sheets, the lowest first: each one a little further out, a touch shorter and in the shade
+    const hk=h*(1-k/(m+1)),ex=k*G.sx*c,iy=k*G.sy*c,p=b3Prof(bet(hk,c),G.pw+ex,0,(1-c)*hk),col=K.pa.map(v=>v*(1-.011*k));
+    b3Surf(p,-H2+iy,H2-iy,0,b3U({A:[0,...col],B:[0,...col],sz:[G.pw+ex,G.H-2*iy,G.r,.2],f:[c,1,1,0],leaf:1}));
+  }
+  if(top==null||top==='x'||top==='c'||(front&&top===0&&!st.n))return;
+  const p=b3Prof(bet(h,c),G.pw,0,(1-c)*h),t=b3Tex(top),col=typeof top==='number'&&top>=P?K.gh:K.pa,md=[t?1:0,...col];
+  b3Surf(p,-H2,H2,.3,b3U({A:md,B:md,tA:sd>0?t:null,tB:sd<0?t:null,sz:[G.pw,G.H,G.r,.12],f:[c,1,1,0],leaf:1}));
+}
+function b3Cover(G,w,hR,K){ // the front cover: lying on the pages (w 0), standing, or open on the left (w 1) with page 1 on its inside
+  const tb=G.tb,reach=G.pw+G.bw,Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY;
+  const p=b3Prof(s=>w*(Math.PI-B3_PHI*s/Math.sqrt(s*s+G.rg*G.rg)),reach,0,(1-w)*(hR+tb/2)-w*tb/2),tc=b3Tex('c'),t0=b3Tex(0)||B3.paperT;
+  const u=b3U({A:[tc?4:0,...K.bc],B:[2,...K.bi],tA:tc,tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
+  b3Surf(p,Y0,Y1,-tb/2,u);b3Surf(p,Y0,Y1,tb/2,u);b3Rims(p,Y0,Y1,-tb/2,tb/2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],f:[0,0,1,1]}),G.r+2);
+  return {a:w*Math.PI,z:(1-w)*(hR+tb/2)-w*tb/2,r:reach};
+}
+function b3Leaf(G,w,ia,ib,hR,hL,bend,lift,K,fa,fb){ // a page in the air: w 0 = lying on the right, 1 = on the left; bend > 0: its free edge further left (ahead when it turns forward)
+  const pw=G.pw,bw=Math.sin(Math.PI*w),bet=s=>b3Beta(G,s,hR,1)*(1-w)+(Math.PI-b3Beta(G,s,hL,1))*w+bend*bw*Math.pow(s/pw,1.5);
+  const p=b3Prof(bet,pw,0,0),P=cur.pages.length,ta=fa?null:b3Tex(ia),tb=fb?null:b3Tex(ib);
+  const ca=fa||(typeof ia==='number'&&ia>=P?K.gh:K.pa),cb=fb||(typeof ib==='number'&&ib>=P?K.gh:K.pa);
+  b3Surf(p,-G.H/2,G.H/2,lift,b3U({A:[ta?1:fa&&fa.tx?3:0,...(fa?fa.c:ca)],B:[tb?1:fb&&fb.tx?3:0,...(fb?fb.c:cb)],tA:ta,tB:tb,sz:[pw,G.H,G.r,.12],f:[1-bw,1,1,0]}));
+  return bet(pw*.6);
+}
+function b3Fly(r){ // opened from the shelf: the notebook flies from its place to the middle, turning so its side shows
+  const vr=$('#bv').getBoundingClientRect();if(!r||r.r.width<8)return false;
+  const F={t0:performance.now(),dur:780,cx:r.r.left+r.r.width/2-vr.left,cy:r.r.top+r.r.height/2-vr.top,h:r.r.height,fe:r.fe};
+  B3.fly=F;if(F.fe)F.fe.style.visibility='hidden';
+  const bg=document.createElement('div'),cs0=getComputedStyle($('#bv'));bg.id='bvbg';bg.style.backgroundColor=cs0.backgroundColor;bg.style.backgroundImage=cs0.backgroundImage;$('#bv').prepend(bg);F.bg=bg; // the desk fades in, the shelf fades out
+  $('#shelf').classList.add('fade');$('#bv').classList.add('fly');b3Soon();return true;
+}
+function b3FlyEnd(){const F=B3.fly;B3.fly=null;if(!F)return;if(F.fe)F.fe.style.visibility='';if(F.bg)F.bg.remove();$('#shelf').classList.remove('fade');$('#bv').classList.remove('fly')}
+function b3Draw(){
+  B3.raf=0;if(!B3.ok||!cur||$('#bv').classList.contains('hidden'))return;
+  const gl=B3.gl,cv=B3.cv,sp=$('#sp'),bm=$('#bmain'),bv=$('#bv'),Wd=sp.offsetWidth,Hd=sp.offsetHeight;if(Wd<40||Hd<40)return;
+  const now=performance.now();let more=false;B3.tick++;
+  // the canvas: the whole view, as sharp as the screen (max. 4.5 M pixels, 3 M on phones and tablets)
+  const cw=bv.clientWidth,ch=bv.clientHeight;let dpr=Math.min(2,devicePixelRatio||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
+  const pxw=Math.round(cw*dpr),pxh=Math.round(ch*dpr);if(cv.width!==pxw||cv.height!==pxh){cv.width=pxw;cv.height=pxh}
+  // the camera (gliding like the CSS when it zooms)
+  const tg=camOf();if(!B3.c)B3.c=tg;
+  if(B3.c0){const k=Math.min(1,(now-B3.ct)/350),e=bez(.25,.1,.25,1)(k);B3.c=B3.c0.map((v,i)=>v+(tg[i]-v)*e);if(k<1)more=true;else B3.c0=null}else B3.c=tg;
+  const cm=B3.c,vr=bv.getBoundingClientRect(),mr=bm.getBoundingClientRect(),O=[mr.left+mr.width/2-vr.left,mr.top+mr.height/2-vr.top],D=parseFloat(bm.style.perspective)||1500;
+  const spm=(sp.style.transform||'').match(/translateX\((-?[\d.]+)%\)/),spT=spm?Wd*parseFloat(spm[1])/100:0;
+  const P=cur.pages.length,G=b3Geo(Wd,Hd,P),SL=B3.L,SR=B3.R,f=fs;
+  B3.tw=Math.max(256,Math.min(2048,Math.ceil(G.pw*cm[2]*dpr*1.05/64)*64));
+  // the flight from the shelf
+  let fly=[1,0,0],fc=[0,0],fr=[1,0,1,0];const pivot=[G.pw/2,0,G.Tc/2];
+  if(B3.fly){const F=B3.fly,t=Math.min(1,(now-F.t0)/F.dur),e=bez(.4,.05,.18,1)(t),h0=G.Tc+G.tb,
+      a=b3Proj([G.pw/2,-G.H/2,h0],cm,D,O,spT),b=b3Proj([G.pw/2,G.H/2,h0],cm,D,O,spT),ex=(a[0]+b[0])/2,ey=(a[1]+b[1])/2,eh=Math.max(10,b[1]-a[1]),s0=F.h/eh;
+    fly=[s0+(1-s0)*e,(F.cx-ex)*(1-e),(F.cy-ey)*(1-e)];fc=[ex,ey];
+    const sw=Math.sin(Math.PI*Math.min(1,t*1.08)),ry=-.5*Math.pow(sw,.85),rx=.13*sw;fr=[Math.cos(ry),Math.sin(ry),Math.cos(rx),Math.sin(rx)];
+    if(t<1)more=true;else b3FlyEnd();
+  }
+  // the scene
+  const sh=rgb3(getComputedStyle(bv).getPropertyValue('--sh').trim()||'rgba(20,30,35,.34)');
+  const K={pa:c3(PAPER),gh:c3('#e8e8e1'),bc:c3(boardCol(cur,0)),bd:c3(boardCol(cur,.3)),bi:c3(boardCol(cur,.14)),pe:c3('#f4f2ea')};
+  let w=0;if(f){w=Math.max(0,Math.min(1,(f.nx?B3.a:180-B3.a)/180))}
+  const cR=SR.m===2?0:(f&&f.cov?w:1),hL=b3H(G,SL.n,P),hR=SR.m===2?G.Tc:(f&&f.cov?G.Tc+(b3H(G,SR.n,P)-G.Tc)*cR:b3H(G,SR.n,P));
+  B3VN=0;B3DC.length=0;
+  const reachR=G.pw+(SR.m===2?Math.max(4,b3Sheets(P)):b3Sheets(SR.n))*G.sx*cR+G.bw,reachL=G.pw+b3Sheets(SL.n)*G.sx+G.bw;
+  // the shadow on the desk, under everything (the further from the desk, the softer)
+  {const Lx=B3_LT[0],Ly=B3_LT[1],Lz=B3_LT[2],Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY,ft=(x0,x1,ht)=>{const d=G.hf+ht;return [x0-Lx/Lz*d,Y0-Ly/Lz*d,x1-Lx/Lz*d,Y1-Ly/Lz*d]};
+    const r0=SR.m?ft(SL.m?-G.pw*.15:0,reachR,(SR.m===2?G.Tc+G.tb:hR)+cR*G.pw*Math.sin(B3_PHI)*.5):[0,0,0,0],r1=SL.m?ft(-reachL,G.pw*.15,hL+G.pw*Math.sin(B3_PHI)*.5):[0,0,0,0];
+    const z=-G.tb-G.hf,x0=(SL.m?-reachL:0)-G.W*.3,x1=reachR+G.W*.3,y0=Y0-G.H*.2,y1=Y1+G.H*.5,fi=B3VN/8;
+    [[x0,y0],[x0,y1],[x1,y0],[x1,y1]].forEach(q=>b3V(q[0],q[1],z,0,0,1,q[0],q[1]));
+    const d=G.hf+G.Tc;B3DC.push({f:fi,n:4,u:b3U({k:2,f:[0,0,0,2],sh:[sh[0],sh[1],sh[2],Math.min(.8,(sh[3]??.34)*1.5)],r0,r1,pen:[G.H*.03+d*.12,G.H*.17,G.r+6,0]})});}
+  b3Side(G,1,SR,hR,cR,$('#pr')._i,K);b3Side(G,-1,SL,hL,1,$('#pl')._i,K);
+  let leaf=null;
+  if(f&&f.cov){const q=b3Cover(G,w,hR,K);leaf={a:q.a,z:q.z,r:q.r}}
+  else if(SR.m===2)b3Cover(G,0,hR,K);
+  else if(f){const hand=f.hand?1:-1,tgB=.34*hand*(f.nx?1:-1);B3.bend+=(tgB-B3.bend)*.25;if(Math.abs(tgB-B3.bend)>.004)more=true;
+    leaf={a:b3Leaf(G,w,f.nx?R(f.from):R(f.ts),f.nx?L(f.ts):L(f.from),hR,hL,B3.bend,.6*(1-2*w),K),z:0,r:G.pw}}
+  const rf=sp.querySelectorAll('.rf');
+  if(rf.length){more=true;const n=rf.length; // the riffle: its pages fly like the one you turn
+    rf.forEach((l,j)=>{const mt=new DOMMatrixReadOnly(getComputedStyle(l).transform),th=Math.atan2(mt.m13,mt.m11),ww=Math.max(0,Math.min(1,th/Math.PI)),fc2=l.children;
+      const face=e=>{if(!e)return null;if(typeof e._i==='number')return null;const bg=e.style.backgroundColor;return {c:bg?c3(bg):K.pa,tx:e.classList.contains('tx')}};
+      b3Leaf(G,ww,fc2[0]&&fc2[0]._i,fc2[1]&&fc2[1]._i,hR,hL,-.26,(ww<.5?(n-j):-(j+1))*.35,K,face(fc2[0]),face(fc2[1]))});
+  }
+  // draw
+  gl.viewport(0,0,pxw,pxh);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.bindVertexArray(B3.va);gl.bindBuffer(gl.ARRAY_BUFFER,B3.vb);gl.bufferData(gl.ARRAY_BUFFER,B3V.subarray(0,B3VN),gl.STREAM_DRAW);
+  const u=B3.u;gl.uniform2f(u.uCv,cw,ch);gl.uniform2f(u.uO,O[0],O[1]);gl.uniform1f(u.uD,D);gl.uniform4f(u.uCam,spT,cm[3],cm[2],cm[4]);
+  const rx=cm[0]*Math.PI/180,ry=cm[1]*Math.PI/180;gl.uniform4f(u.uRot,Math.cos(rx),Math.sin(rx),Math.cos(ry),Math.sin(ry));
+  gl.uniform4f(u.uFly,fly[0],fly[1],fly[2],0);gl.uniform2f(u.uFlyC,fc[0],fc[1]);gl.uniform4f(u.uFR,fr[0],fr[1],fr[2],fr[3]);gl.uniform3f(u.uFP,pivot[0],pivot[1],pivot[2]);
+  gl.uniform3f(u.uL,B3_LT[0],B3_LT[1],B3_LT[2]);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  B3DC.forEach(dc=>{const q=dc.u;
+    if(q.k===2){gl.disable(gl.DEPTH_TEST);gl.depthMask(false)}else{gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true)}
+    gl.uniform4fv(u.uA,q.A);gl.uniform4fv(u.uB,q.B);gl.uniform4fv(u.uSz,q.sz);gl.uniform4fv(u.uIn,q.ins);gl.uniform4fv(u.uF,q.f);
+    if(q.k===2){gl.uniform4fv(u.uShC,q.sh);gl.uniform4fv(u.uR0,q.r0);gl.uniform4fv(u.uR1,q.r1);gl.uniform4fv(u.uPen,q.pen)}
+    if(q.leaf&&leaf){gl.uniform4f(u.uLeaf,1,leaf.a,leaf.r,G.H/2+G.ovY);gl.uniform1f(u.uLeafZ,leaf.z)}else gl.uniform4f(u.uLeaf,0,0,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,q.tA||B3.white);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,q.tB||B3.white);
+    gl.drawArrays(gl.TRIANGLE_STRIP,dc.f,dc.n);
+  });
+  b3Trim();
+  if(more)b3Soon();
 }
 function renderBrowse(){
   fitSp();renderDecks();applyZoom();
@@ -1793,6 +2037,7 @@ function renderBrowse(){
   const P=cur.pages.length,a=[L(cs),R(cs)].filter(i=>typeof i==='number'&&i>=0&&i<P).map(i=>i+1);
   $('#bpg').textContent=cs<0?'Cover':(a.length>1?'Pages ':'Page ')+a.join('–')+' of '+P;
   $('#hint').textContent=cur._view?(cs<0?'Tap the cover to open it':'Drag a page to turn it · tap it to zoom'):cs<0?'Tap the cover to customize it · drag it to open':'Tap a page to draw on it · drag it to turn';
+  if(B3.ok){const b=cur;clearTimeout(B3.pt);B3.pt=setTimeout(()=>{if(cur===b&&!flipping&&!$('#bv').classList.contains('hidden'))[0,L(cs+1),R(cs+1),L(cs-1),R(cs-1)].forEach(k=>typeof k==='number'&&b3Tex(k))},250)} // the next pages' pictures, ready before you turn
 }
 function edgeFacets(sg,pw,ph,nx,LT,ec){
   const r=10,pts=[[0,0],[pw-r,0]];
@@ -1853,10 +2098,9 @@ function setAng(a){
   const src=fs.nx?'r':'l',dst=fs.nx?'l':'r',on=a<90?src:dst,off=a<90?dst:src,e1=sp.querySelector('.fsh.'+on),e2=sp.querySelector('.fsh.'+off);
   if(e1){e1.style.opacity=(sa*.95).toFixed(3);e1.style.setProperty('--fx',(Math.abs(ca)*100).toFixed(1))}if(e2)e2.style.opacity=0;
   if(fs.cov){ // opening or closing the notebook: it lifts a little and turns towards you, then settles (like picking it up)
-    const bell=Math.sin(Math.PI*a/180),t=$('#tilt');t.style.transition='none';
-    t.style.transform='rotateX('+(TILT+2.5*bell).toFixed(2)+'deg) rotateY('+((fs.nx?-6:6)*bell).toFixed(2)+'deg) scale('+(1+.035*bell).toFixed(4)+')';
-    if(GLB.ok){const want=fs.nx?(a>172?1:0):(a<8?1:0);if(GLB.L.m!==want){GLB.L={m:want,n:0};glbSoon()}} // the front cover's edge around page 1: only while the cover lies on the left
+    $('#tilt').style.transition='none';CAM.bell=Math.sin(Math.PI*a/180);CAM.bry=fs.nx?-6:6;camCss(true);
   }
+  B3.a=a;b3Soon(); // the 3D notebook draws the page in the air
 }
 // a whole page turn: it lifts off quickly and lands softly (cubic-bezier .38,.02,.2,1); a page let go of: it eases on
 const bez=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u-t,d=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(d)<1e-6)break;u=Math.min(1,Math.max(0,u-x/d))}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
@@ -1868,10 +2112,10 @@ function tween(from,to,ms,done){
 function endFlip(commit){
   const t=commit?fs.ts:fs.from,want=[L(t),R(t)].flatMap(pgParts);
   // the leaf rests on the page until the pictures underneath are ready, so the swap shows no blank page
-  return Promise.race([Promise.all(want.map(decodeSrc)),new Promise(r=>setTimeout(r,350))]).then(()=>{
+  return Promise.race([Promise.all([...want.map(decodeSrc),b3Ready([L(t),R(t)])]),new Promise(r=>setTimeout(r,350))]).then(()=>{
     if(commit){cs=fs.ts;if(!auto){cur.cs=cs;persist()}}
     $('#fl').style.display='none';$('#fl').innerHTML='';$('#sp').style.setProperty('--t',0);
-    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');$('#tilt').style.transition='';
+    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');if(CAM.bell){CAM.bell=0;camCss(true)}$('#tilt').style.transition='';
     fs=null;renderBrowse();flipping=false;
   });
 }
@@ -1885,7 +2129,7 @@ function flip(ts,ms,cb){
   tween(0,180,rm?1:(ms||1000),()=>endFlip(true).then(()=>{if(cb)cb()}));
   return true;
 }
-function resume(b,target){
+function resume(b,target,wait){
   auto=true;
   const step=()=>{
     if(cur!==b||$('#bv').classList.contains('hidden')||cs>=target){auto=false;return}
@@ -1893,7 +2137,7 @@ function resume(b,target){
     const last=cs+1===target,ms=last?820:560;
     if(!flip(cs+1,ms,()=>setTimeout(step,last?0:20)))auto=false;
   };
-  setTimeout(step,700);
+  setTimeout(step,wait||700);
 }
 /* Many pages at once (opening a notebook far inside): a few light pages fan over quickly, one after another,
    like riffling through a book with your thumb – then the book is at spread t2. Only the first page (front)
@@ -1903,7 +2147,7 @@ function riffle(t2){
   return new Promise(async done=>{
     const from=cs,sp=$('#sp');
     if(flipping||t2<=from){done();return}
-    flipping=true;resetZoom();
+    flipping=true;resetZoom();b3Soon();
     if(matchMedia('(prefers-reduced-motion:reduce)').matches||!sp.animate){cs=t2;flipping=false;renderBrowse();done();return}
     await Promise.race([Promise.all([R(from),L(t2),R(t2)].map(decodePg)),new Promise(r=>setTimeout(r,350))]);
     const K=Math.min(7,t2-from),GAP=85,DUR=640,P=cur.pages.length,at=j=>from+Math.round((t2-from)*j/K);
@@ -1936,15 +2180,15 @@ let rnT=0,rnFrom=null;
 $('#btitle').oninput=e=>{if(rnFrom===null)rnFrom=cur.title;cur.title=e.target.value;docTitle();persist();
   clearTimeout(rnT);const b=cur;rnT=setTimeout(()=>{const f=rnFrom;rnFrom=null;if(f!==b.title)relabel(b,f,b.title||'Untitled')},700)};
 let zs=0;
-function resetZoom(){if(!zs)return;zs=0;$('#bzoom').setAttribute('aria-pressed',false);const t=$('#tilt');t.style.transition='none';applyZoom();t.offsetWidth;t.style.transition=''}
-function applyZoom(){
-  const t=$('#tilt'),m=$('#bmain'),sp=$('#sp');
-  if(GLB.ok&&(GLB.zk||1)!==1){GLB.zk=1;glbSoon()}
-  if(!zs){t.style.transform='';t.style.translate=spDy?'0 '+(-spDy)+'px':'';return} // in the middle (see fitSp)
+function resetZoom(){if(!zs)return;zs=0;$('#bzoom').setAttribute('aria-pressed',false);const t=$('#tilt');t.style.transition='none';applyZoom(true);t.offsetWidth;t.style.transition=''}
+function applyZoom(snap){
+  const m=$('#bmain'),sp=$('#sp');
+  if(!zs){Object.assign(CAM,{rx:TILT,k:1,ox:0,dy:-spDy});camCss(snap);return} // in the middle (see fitSp)
   const pw=sp.offsetWidth/2,ph=sp.offsetHeight,W=m.clientWidth-12,H=m.clientHeight-12,eb=thick().pt*.4;let k=1,hi=3; // as big as fits, tilt included
-  for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
-  const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6);
-  t.style.transform='rotateX(6deg) scale('+k+') translateX('+(-off)+'px)';if(GLB.ok){GLB.zk=k;glbSoon()} // zoomed in: the body drawn again, sharpert.style.translate='0 '+(-Math.round((q.b-q.t)/2))+'px';
+  const D=parseFloat(m.style.perspective)||PERSP;
+  for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6,D);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
+  const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6,D);
+  Object.assign(CAM,{rx:6,k,ox:-off,dy:-Math.round((q.b-q.t)/2)});camCss(snap); // zoomed in: the 3D notebook draws its pages sharper too (B3.tw)
 }
 $('#bzoom').onclick=()=>{use('zoom');zs=cs<0?(zs?0:2):(zs+1)%3;$('#bzoom').setAttribute('aria-pressed',zs>0);applyZoom()};
 $('#bprev').onclick=()=>flip(cs-1);
@@ -2037,6 +2281,7 @@ $('#sp').addEventListener('pointermove',e=>{
     if(zs){dr=null;flip(ts);return}
     flipping=true;prep(ts);dr.on=true;{const r=$('#sp').getBoundingClientRect();dr.spine=r.left+r.width/2;dr.x0=e.clientX;dr.d0=Math.max(40,Math.abs(dr.x0-dr.spine))}
   }
+  if(fs)fs.hand=true; // pulled by the corner: its free edge leads
   const c=dr.right?(e.clientX-dr.spine)/dr.d0:(dr.spine-e.clientX)/dr.d0;
   const a=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI,now=performance.now();
   if(now>dr.pt)dr.v=.6*dr.v+.4*(a-dr.pa)/(now-dr.pt);
@@ -2057,7 +2302,7 @@ function release(cancel){
     if(i>=cur.pages.length&&i>=LIM().pg){const b=cur;pageWall(b,1,i+1,pgLook(b,b.pages.length,'same')).then(v=>{if(v==='pro'&&cur===b&&!$('#bv').classList.contains('hidden'))addAt()});return} // the free plan's pages are all used: Pro first
     addAt();return;
   }
-  const go=cancel?false:(d.a>90?d.v>-.15:d.v>.15);
+  if(fs)fs.hand=false;const go=cancel?false:(d.a>90?d.v>-.15:d.v>.15);
   tween(d.a,go?180:0,Math.max(120,(go?180-d.a:d.a)/180*750),()=>endFlip(go));
 }
 $('#sp').addEventListener('pointerup',()=>release(false));
@@ -4519,7 +4764,7 @@ function applySet(){
   r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
-  try{if(GLB.ok&&cur)glbSoon()}catch(e){} // the book's shadow follows the theme
+  try{if(B3.ok&&cur)b3Soon()}catch(e){} // the notebook's shadow follows the theme
 }
 applySet();
 /* ---------- Account + cloud sync (Firebase) ----------
