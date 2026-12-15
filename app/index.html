@@ -1740,7 +1740,7 @@ const B3_VS=`#version 300 es
 precision highp float;
 in vec3 aP;in vec3 aN;in vec2 aS;
 uniform vec2 uCv,uO,uFlyC;uniform float uD;uniform vec4 uCam,uRot,uFly,uFR;uniform vec3 uFP;
-out vec3 vP;out vec3 vN;out vec2 vS;
+out vec3 vP;out vec3 vN;out vec2 vS;out float vF;
 void main(){
   vec3 q=aP-uFP; // the flight from the shelf: turned around the closed notebook's middle
   q=vec3(q.x*uFR.x+q.z*uFR.y,q.y,-q.x*uFR.y+q.z*uFR.x);
@@ -1751,12 +1751,16 @@ void main(){
   p=vec3(p.x,p.y*uRot.x-p.z*uRot.y,p.y*uRot.y+p.z*uRot.x);
   p.y+=uCam.w;
   float w=(uD-p.z)/uD;vec2 s=uO+p.xy/w;
+  vec3 n=aN; // how much it faces the eye (for the bands: a board's thickness is seen only from outside)
+  n=vec3(n.x*uFR.x+n.z*uFR.y,n.y,-n.x*uFR.y+n.z*uFR.x);n=vec3(n.x,n.y*uFR.z-n.z*uFR.w,n.y*uFR.w+n.z*uFR.z);
+  n=vec3(n.x*uRot.z+n.z*uRot.w,n.y,-n.x*uRot.w+n.z*uRot.z);n=vec3(n.x,n.y*uRot.x-n.z*uRot.y,n.y*uRot.y+n.z*uRot.x);
+  vF=dot(normalize(n),normalize(vec3(0.,0.,uD)-p));
   s=uFlyC+(s-uFlyC)*uFly.x+uFly.yz;
   gl_Position=vec4((s.x/uCv.x*2.-1.)*w,(1.-s.y/uCv.y*2.)*w,clamp(-p.z/6000.,-1.,1.)*w,w);
   vP=aP;vN=aN;vS=aS;}`;
 const B3_FS=`#version 300 es
 precision highp float;
-in vec3 vP;in vec3 vN;in vec2 vS;
+in vec3 vP;in vec3 vN;in vec2 vS;in float vF;
 uniform sampler2D uTA,uTB;
 uniform vec4 uA,uB,uSz,uIn,uF,uLeaf,uShC,uR0,uR1,uPen;uniform vec3 uL;uniform float uLeafZ;
 out vec4 o;
@@ -1774,6 +1778,7 @@ void main(){
   if(uF.w<.5){ // a page, a sheet or a board: rounded outer corners, smooth edges (no edge on the spine's side)
     d=rbox(vec2(max(vS.x,w*.5),vS.y)-vec2(w,h)*.5,vec2(w,h)*.5,uSz.z);
     cov=clamp(.5-d/max(fwidth(d),1e-3),0.,1.);if(cov<.004)discard;}
+  else{float fw=max(fwidth(vS.y),1e-3),db=max(-vS.y,vS.y-h);cov=clamp(.5-db/fw,0.,1.)*clamp(h/fw,0.,1.)*smoothstep(.02,.16,vF);if(cov<.004)discard;} // a band (a board's thickness, the pages' edges): smooth along its two edges; seen side-on (thinner than a pixel) it only shows as much as it covers
   vec3 n=normalize(uF.w>.5?vN:(A?vN:-vN));
   vec2 uv=vec2(vS.x/w,vS.y/h);if(!A)uv.x=1.-uv.x; // the other side: a left page
   vec3 c=S.yzw;
@@ -1919,16 +1924,23 @@ function b3Surf(p,y0,y1,off,u){ // a surface over a profile, from y0 to y1; off 
   const f=B3VN/8;for(let i=0;i<=B3_N;i++){const a=p.A[i],nx=-Math.sin(a),nz=Math.cos(a),x=p.X[i]+off*nx,z=p.Z[i]+off*nz;b3V(x,y0,z,nx,0,nz,p.S[i],0);b3V(x,y1,z,nx,0,nz,p.S[i],y1-y0)}
   B3DC.push({f,n:(B3_N+1)*2,u});
 }
-function b3Rims(p,y0,y1,o1,o2,u,r){ // a board's thickness: its outer edge, top and bottom (between its two faces), short of its round corners
-  let f=B3VN/8;const i=B3_N,a=p.A[i],nx=-Math.sin(a),nz=Math.cos(a),tx=Math.cos(a),tz=Math.sin(a),X=p.X[i],Z=p.Z[i],ya=y0+r*.7,yb=y1-r*.7;
-  b3V(X+o1*nx,ya,Z+o1*nz,tx,0,tz,0,0);b3V(X+o2*nx,ya,Z+o2*nz,tx,0,tz,0,o2-o1);b3V(X+o1*nx,yb,Z+o1*nz,tx,0,tz,yb-ya,0);b3V(X+o2*nx,yb,Z+o2*nz,tx,0,tz,yb-ya,o2-o1);B3DC.push({f,n:4,u});
-  const smax=p.s1-r*.7;
-  [[y0,-1],[y1,1]].forEach(([y,ny])=>{f=B3VN/8;let k=0;for(let j=0;j<=B3_N;j++){if(p.S[j]>smax&&j)break;const b=p.A[j],mx=-Math.sin(b),mz=Math.cos(b);b3V(p.X[j]+o1*mx,y,p.Z[j]+o1*mz,0,ny,0,p.S[j],0);b3V(p.X[j]+o2*mx,y,p.Z[j]+o2*mz,0,ny,0,p.S[j],o2-o1);k+=2}B3DC.push({f,n:k,u})});
+function b3At(p,s){ // a profile at s px from the spine (between its points)
+  const S=p.S;let i=0;while(i<B3_N-1&&S[i+1]<s)i++;const k=Math.max(0,Math.min(1,(s-S[i])/Math.max(1e-6,S[i+1]-S[i])));
+  return {X:p.X[i]+(p.X[i+1]-p.X[i])*k,Z:p.Z[i]+(p.Z[i+1]-p.Z[i])*k,A:p.A[i]+(p.A[i+1]-p.A[i])*k};
 }
-function b3Walls(pa,pb,y0,y1,u){ // the edges of a block of pages, between its lowest (pa) and its top page (pb)
-  let f=B3VN/8;const i=B3_N,a=pa.A[i],tx=Math.cos(a),tz=Math.sin(a),dz=Math.hypot(pb.X[i]-pa.X[i],pb.Z[i]-pa.Z[i]);
-  b3V(pa.X[i],y0,pa.Z[i],tx,0,tz,0,0);b3V(pb.X[i],y0,pb.Z[i],tx,0,tz,0,dz);b3V(pa.X[i],y1,pa.Z[i],tx,0,tz,y1-y0,0);b3V(pb.X[i],y1,pb.Z[i],tx,0,tz,y1-y0,dz);B3DC.push({f,n:4,u});
-  [[y0,-1],[y1,1]].forEach(([y,ny])=>{f=B3VN/8;for(let j=0;j<=B3_N;j++){const d=Math.hypot(pb.X[j]-pa.X[j],pb.Z[j]-pa.Z[j]);b3V(pa.X[j],y,pa.Z[j],0,ny,0,pa.S[j],0);b3V(pb.X[j],y,pb.Z[j],0,ny,0,pa.S[j],d)}B3DC.push({f,n:(B3_N+1)*2,u})});
+function b3Loop(pa,oa,pb,ob,s1,y0,y1,r,u){ // the thickness around a board or a block of pages: one band all along its outer outline – top edge,
+  // the round corner, the outer edge, the corner, the bottom edge – between the profile pa (offset oa) and pb (ob); no gaps at the corners
+  const o=[],add=(sv,y,ns,ny)=>o.push([sv,y,ns,ny]);r=Math.min(r,(y1-y0)/2,s1);
+  for(let i=0;i<=B3_N&&pa.S[i]<s1-r;i++)add(pa.S[i],y0,0,-1);
+  for(let k=0;k<=6;k++){const t=-Math.PI/2+k*Math.PI/12;add(s1-r+r*Math.cos(t),y0+r+r*Math.sin(t),Math.cos(t),Math.sin(t))}
+  for(let k=0;k<=6;k++){const t=k*Math.PI/12;add(s1-r+r*Math.cos(t),y1-r+r*Math.sin(t),Math.cos(t),Math.sin(t))}
+  for(let i=B3_N;i>=0;i--)if(pa.S[i]<s1-r)add(pa.S[i],y1,0,1);
+  const f=B3VN/8;let L=0,prev=null;
+  o.forEach(([sv,y,ns,ny])=>{const A=b3At(pa,sv),B=b3At(pb,sv),na=[-Math.sin(A.A),Math.cos(A.A)],nb=[-Math.sin(B.A),Math.cos(B.A)],
+      pa3=[A.X+oa*na[0],y,A.Z+oa*na[1]],pb3=[B.X+ob*nb[0],y,B.Z+ob*nb[1]],N=[ns*Math.cos(A.A),ny,ns*Math.sin(A.A)],th=Math.hypot(pb3[0]-pa3[0],pb3[2]-pa3[2]);
+    if(prev)L+=Math.hypot(pa3[0]-prev[0],pa3[1]-prev[1],pa3[2]-prev[2]);prev=pa3;
+    b3V(pa3[0],pa3[1],pa3[2],N[0],N[1],N[2],L,0);b3V(pb3[0],pb3[1],pb3[2],N[0],N[1],N[2],L,th)});
+  B3DC.push({f,n:o.length*2,u});
 }
 const b3U=(o)=>Object.assign({k:0,A:[0,1,1,1],B:[0,1,1,1],tA:null,tB:null,sz:[1,1,0,0],ins:[0,0,1,1],f:[0,0,1,0],leaf:0},o);
 function b3Side(G,sd,st,h,c,top,K){ // one side: its cover board, its sheets, its top page
@@ -1937,8 +1949,8 @@ function b3Side(G,sd,st,h,c,top,K){ // one side: its cover board, its sheets, it
   const bet=(hh,cc)=>s=>{const b=b3Beta(G,s,hh,cc);return sd>0?b:Math.PI-b};
   const brd=b3Prof(bet(0,c),reach,0,-tb/2),front=sd<0,t0=front?b3Tex(0)||B3.paperT:null;
   const bu=b3U({A:[0,...K.bc],B:front?[2,...K.bi]:[0,...K.bc],tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
-  b3Surf(brd,Y0,Y1,-tb/2,bu);b3Surf(brd,Y0,Y1,tb/2,bu);b3Rims(brd,Y0,Y1,-tb/2,tb/2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],f:[0,0,1,1]}),G.r+2);
-  if(c<.999&&h>1){const pa=b3Prof(bet(0,c),G.pw,0,0),pb=b3Prof(bet(h,c),G.pw,0,(1-c)*h);b3Walls(pa,pb,-H2,H2,b3U({A:[5,...K.pe],B:[5,...K.pe],f:[0,0,1,1]}))}
+  b3Surf(brd,Y0,Y1,-tb/2,bu);b3Surf(brd,Y0,Y1,tb/2,bu);b3Loop(brd,-tb/2,brd,tb/2,reach,Y0,Y1,G.r+2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],sz:[1,tb,0,0],f:[0,0,1,1]}));
+  if(c<.999&&h>1){const pa=b3Prof(bet(0,c),G.pw,0,0),pb=b3Prof(bet(h,c),G.pw,0,(1-c)*h);b3Loop(pa,0,pb,0,G.pw,-H2,H2,G.r,b3U({A:[5,...K.pe],B:[5,...K.pe],sz:[1,h,0,0],f:[0,0,1,1]}))}
   for(let k=m;k>=1;k--){ // the sheets, the lowest first: each one a little further out, a touch shorter and in the shade
     const hk=h*(1-k/(m+1)),ex=k*G.sx*c,iy=k*G.sy*c,p=b3Prof(bet(hk,c),G.pw+ex,0,(1-c)*hk),col=K.pa.map(v=>v*(1-.011*k));
     b3Surf(p,-H2+iy,H2-iy,0,b3U({A:[0,...col],B:[0,...col],sz:[G.pw+ex,G.H-2*iy,G.r,.2],f:[c,1,1,0],leaf:1}));
@@ -1951,7 +1963,7 @@ function b3Cover(G,w,hR,K){ // the front cover: lying on the pages (w 0), standi
   const tb=G.tb,reach=G.pw+G.bw,Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY;
   const p=b3Prof(s=>w*(Math.PI-B3_PHI*s/Math.sqrt(s*s+G.rg*G.rg)),reach,0,(1-w)*(hR+tb/2)-w*tb/2),tc=b3Tex('c'),t0=b3Tex(0)||B3.paperT;
   const u=b3U({A:[tc?4:0,...K.bc],B:[2,...K.bi],tA:tc,tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
-  b3Surf(p,Y0,Y1,-tb/2,u);b3Surf(p,Y0,Y1,tb/2,u);b3Rims(p,Y0,Y1,-tb/2,tb/2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],f:[0,0,1,1]}),G.r+2);
+  b3Surf(p,Y0,Y1,-tb/2,u);b3Surf(p,Y0,Y1,tb/2,u);b3Loop(p,-tb/2,p,tb/2,reach,Y0,Y1,G.r+2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],sz:[1,tb,0,0],f:[0,0,1,1]}));
   return {a:w*Math.PI,z:(1-w)*(hR+tb/2)-w*tb/2,r:reach};
 }
 function b3Leaf(G,w,ia,ib,hR,hL,bend,lift,K,fa,fb){ // a page in the air: w 0 = lying on the right, 1 = on the left; bend > 0: its free edge further left (ahead when it turns forward)
