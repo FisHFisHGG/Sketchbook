@@ -58,6 +58,13 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   // a turn still lands exactly
   await A.evaluate(()=>flip(31,600));await A.waitForTimeout(1300);
   ok(await A.evaluate(()=>cs===31&&!flipping&&$('#fl').style.display==='none'&&!document.querySelector('#sp .dk')),'a page turn works and lands (no slabs come back)');
+  // Update 39: the page in the air lies over the gutter and the light – before, they were drawn over it and the book's
+  // edge showed through the page; lying flat it carries the same gutter, fading as it lifts
+  const tr=await A.evaluate(()=>{flipping=true;prep(32);setAng(0);const z=e=>+getComputedStyle(e).zIndex||0,sp=$('#sp'),f=[...document.querySelectorAll('#fl .face')];
+    const r={fl:z($('#fl')),gut:+getComputedStyle(sp,'::after').zIndex,sr:f.map(x=>x.classList.contains('sr')),g0:+getComputedStyle(f[0],'::before').opacity};
+    setAng(90);r.g90=+getComputedStyle(f[0],'::before').opacity;setAng(150);r.g150=+getComputedStyle(f[1],'::before').opacity;r.sh150=+getComputedStyle(f[1],'::after').opacity;return r});
+  ok(tr.fl>tr.gut&&tr.sr[0]===false&&tr.sr[1]===true&&tr.g0>.99&&tr.g90<.01&&tr.g150>.45&&tr.sh150>.45,'a page in the air is drawn over the gutter and light (nothing shows through it); flat, it has the same gutter, fading as it lifts '+JSON.stringify(tr));
+  await A.evaluate(()=>endFlip(false));await A.waitForTimeout(700);
   await A.evaluate(()=>{cs=59;renderBrowse()});await A.waitForTimeout(300);
   const s3=await body();ok(s3.mR===0&&s3.goldR&&s3.mL>=6,'the last pages: the right side is the back cover only');
   // zoomed in: drawn again, sharper; the theme: the shadow follows it
