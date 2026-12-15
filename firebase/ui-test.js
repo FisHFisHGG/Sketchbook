@@ -202,7 +202,8 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   await A.evaluate(()=>{$('#bv').classList.add('hidden')});
   ok(await A.evaluate(()=>!/Page-turn sound/.test($('#set').textContent)&&!!$('#s-oanim')&&/Opening animation/.test($('#set').textContent)),'Settings: no page-turn sound; an “Opening animation” option');
   const op=async on=>{await A.evaluate(o=>{SET.oanim=o;saveSet();window._fl=0;const f0=flip;window.flip=function(...a){window._fl++;return f0.apply(this,a)};const b=data.find(x=>x.title==='Order');b.cs=3;showBrowse(b)},on);
-    const at0=await A.evaluate(()=>cs);await A.waitForTimeout(3500);return {at0,at:await A.evaluate(()=>cs),fl:await A.evaluate(()=>window._fl)}};
+    const at0=await A.evaluate(()=>cs);await A.waitForTimeout(1500);await A.waitForFunction(()=>!flipping&&!auto,null,{timeout:9000}).catch(()=>{}); // (in the test browser WebGL is drawn without a graphics card: slower)
+    return {at0,at:await A.evaluate(()=>cs),fl:await A.evaluate(()=>window._fl)}};
   const off=await op(false);
   ok(off.at0===3&&off.at===3&&off.fl===0,'Opening animation off: the notebook opens right at the page where you left off, nothing turns');
   await A.evaluate(()=>{$('#bv').classList.add('hidden')});

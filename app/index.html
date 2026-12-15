@@ -1808,7 +1808,7 @@ function b3Init(){
   try{
     if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the CSS book)
     const cv=document.createElement('canvas');cv.id='b3';cv.setAttribute('aria-hidden','true');
-    const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true,preserveDrawingBuffer:true});if(!gl)return false;
+    const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:true,preserveDrawingBuffer:true});if(!gl)return false;
     const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
     const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,B3_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,B3_FS));gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
@@ -1845,11 +1845,16 @@ function b3Proj(p,c,D,O,spT){ // a point of the notebook → the screen (like th
   [y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];y+=c[4];
   const w=(D-z)/D;return [O[0]+x/w,O[1]+y/w];
 }
-function b3Ext(w,h,P,D,deg){ // how far the open notebook reaches on the screen from its middle (for fitting it between the bars)
-  const G=b3Geo(w,h,P),m=b3Sheets(P),reach=G.pw+m*G.sx+G.bw,zo=reach*Math.sin(B3_PHI)+G.Tc,Y=h/2+G.ovY,c=[deg,0,1,0,0];let t=0,b=0,x=0;
-  [[reach,-Y,zo],[reach,Y,zo],[reach,Y,zo-G.tb-G.Tc],[0,-Y,0],[0,Y,-G.tb]].forEach(q=>[1,-1].forEach(sd=>{const s=b3Proj([q[0]*sd*Math.cos(B3_PHI),q[1],q[2]],c,D,[0,0],0);t=Math.max(t,-s[1]);b=Math.max(b,s[1]);x=Math.max(x,Math.abs(s[0]))}));
-  return {t,b,x};
+function b3Box(w,h,P,D,cam,sides){ // the box the 3D notebook takes on the screen, from its middle (sides: its open sides, -1 left, 1 right) – from its real shape
+  const G=b3Geo(w,h,P),n=Math.ceil(P/2),m=b3Sheets(n),hh=b3H(G,n,P),reach=G.pw+m*G.sx+G.bw,Y=h/2+G.ovY;let t=1e9,b=-1e9,l=1e9,r=-1e9;
+  const pg=b3Prof(s=>b3Beta(G,s,hh,1),G.pw,0,0),bd=b3Prof(s=>b3Beta(G,s,0,1),reach,0,-G.tb/2),e=B3_N,ab=bd.A[e];
+  const pts=[[pg.X[e],-h/2,pg.Z[e]],[pg.X[e],h/2,pg.Z[e]]];
+  [G.tb/2,-G.tb/2].forEach(o=>[-Y,Y].forEach(y=>pts.push([bd.X[e]-o*Math.sin(ab),y,bd.Z[e]+o*Math.cos(ab)])));
+  pts.push([0,-Y,0],[0,Y,-G.tb]);
+  sides.forEach(sd=>pts.forEach(q=>{const s=b3Proj([q[0]*sd,q[1],q[2]],cam,D,[0,0],0);t=Math.min(t,s[1]);b=Math.max(b,s[1]);l=Math.min(l,s[0]);r=Math.max(r,s[0])}));
+  return {t,b,l,r};
 }
+function b3Ext(w,h,P,D,deg){const q=b3Box(w,h,P,D,[deg,0,1,0,0],[-1,1]);return {t:-q.t,b:q.b,x:Math.max(-q.l,q.r)}} // for fitting it between the bars
 /* ---- the pictures of the pages (textures): made at the size they show on the screen, kept while they're in use ---- */
 const b3Sig=k=>k==='c'?[cur.color,cur.design||'',cur.tex||'',cur.cpv||cur.cover||'',cur.cpv||cur.cover?'':cur.title||'Untitled']:pgParts(k);
 const b3Img=src=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});
@@ -2130,7 +2135,7 @@ function flip(ts,ms,cb){
   return true;
 }
 function resume(b,target,wait){
-  auto=true;
+  auto=true;if(B3.ok)[L(target),R(target),L(target-1),R(target-1)].forEach(k=>typeof k==='number'&&b3Tex(k)); // the pictures of the pages it opens at, made from the start
   const step=()=>{
     if(cur!==b||$('#bv').classList.contains('hidden')||cs>=target){auto=false;return}
     if(cs>=0&&target-cs>3){riffle(target-2).then(()=>setTimeout(step,60));return} // a long way: a quick riffle, then the last 2 pages turn
@@ -2186,6 +2191,11 @@ function applyZoom(snap){
   if(!zs){Object.assign(CAM,{rx:TILT,k:1,ox:0,dy:-spDy});camCss(snap);return} // in the middle (see fitSp)
   const pw=sp.offsetWidth/2,ph=sp.offsetHeight,W=m.clientWidth-12,H=m.clientHeight-12,eb=thick().pt*.4;let k=1,hi=3; // as big as fits, tilt included
   const D=parseFloat(m.style.perspective)||PERSP;
+  if(B3.ok){ // the 3D notebook: what really shows – the page (or the closed cover) with its edges, in the middle
+    const off=cs<0?0:(zs===1?-pw/2:pw/2),sides=cs<0?[1]:[zs===1?-1:1],box=z=>b3Box(2*pw,ph,cur.pages.length,D,[6,0,z,-off+(cs<0?-pw/2:0),0],sides);
+    for(let i=0;i<18;i++){const z=(k+hi)/2,q=box(z);if(q.b-q.t<=H&&q.r-q.l<=W)k=z;else hi=z}
+    const q=box(k);Object.assign(CAM,{rx:6,k,ox:-off,dy:-Math.round((q.t+q.b)/2)});camCss(snap);return;
+  }
   for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6,D);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
   const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6,D);
   Object.assign(CAM,{rx:6,k,ox:-off,dy:-Math.round((q.b-q.t)/2)});camCss(snap); // zoomed in: the 3D notebook draws its pages sharper too (B3.tw)

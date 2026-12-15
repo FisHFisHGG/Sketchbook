@@ -47,7 +47,8 @@ const N=120,AT=40; // pages in the big notebook; it was left open at spread 40 (
   const t0=Date.now();await A.evaluate(()=>showBrowse(data.find(x=>x.title==='Big book')));
   await A.waitForFunction(at=>cs===at&&!flipping,AT,{timeout:20000});const took=Date.now()-t0;
   const fl=await A.evaluate(()=>window._flips),rf=await A.evaluate(()=>window._rf);
-  ok(fl===3&&rf===7&&took<5500,'opening it at pages 81–82: the cover opens, '+rf+' light pages riffle over, then 2 page turns ('+fl+' turns, '+(took/1000).toFixed(1)+' s) – not 40 turns');
+  // (the test browser draws WebGL without a graphics card – slower; 40 turns would take 25 s)
+  ok(fl===3&&rf===7&&took<7500,'opening it at pages 81–82: the cover opens, '+rf+' light pages riffle over, then 2 page turns ('+fl+' turns, '+(took/1000).toFixed(1)+' s) – not 40 turns');
   ok(await A.evaluate(()=>!document.querySelector('#sp .rf')),'… and the riffling pages are gone afterwards');
   if(process.env.SHOT)await A.screenshot({path:process.env.SHOT+'/book.png'});
   ok(await A.evaluate(()=>$('#bpg').textContent==='Pages 81–82 of 120'),'… and it’s at pages 81–82');
