@@ -54,7 +54,18 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   let s1=await look({bl:['bd',-1],br:['bd',1]});
   ok(s1.m.L.m===1&&s1.m.L.n===0&&s1.m.R.m===1,'open on pages 1–2: the front cover on the left (with page 1 on it), the pages on the right');
   ok(s1.blG&&s1.brG,'… the cover boards show around the pages, in the notebook’s colour, on both sides');
-  await A.evaluate(()=>{cs=30;renderBrowse()});await A.waitForTimeout(400);
+  await A.evaluate(()=>{showBrowse(data.find(x=>x.welcome));cs=2;renderBrowse()});await A.waitForTimeout(1200); // the welcome notebook at pages 5–6, as in the photo: few pages under the left one, none under the right one
+  // reported by the owner (with a photo): a thin light strip by the spine, between the two pages, gone while a page turned – the
+  // left page lay under its own sheets there. Paint the sheets red and count red pixels by the spine: there must be none.
+  const spine=await A.evaluate(()=>{const o=b3Side,src=o.toString().replace('col=K.pa.map(v=>v*(1-.011*k))','col=[1,0,0]');if(src===o.toString())return {err:1};
+    window.b3Side=(0,eval)('('+src+')');b3Draw();
+    const c=B3.cv,k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const sc=c.width/c.clientWidth;
+    const vr=$('#bv').getBoundingClientRect(),sr=$('#sp').getBoundingClientRect(),cx=(sr.left+sr.width/2-vr.left)*sc,y0=(sr.top+sr.height*.15-vr.top)*sc,y1=(sr.top+sr.height*.85-vr.top)*sc;
+    const d=x.getImageData(Math.round(cx-30*sc),Math.round(y0),Math.round(60*sc),Math.round(y1-y0)).data;let red=0,n=0;
+    for(let i=0;i<d.length;i+=4){n++;if(d[i]>180&&d[i+1]<80&&d[i+2]<80&&d[i+3]>200)red++}
+    window.b3Side=o;b3Draw();return {red,n,L:B3.L.n,R:B3.R.n}});
+  ok(!spine.err&&spine.L>0&&spine.red<=spine.n*.001,'by the spine: each page lies over its own sheets – no light strip between the two pages ('+spine.red+' of '+spine.n+' px)');
+  await A.evaluate(()=>{showBrowse(data.find(x=>x.pages.length===120));cs=30;renderBrowse()});await A.waitForTimeout(900);
   const n2=await A.evaluate(()=>[b3Sheets(B3.L.n),b3Sheets(B3.R.n)]);
   // a row of pixels just past the right page: the sheets one by one, apart
   const row=await A.evaluate(()=>{b3Draw();const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight,G=b3Geo(W,H,cur.pages.length),c=B3.cv,k=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(c,0,0);const sc=c.width/c.clientWidth;
@@ -162,33 +173,33 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.mouse.click(r2[0],r2[1]);await A.waitForTimeout(400);await A.keyboard.type('Hello');await A.waitForTimeout(200);
   ok(await A.evaluate(()=>!$('#tbar').classList.contains('hidden')&&getComputedStyle($('#dgrab')).visibility==='hidden'),'writing: the text bar shows above the tools and the tab steps aside');
   await A.evaluate(()=>{endFloat&&endFloat()});await A.keyboard.press('Escape');await A.waitForTimeout(200);
-  // Update 41 (asked by the owner): a wide screen – a computer, a tablet held sideways – has the tools on the right side
+  // Update 41 (asked by the owner): a wide screen – a computer, a tablet held sideways – has the tools on the left side (on the right at first; the owner asked for the left)
   await A.setViewportSize({width:1280,height:800});await A.waitForTimeout(700);
   await A.evaluate(()=>{dockHide(false,true)});await A.click('#dock [data-t="pen"]');await A.evaluate(()=>closeTS());await A.waitForTimeout(800);
   const sd=await A.evaluate(()=>{const d=$('#dock').getBoundingClientRect(),g=$('#dgrab').getBoundingClientRect(),p=$('#paper').getBoundingClientRect(),t=$('#ed>.bar').getBoundingClientRect(),bb=$('#ed>.bar.bot').getBoundingClientRect();
-    return {side:SIDE.matches,right:innerWidth-d.right,mid:Math.abs((d.top+d.bottom)/2-(innerHeight+t.bottom)/2),tall:d.height>d.width*4,grab:g.right<=d.left+4&&Math.abs((g.top+g.bottom)/2-(d.top+d.bottom)/2)<3,clear:p.right<=d.left-8,
+    return {side:SIDE.matches,left:d.left,mid:Math.abs((d.top+d.bottom)/2-(innerHeight+t.bottom)/2),tall:d.height>d.width*4,grab:g.left>=d.right-4&&Math.abs((g.top+g.bottom)/2-(d.top+d.bottom)/2)<3,clear:p.left>=d.right+8,
       ph:p.height,room:innerHeight-t.bottom,bot:bb.height}});
-  ok(sd.side&&sd.right>=4&&sd.right<=40&&sd.mid<=40&&sd.tall,'a wide screen (computer, tablet held sideways): the tools stand in a bar on the right side, in the middle '+JSON.stringify(sd));
+  ok(sd.side&&sd.left>=4&&sd.left<=40&&sd.mid<=40&&sd.tall,'a wide screen (computer, tablet held sideways): the tools stand in a bar on the left side, in the middle '+JSON.stringify(sd));
   ok(sd.clear&&sd.ph>=sd.room-60&&sd.bot<30,'… the page takes the whole height, clear of the tools ('+Math.round(sd.ph)+' of '+Math.round(sd.room)+' px)');
-  ok(sd.grab,'… the small bar to put them away is on the left of the tools');
+  ok(sd.grab,'… the small bar to put them away is on the right of the tools');
   await A.click('#dock [data-t="pen"]');await A.waitForSelector('#tsheet:not(.hidden)');
-  ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect(),b=$('#dock [data-t="pen"]').getBoundingClientRect(),c=b.top+b.height/2;return t.right<=d.left-4&&t.top<=c&&t.bottom>=c&&t.top>=0&&t.bottom<=innerHeight}),'… a tool’s menu opens to the left of the bar, level with its tool');
+  ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect(),b=$('#dock [data-t="pen"]').getBoundingClientRect(),c=b.top+b.height/2;return t.left>=d.right+4&&t.top<=c&&t.bottom>=c&&t.top>=0&&t.bottom<=innerHeight}),'… a tool’s menu opens to the right of the bar, level with its tool');
   await shot(A,'side-menu');
   await A.click('#dgrab');await A.waitForTimeout(600);
-  const sa=await A.evaluate(()=>{const g=$('#dgrab').getBoundingClientRect();return {dh:$('#ed').classList.contains('dh'),vis:getComputedStyle($('#dock')).visibility,ts:$('#tsheet').classList.contains('hidden'),edge:innerWidth-g.right,lab:$('#dgrab').getAttribute('aria-label')}});
-  ok(sa.dh&&sa.vis==='hidden'&&sa.ts&&sa.edge<=40&&sa.lab==='Show the tools','… tap the small bar: the tools slide into the right edge, the tab waits there '+JSON.stringify(sa));
+  const sa=await A.evaluate(()=>{const g=$('#dgrab').getBoundingClientRect();return {dh:$('#ed').classList.contains('dh'),vis:getComputedStyle($('#dock')).visibility,ts:$('#tsheet').classList.contains('hidden'),edge:g.left,lab:$('#dgrab').getAttribute('aria-label')}});
+  ok(sa.dh&&sa.vis==='hidden'&&sa.ts&&sa.edge<=40&&sa.lab==='Show the tools','… tap the small bar: the tools slide into the left edge, the tab waits there '+JSON.stringify(sa));
   await shot(A,'side-away');
   const gr=await A.evaluate(()=>{const r=$('#dgrab').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
-  await A.mouse.move(gr[0],gr[1]);await A.mouse.down();await A.mouse.move(gr[0]-40,gr[1],{steps:5});await A.mouse.up();await A.waitForTimeout(500);
-  ok(await A.evaluate(()=>!$('#ed').classList.contains('dh')&&getComputedStyle($('#dock')).visibility==='visible'),'… pull it to the left: the tools come back');
+  await A.mouse.move(gr[0],gr[1]);await A.mouse.down();await A.mouse.move(gr[0]+40,gr[1],{steps:5});await A.mouse.up();await A.waitForTimeout(500);
+  ok(await A.evaluate(()=>!$('#ed').classList.contains('dh')&&getComputedStyle($('#dock')).visibility==='visible'),'… pull it to the right: the tools come back');
   const gr2=await A.evaluate(()=>{const r=$('#dgrab').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
-  await A.mouse.move(gr2[0],gr2[1]);await A.mouse.down();await A.mouse.move(gr2[0]+40,gr2[1],{steps:5});await A.mouse.up();await A.waitForTimeout(500);
-  ok(await A.evaluate(()=>$('#ed').classList.contains('dh')),'… pull it to the right: they go away');
+  await A.mouse.move(gr2[0],gr2[1]);await A.mouse.down();await A.mouse.move(gr2[0]-40,gr2[1],{steps:5});await A.mouse.up();await A.waitForTimeout(500);
+  ok(await A.evaluate(()=>$('#ed').classList.contains('dh')),'… pull it to the left: they go away');
   await A.evaluate(()=>dockHide(false,true));await A.waitForTimeout(300);
   await A.click('#dock [data-t="text"]');await A.keyboard.press('Escape');
   const r3=await A.evaluate(()=>{const q=$('#cv').getBoundingClientRect();return [q.left+q.width*.3,q.top+q.height*.8]});
   await A.mouse.click(r3[0],r3[1]);await A.waitForTimeout(400);await A.keyboard.type('Side');await A.waitForTimeout(200);
-  ok(await A.evaluate(()=>{const t=$('#tbar').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return !$('#tbar').classList.contains('hidden')&&t.bottom>innerHeight-90&&t.right<=d.left&&t.left>=0}),'… writing: the text bar shows at the bottom, clear of the tools');
+  ok(await A.evaluate(()=>{const t=$('#tbar').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return !$('#tbar').classList.contains('hidden')&&t.bottom>innerHeight-90&&t.left>=d.right&&t.right<=innerWidth}),'… writing: the text bar shows at the bottom, clear of the tools');
   await A.evaluate(()=>{endFloat&&endFloat()});await A.keyboard.press('Escape');await A.waitForTimeout(200);
   // phones: 390 and 360 px, and one turned sideways
   for(const [w,h] of [[390,844],[360,740]]){
