@@ -51,13 +51,14 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   const barsEd=await A.evaluate(()=>[...document.querySelectorAll('#ed>.bar')].map(e=>{const c=getComputedStyle(e);return c.backgroundImage==='none'&&/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor)&&c.borderTopWidth==='0px'}));
   ok(barsEd.length===2&&barsEd.every(Boolean),'the page editor: no bars either');
   const dock=await A.evaluate(()=>{const r=$('#dock').getBoundingClientRect();return {c:Math.round(r.left+r.width/2),w:Math.round(r.width),tools:document.querySelectorAll('#tools button').length,plus:!!$('#dock #plus'),cols:!!$('#cols').offsetParent,sz:!!$('#sz').offsetParent,lyb:!!$('#ed>.bar #lyb')}});
-  ok(Math.abs(dock.c-720)<=2&&dock.w<560&&dock.tools===7&&dock.plus,'the tools: one compact dock in the middle (7 tools + “+”, '+dock.w+' px wide)');
+  const side=await A.evaluate(()=>{const r=$('#dock').getBoundingClientRect();return {right:innerWidth-r.right,mid:Math.abs((r.top+r.bottom)/2-innerHeight/2),tall:r.height>r.width*4}});
+  ok(side.right>=4&&side.right<=40&&side.mid<=60&&side.tall&&dock.tools===7&&dock.plus,'the tools: a computer (a wide screen) has them in one bar on the right side, in the middle (7 tools + “+”) – Update 41 '+JSON.stringify(side));
   ok(!dock.cols&&!dock.sz&&dock.lyb,'… colors and size are not on the screen until a menu opens; Layers is at the top');
   // Draw: the menu opens above the button, with the tool's name
   await A.click('#tools [data-g="draw"]');await A.waitForTimeout(250);
   let m=await menu(A);
   ok(m.open&&m.title==='Pen'&&m.kind&&m.col&&m.size&&m.press&&!m.shape&&!m.font,'tap Draw: its menu opens with “Pen”, the pen kinds, color, size and pen pressure');
-  ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect(),b=$('#tools [data-g="draw"]').getBoundingClientRect();return t.bottom<=d.top&&t.left<=b.left+b.width/2&&t.right>=b.left+b.width/2&&t.left>=0&&t.right<=innerWidth}),'… above the tools and over the Draw button, inside the window');
+  ok(await A.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect(),b=$('#tools [data-g="draw"]').getBoundingClientRect(),c=b.top+b.height/2;return t.right<=d.left&&t.top<=c&&t.bottom>=c&&t.left>=0&&t.top>=0&&t.bottom<=innerHeight}),'… to the left of the tools, level with the Draw button, inside the window');
   await A.click('#dtypes [data-k="brush"]');await A.waitForTimeout(150);m=await menu(A);
   ok(await A.evaluate(()=>tool==='brush'&&$('#tools [data-g="draw"]').dataset.t==='brush'&&$('#tools [data-g="draw"]').getAttribute('aria-label')==='Draw: Brush')&&m.open&&m.title==='Brush','choose Brush in the menu: the brush is in use, the Draw button shows it, the menu says “Brush”');
   await A.click('#cols .sw:nth-child(8)');await A.waitForTimeout(100);
@@ -105,7 +106,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
   // +: photos, stickers, emoji, notes, labels
   await A.click('#plus');await A.waitForTimeout(200);
   ok(await A.evaluate(()=>!$('#sheet').classList.contains('hidden')&&!!$('#photo').offsetParent&&['emoji','stick','note','label'].every(k=>$('#stabs [data-p="'+k+'"]'))),'“+”: photo, emoji, stickers, notes and labels');
-  ok(await A.evaluate(()=>{const s=$('#sheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return s.bottom<=d.top&&s.left>=0&&s.right<=innerWidth}),'… a card above the tools');
+  ok(await A.evaluate(()=>{const s=$('#sheet').getBoundingClientRect(),d=$('#dock').getBoundingClientRect();return s.right<=d.left&&s.left>=0&&s.right<=innerWidth}),'… a card, clear of the tools');
   const [fc]=await Promise.all([A.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),A.click('#photo')]);
   ok(!!fc&&await A.evaluate(()=>$('#sheet').classList.contains('hidden')),'… Photo opens the picture chooser');
   await A.click('#lyb');await A.waitForTimeout(300);

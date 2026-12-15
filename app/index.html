@@ -958,6 +958,28 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:8px;right:auto;transform:none;width:min(520px,calc(100vw - 300px));max-height:calc(var(--vvh,100dvh) - 62px)}
   #ed #tsheet{width:min(372px,calc(100vw - 300px))}
 }
+/* Update 41 (asked by the owner, with a photo of a phone held sideways: “the tools on the side on landscape screens – on the
+   computer too”): a screen wider than tall – a computer, a tablet held sideways – gets the tools as a bar on the right side,
+   in the middle; the page takes the whole height. The text, selection and object bars still show at the bottom while you need
+   them; a tool's menu opens to the left of the bar, next to its tool (placeTS()). The small bar to put the tools away sits on
+   the bar's left side: tap it or pull it right and they slide into the right edge, pull it left and they come back.
+   Phones held sideways keep their column (above). */
+@media (orientation:landscape) and (min-height:501px){
+  #ed #dockrow{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(50% + 22px);translate:0 -50%;z-index:6;width:auto;display:flex;align-items:center}
+  #ed .dock{flex-direction:column;padding:5px;border-radius:30px}
+  #ed .dock #tools{flex-direction:column}
+  #ed .dsep{width:28px;height:1px;margin:4px 0}
+  #ed>#main{padding-right:86px}
+  #ed.dh>#main{padding-right:44px}
+  #ed .dgrab{left:auto;right:calc(100% - 2px);top:50%;bottom:auto;translate:0 -50%;width:18px;height:68px}
+  #ed .dgrab::before{width:5px;height:40px}
+  #ed .dgrab:hover::before,#ed .dgrab:focus-visible::before{width:5px;height:48px}
+  #ed .bar.bot.ed:has(>#tbar:not(.hidden)) .dgrab,#ed .bar.bot.ed:has(>#sbar:not(.hidden)) .dgrab,#ed.vm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab,#ed.tm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab{visibility:visible}
+  #ed.dh #dock{left:auto;right:0;top:50%;bottom:auto;translate:0 -50%;transform:translateX(150%)}
+  #ed.dh #dockrow #dgrab{width:26px;height:76px}
+  #ed #tsheet{position:fixed;bottom:auto;transform:none}
+}
+@media (orientation:landscape) and (min-height:501px) and (max-height:660px){#ed .dock .ib.i{width:40px;height:40px}#ed .dock .ic{width:20px;height:20px}#ed .dsep{margin:2px 0}}
 #tsheet .sh-top{margin-bottom:6px}#tsheet .sh-top strong{font-size:1.08em}
 #tsheet .ib.i{min-width:36px;min-height:36px}
 .tsec{margin:4px 0 8px}
@@ -3570,9 +3592,15 @@ function fillTs(){
   $('#opv').textContent=$('#op').value+'%';$('#szv').textContent=size;
   syncText();previewStroke();
 }
+const SIDE=matchMedia('(orientation:landscape) and (min-height:501px)'); // a computer or a tablet held sideways: the tools on the right side (Update 41)
+addEventListener('resize',()=>{if(!$('#tsheet').classList.contains('hidden'))placeTS()});
 function placeTS(){ // over the button it opens from, kept inside the screen
   const t=$('#tsheet'),a=TS.a;if(!a||t.classList.contains('hidden'))return;
   const bar=t.parentElement.getBoundingClientRect(),r=a.getBoundingClientRect(),w=t.offsetWidth;
+  if(SIDE.matches){ // the tools on the side: the menu to their left, level with its tool, inside the screen
+    const d=$('#dock').getBoundingClientRect(),h=t.offsetHeight,y0=$('#ed>.bar').getBoundingClientRect().bottom+6;
+    t.style.left=Math.round(Math.max(8,d.left-w-14))+'px';t.style.top=Math.round(Math.max(y0,Math.min(innerHeight-h-10,r.top+r.height/2-h/2)))+'px';return}
+  t.style.top='';
   if(getComputedStyle(t).position==='fixed'){t.style.left=Math.round(Math.max(8,bar.left-w-8))+'px';return} // phone sideways: left of the tools' column
   const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
   t.style.left=Math.round(x-bar.left)+'px';
@@ -3587,7 +3615,7 @@ function closeTS(){$('#tsheet').classList.add('hidden');TS.m=''}
 function dockHide(on,quick){
   const ed=$('#ed'),row=$('#dockrow'),g=$('#dgrab');on=!!on;
   if(ed.classList.contains('dh')!==on){
-    const anim=!quick&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
+    const anim=!quick&&!SIDE.matches&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
     ed.classList.toggle('dh',on);
     if(anim){const h1=row.offsetHeight;clearTimeout(row._t);row.style.transition='none';row.style.height=h0+'px';row.offsetHeight;row.style.transition='height .26s ease';row.style.height=h1+'px';
       row._t=setTimeout(()=>{row.style.height='';row.style.transition=''},300)}
@@ -3678,11 +3706,11 @@ function pane(p){
     box.append(g);
   }
 }
-(()=>{const g=$('#dgrab');let y0=null,mv=false; // tap = put away / bring back; pull down = away, pull up = back
-  g.addEventListener('pointerdown',e=>{y0=e.clientY;mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
-  g.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>6)mv=true});
-  g.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;if(mv&&Math.abs(dy)>12){g._drag=1;dockHide(dy>0)}});
-  g.addEventListener('pointercancel',()=>{y0=null});
+(()=>{const g=$('#dgrab');let p0=null,mv=false; // tap = put away / bring back; pull down (on the side: right) = away, up (left) = back
+  g.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY];mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
+  g.addEventListener('pointermove',e=>{if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6)mv=true});
+  g.addEventListener('pointerup',e=>{if(!p0)return;const d=SIDE.matches?e.clientX-p0[0]:e.clientY-p0[1];p0=null;if(mv&&Math.abs(d)>12){g._drag=1;dockHide(d>0)}});
+  g.addEventListener('pointercancel',()=>{p0=null});
   g.onclick=()=>{if(g._drag){g._drag=0;return}dockHide(!$('#ed').classList.contains('dh'))};
 })();
 $('#plus').onclick=()=>{$('#psheet').classList.add('hidden');const s=$('#sheet');if(s.classList.contains('hidden')){s.classList.remove('hidden');pane('emoji')}else closeSheet()};
@@ -9058,7 +9086,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small tab above the tools: they slide away into the bottom edge and the page gets bigger. Tap the tab again to bring them back.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the right side, so the page gets the whole height.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;
