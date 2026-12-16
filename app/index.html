@@ -947,22 +947,40 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #ed #tsheet{width:min(372px,calc(100vw - 16px));overflow:auto;padding:12px 14px 14px;transform:none}
 @keyframes popup{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){#ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{animation:none}}
-/* A phone turned sideways (little height, lots of width): the tools, the text bar and the object buttons move to a column on the
-   left (Update 41 – on the right before), so the page keeps the whole height; the menus open to the right of that column.
-   (After the rules above, which it changes.) */
+/* A phone turned sideways (little height, lots of width): the tools move to the left side, in ONE straight line from top to bottom
+   (Update 45, asked by the owner with a photo: “I want the tools straight, and to scroll the bar when they don't all fit” –
+   before, they wrapped onto two rows in a 270 px column). When they don't fit, the line scrolls and its edge fades where there
+   is more (dockFade()). The text, selection and object bars show next to it, on its right, only while you need them; the page
+   keeps the whole height; the menus open to the right of the column. (After the rules above, which it changes.) */
 @media (max-height:500px) and (orientation:landscape){
   #ed{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   #ed>.bar:not(.bot){grid-column:1/-1}
   #ed>#main{grid-column:2;grid-row:2}
-  #ed>.bar.bot.ed{grid-column:1;grid-row:2;justify-content:safe center;align-items:center;gap:6px;width:270px;padding:4px 2px 8px max(10px,env(safe-area-inset-left,0px));overflow-y:auto}
-  #ed .bar.bot.ed>.row{width:auto;max-width:100%}
-  #ed.dh>.bar.bot.ed{width:auto;padding-right:6px}
-  #ed .bar.bot.ed>#tbar{flex-wrap:wrap}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
+  #ed>.bar.bot.ed{grid-column:1;grid-row:2;display:grid;grid-template-columns:auto auto;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:8px;row-gap:0;align-items:center;justify-items:start;width:auto;min-height:0;padding:4px 18px 8px max(10px,env(safe-area-inset-left,0px));overflow:visible}
+  #ed .bar.bot.ed>#dockrow{grid-column:1;grid-row:1/-1;align-self:stretch;flex-direction:column;justify-content:center;width:auto;min-height:0}
+  #ed .bar.bot.ed>#sbar{grid-column:2;grid-row:2}#ed .bar.bot.ed>#tbar{grid-column:2;grid-row:3}#ed .bar.bot.ed>#obar{grid-column:2;grid-row:4} /* next to the tools, one under the other */
+  #ed .bar.bot.ed>.row:not(#dockrow){margin:3px 0}
+  #ed .dock{flex-direction:column;flex:0 1 auto;min-height:0;max-height:100%;max-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px;gap:2px;border-radius:26px}
+  #ed .dock::-webkit-scrollbar{display:none}
+  #ed .dock #tools{display:flex;flex-direction:column;flex:none}
+  #ed .dock .ib.i,#ed.ed .dock .ib.i,.ed .dock .ib.i{flex:none;width:40px;height:40px}#ed .dock .ic{width:20px;height:20px}
+  #ed .dsep{display:block;flex:none;width:26px;height:1px;margin:3px 0}
+  #ed .bar.bot.ed>.row:not(#dockrow){width:214px;max-width:214px;max-height:100%;overflow-y:auto}
+  #ed .bar.bot.ed>#tbar,#ed .bar.bot.ed>#obar,#ed .bar.bot.ed>#sbar{flex-wrap:wrap;justify-content:center}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
   #ed #tbar .ib.i,#ed #obar .ib.i{width:36px;height:36px;min-width:36px;min-height:36px}#t-font{max-width:96px;min-height:34px;padding:3px 6px}
-  #ed .dock,#ed .dock #tools{flex-wrap:wrap;justify-content:center}#ed .dock{max-width:100%;gap:2px}#ed .dock #tools{display:contents} /* the tools and + wrap together, two rows */.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}.dock{padding:4px;border-radius:24px}.dsep{display:none}
-  #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:calc(max(10px,env(safe-area-inset-left,0px)) + 268px);right:auto;transform:none;width:min(520px,calc(100vw - 300px));max-height:calc(var(--vvh,100dvh) - 62px)}
-  #ed #tsheet{width:min(372px,calc(100vw - 300px))}
+  #ed .dgrab{left:calc(100% - 2px);right:auto;top:50%;bottom:auto;translate:0 -50%;width:18px;height:60px}
+  #ed .dgrab::before{width:5px;height:36px}
+  #ed .dgrab:hover::before,#ed .dgrab:focus-visible::before{width:5px;height:44px}
+  #ed.dh #dock{left:0;right:auto;top:50%;bottom:auto;translate:0 -50%;transform:translateX(-150%)}
+  #ed.dh #dockrow #dgrab{top:auto;width:26px;height:76px}
+  #ed.dh>.bar.bot.ed{padding-right:6px}
+  #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:calc(var(--colr,80px) + 8px);right:auto;transform:none;width:min(520px,calc(100vw - var(--colr,80px) - 18px));max-height:calc(var(--vvh,100dvh) - 62px)}
+  #ed #tsheet{width:min(372px,calc(100vw - var(--colr,80px) - 18px))}
 }
+/* the edge of the tools fades where there are more to scroll to (on the side, when they don't all fit) */
+#ed .dock.fu{-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+#ed .dock.fd{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#ed .dock.fu.fd{-webkit-mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 /* Update 41 (asked by the owner, with a photo of a phone held sideways: “the tools on the side on landscape screens – on the
    computer too”, then “I want the tools on the left”): a screen wider than tall – a computer, a tablet held sideways – gets
    the tools as a bar on the left side, in the middle; the page takes the whole height. The text, selection and object bars
@@ -971,8 +989,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
    pull it right and they come back. Phones held sideways have their column (above), on the left too. */
 @media (orientation:landscape) and (min-height:501px){
   #ed #dockrow{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(50% + 22px);translate:0 -50%;z-index:6;width:auto;display:flex;align-items:center}
-  #ed .dock{flex-direction:column;padding:5px;border-radius:30px}
+  #ed .dock{flex-direction:column;padding:5px;border-radius:30px;max-height:calc(var(--vvh,100dvh) - 96px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  #ed .dock::-webkit-scrollbar{display:none}
   #ed .dock #tools{flex-direction:column}
+  #ed .dock .ib.i{flex:none}
   #ed .dsep{width:28px;height:1px;margin:4px 0}
   #ed>#main{padding-left:86px}
   #ed.dh>#main{padding-left:44px}
@@ -3260,6 +3280,7 @@ function selectTool(t){
     if(k){d.querySelector('svg').replaceWith(k.cloneNode(true))}
   }
   document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));
+  dockShow($('#tools button[aria-pressed="true"]'));
   color=t==='hl'?cmem.h:cmem.i;buildCols();
   $('#ed').classList.toggle('ts',t==='sel');
   if(!$('#tsheet').classList.contains('hidden'))fillTs();
@@ -3773,6 +3794,7 @@ function fillTs(){
   syncText();previewStroke();
 }
 const SIDE=matchMedia('(orientation:landscape) and (min-height:501px)'); // a computer or a tablet held sideways: the tools on the left side (Update 41)
+const LAND=matchMedia('(orientation:landscape)'); // any screen wider than tall: the tools stand on the left (a phone sideways too – Update 45)
 addEventListener('resize',()=>{if(!$('#tsheet').classList.contains('hidden'))placeTS()});
 function placeTS(){ // over the button it opens from, kept inside the screen
   const t=$('#tsheet'),a=TS.a;if(!a||t.classList.contains('hidden'))return;
@@ -3781,7 +3803,9 @@ function placeTS(){ // over the button it opens from, kept inside the screen
     const d=$('#dock').getBoundingClientRect(),h=t.offsetHeight,y0=$('#ed>.bar').getBoundingClientRect().bottom+6;
     t.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,d.right+14)))+'px';t.style.top=Math.round(Math.max(y0,Math.min(innerHeight-h-10,r.top+r.height/2-h/2)))+'px';return}
   t.style.top='';
-  if(getComputedStyle(t).position==='fixed'){t.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,bar.right+8)))+'px';return} // phone sideways: right of the tools' column (on the left)
+  if(getComputedStyle(t).position==='fixed'){ // phone sideways: right of the tools' column (on the left), level with its tool
+    const h=t.offsetHeight,y0=$('#ed>.bar').getBoundingClientRect().bottom+4;
+    t.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,bar.right+8)))+'px';t.style.top=Math.round(Math.max(y0,Math.min(innerHeight-h-8,r.top+r.height/2-h/2)))+'px';return}
   const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
   t.style.left=Math.round(x-bar.left)+'px';
 }
@@ -3795,7 +3819,7 @@ function closeTS(){$('#tsheet').classList.add('hidden');TS.m=''}
 function dockHide(on,quick){
   const ed=$('#ed'),row=$('#dockrow'),g=$('#dgrab');on=!!on;
   if(ed.classList.contains('dh')!==on){
-    const anim=!quick&&!SIDE.matches&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
+    const anim=!quick&&!LAND.matches&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
     ed.classList.toggle('dh',on);
     if(anim){const h1=row.offsetHeight;clearTimeout(row._t);row.style.transition='none';row.style.height=h0+'px';row.offsetHeight;row.style.transition='height .26s ease';row.style.height=h1+'px';
       row._t=setTimeout(()=>{row.style.height='';row.style.transition=''},300)}
@@ -3886,10 +3910,19 @@ function pane(p){
     box.append(g);
   }
 }
+// the tools in one line on the side: when they don't all fit they scroll, and the edge fades where there are more (Update 45);
+// --colr = where the tools' column ends, for the menus that open to its right (a phone held sideways)
+function dockShow(b){const d=$('#dock');if(!b||!d||d.scrollHeight<=d.clientHeight+2)return; // the chosen tool, scrolled into sight in the line of tools
+  const r=b.getBoundingClientRect(),q=d.getBoundingClientRect();if(r.top<q.top+8)d.scrollTop-=q.top+8-r.top;else if(r.bottom>q.bottom-8)d.scrollTop+=r.bottom-q.bottom+8}
+function dockFade(){const d=$('#dock');if(!d)return;const over=d.scrollHeight>d.clientHeight+2;
+  d.classList.toggle('fu',over&&d.scrollTop>2);d.classList.toggle('fd',over&&d.scrollTop+d.clientHeight<d.scrollHeight-2)}
+(()=>{const d=$('#dock'),col=$('#ed>.bar.bot.ed'),ed=$('#ed');d.addEventListener('scroll',dockFade,{passive:true});
+  const fit=()=>{dockFade();if(col&&!ed.classList.contains('hidden'))ed.style.setProperty('--colr',Math.round(col.getBoundingClientRect().right)+'px')};
+  if('ResizeObserver' in window){const ro=new ResizeObserver(fit);ro.observe(d);if(col)ro.observe(col)}addEventListener('resize',fit);LAND.addEventListener&&LAND.addEventListener('change',fit)})();
 (()=>{const g=$('#dgrab');let p0=null,mv=false; // tap = put away / bring back; pull down (on the side: left) = away, up (right) = back
   g.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY];mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
   g.addEventListener('pointermove',e=>{if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6)mv=true});
-  g.addEventListener('pointerup',e=>{if(!p0)return;const d=SIDE.matches?p0[0]-e.clientX:e.clientY-p0[1];p0=null;if(mv&&Math.abs(d)>12){g._drag=1;dockHide(d>0)}});
+  g.addEventListener('pointerup',e=>{if(!p0)return;const d=LAND.matches?p0[0]-e.clientX:e.clientY-p0[1];p0=null;if(mv&&Math.abs(d)>12){g._drag=1;dockHide(d>0)}});
   g.addEventListener('pointercancel',()=>{p0=null});
   g.onclick=()=>{if(g._drag){g._drag=0;return}dockHide(!$('#ed').classList.contains('dh'))};
 })();
@@ -9759,7 +9792,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages, a picture to save or share – and, at the end, a sticker with the year to keep. In the first days of a month, your month. It’s made on your device; with Pro, the time from all your devices adds up.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand in one line on the left side, so the page gets the whole height. When they don’t all fit, scroll the line up and down.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages, a picture to save or share – and, at the end, a sticker with the year to keep. In the first days of a month, your month. It’s made on your device; with Pro, the time from all your devices adds up.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;

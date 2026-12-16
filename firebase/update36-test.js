@@ -219,6 +219,30 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
       const l1=await P.evaluate(()=>({w:$('#paper').getBoundingClientRect().width,col:$('#ed>.bar.bot.ed').getBoundingClientRect().width}));
       ok(l1.col<120&&l1.w>=l0,'phone turned sideways: the tools’ column narrows to the tab when they’re away ('+Math.round(l1.col)+' px)');
       await P.tap('#dgrab');await P.waitForTimeout(400);
+      // Update 45 (asked by the owner, with a photo): sideways, the tools stand in ONE straight line on the left – it scrolls when they don't all fit
+      for(const [vw,vh] of [[844,390],[760,270]]){
+        await P.setViewportSize({width:vw,height:vh});await P.waitForTimeout(700);await P.evaluate(()=>{$('#dock').scrollTop=0;selectTool('pen');closeTS()});await P.waitForTimeout(300);
+        const ln=await P.evaluate(()=>{const bs=[...document.querySelectorAll('#dock button')],xs=bs.map(b=>Math.round(b.getBoundingClientRect().left)),d=$('#dock'),r=d.getBoundingClientRect(),top=$('#ed>.bar').getBoundingClientRect().bottom,
+          col=$('#ed>.bar.bot.ed').getBoundingClientRect(),m=$('#main').getBoundingClientRect(),pa=$('#paper').getBoundingClientRect();
+          return {one:Math.max(...xs)-Math.min(...xs)<=1,n:bs.length,left:r.left,w:col.width,inT:r.top>=top-1&&r.bottom<=innerHeight+1,over:d.scrollHeight>d.clientHeight+2,oy:getComputedStyle(d).overflowY,fd:d.classList.contains('fd'),fu:d.classList.contains('fu'),ph:pa.height,mh:m.height}});
+        ok(ln.one&&ln.n===9&&ln.left<=20&&ln.w<=90&&ln.inT&&ln.ph>=ln.mh*.85,vw+'×'+vh+' sideways: the 9 tools stand in one straight line on the left, the column is narrow ('+Math.round(ln.w)+' px), the page keeps the height '+JSON.stringify(ln));
+        if(vh===270){
+          ok(ln.over&&ln.oy==='auto'&&ln.fd&&!ln.fu,'… they don’t all fit: the line scrolls, and its bottom edge fades (there’s more)');
+          await shot(P,'side-phone-'+vw);
+          await P.evaluate(()=>{$('#dock').scrollTop=999});await P.waitForTimeout(300);
+          const sc=await P.evaluate(()=>{const d=$('#dock'),q=d.getBoundingClientRect(),e=$('#eye').getBoundingClientRect();return {in:e.top>=q.top-1&&e.bottom<=q.bottom+1,fu:d.classList.contains('fu'),fd:d.classList.contains('fd')}});
+          ok(sc.in&&sc.fu&&!sc.fd,'… scrolled down: the last ones show, and now the top edge fades');
+          await P.tap('#tools [data-t="sel"]');await P.waitForTimeout(300);
+          ok(await P.evaluate(()=>$('#tools [data-t="sel"]').getAttribute('aria-pressed')==='true'),'… a tool you scrolled to works with a tap');
+          await P.evaluate(()=>{closeTS();$('#dock').scrollTop=0;selectTool('text');closeTS()});await P.waitForTimeout(200);
+          ok(await P.evaluate(()=>{const q=$('#dock').getBoundingClientRect(),r=$('#tools [data-t="text"]').getBoundingClientRect();return r.top>=q.top-1&&r.bottom<=q.bottom+1}),'… a tool chosen another way (a shortcut, the text box) scrolls into sight');
+          await P.evaluate(()=>selectTool('pen'));
+          await P.tap('#dgrab');await P.waitForTimeout(600);
+          const hd=await P.evaluate(()=>{const g=$('#dgrab').getBoundingClientRect(),c=$('#ed>.bar.bot.ed').getBoundingClientRect();return {dh:$('#ed').classList.contains('dh'),mid:Math.abs((g.top+g.bottom)/2-(c.top+c.bottom)/2),left:g.left}});
+          ok(hd.dh&&hd.mid<12&&hd.left<=24,'… put away: the tab waits on the left edge, in the middle '+JSON.stringify(hd));
+          await P.tap('#dgrab');await P.waitForTimeout(400);
+        }
+      }
     }
   }
   const errs=all.flatMap(p=>p.errs);ok(!errs.length,'no errors in the pages'+(errs.length?': '+errs.slice(0,3).join(' | '):''));

@@ -332,7 +332,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
       await P.setViewportSize({width:vp.height,height:vp.width});await P.waitForTimeout(700);
       const ls=await P.evaluate(()=>{const R=q=>$(q).getBoundingClientRect(),m=R('#main'),b=R('#ed>.bar.bot.ed'),pa=R('#paper');return {ph:pa.height,mh:m.height,side:b.right<=m.left+1,top:R('#tbar').top>=b.top-1}});
       ok(ls.side&&ls.top&&ls.ph>=vp.width*.62,nm+' turned sideways: the tools and the text bar move to a column on the left, and the page keeps the height ('+Math.round(ls.ph)+' px of '+vp.width+')');
-      ok(await inside(P,'#ed>.bar.bot.ed button,#ed>.bar.bot.ed select,#ed>.bar:not(.bot) button'),nm+' turned sideways: every button inside the screen');
+      ok(await inside(P,'#ed>.bar.bot.ed>.row:not(#dockrow) button,#ed>.bar.bot.ed select,#ed>.bar:not(.bot) button,#dock'),nm+' turned sideways: every button inside the screen (the tools scroll in their line)');
       await P.evaluate(()=>{document.activeElement&&document.activeElement.blur();selectObj(null)});await P.waitForTimeout(200);
       await P.tap('#tools [data-g="draw"]');await P.waitForTimeout(300);
       const mr=await P.evaluate(()=>{const t=$('#tsheet').getBoundingClientRect(),b=$('#ed>.bar.bot.ed').getBoundingClientRect();return {open:!$('#tsheet').classList.contains('hidden'),ok:t.left>=b.right-2&&t.right<=innerWidth&&t.top>=0&&t.bottom<=innerHeight+1}});
