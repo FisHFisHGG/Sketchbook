@@ -157,7 +157,18 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
    (no blur filter – kept light for tablets), and the gutter: the pages curve down into the spine */
 #sp::before{content:"";position:absolute;left:1%;right:-4%;top:9%;bottom:-12%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 62%,transparent) 25%,color-mix(in srgb,var(--sh) 24%,transparent) 66%,transparent);z-index:-1;pointer-events:none;transition:left .5s ease}
 #sp.shut::before{left:48%;right:-6%} /* closed: only under the cover (the left half is empty) */
-#bkbody{position:absolute;pointer-events:none}#sp.gl::before{display:none} /* the graphics card draws the sheets, boards and shadow (glbDraw) */
+/* Update 40: the notebook in 3D (WebGL 2) – the canvas under the bars; the HTML pages stay, invisible (what your finger touches) */
+#b3,#bvbg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#bv.b3>.bar,#bv.b3>#bmain{position:relative;z-index:1}
+#bv.b3 #sp .pg{background:none!important;box-shadow:none!important}
+#bv.b3 #sp .pg>*,#bv.b3 #fl,#bv.b3 #sp .rf,#bv.b3 #sp>.fsh{visibility:hidden}
+#bv.b3 #sp::before,#bv.b3 #sp::after,#bv.b3 #sp .pg.cv::after{display:none}
+#bv.b3 #sp.in{animation:none}
+/* opened from the shelf: the shelf fades out, the desk fades in, while the notebook flies to the middle (b3Fly) */
+#bv.fly{background:transparent!important}#bvbg{animation:bvin .5s ease both}#bv.fly>.bar{animation:bvin .4s ease .3s both}
+#shelf.hidden.fade{display:block!important;pointer-events:none;animation:shout .45s ease forwards}
+@keyframes bvin{from{opacity:0}}@keyframes shout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#bvbg,#bv.fly>.bar,#shelf.hidden.fade{animation-duration:1ms}}
 #sp::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:10px;
   background:linear-gradient(90deg,transparent 40%,rgba(40,32,18,.035) 45.6%,rgba(40,32,18,.12) 48.8%,rgba(40,32,18,.2) 49.88%,rgba(40,32,18,.05) 50.04%,rgba(40,32,18,.1) 50.3%,rgba(40,32,18,.035) 54%,transparent 60%),
     linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%,transparent 62%,rgba(60,48,28,.06))} /* the gutter, and the light from above */
@@ -255,6 +266,10 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .eg.nt button{height:64px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 #paper{container-type:inline-size}
 #ol{position:absolute;inset:0;pointer-events:none}
+#slots{position:absolute;inset:0;z-index:2;pointer-events:none} /* “+ Photo” on the empty frames of a photo template (Update 43) */
+.slotadd{position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 15px 8px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#23407a;font:600 14px/1 "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 6px 18px rgba(20,30,60,.22);cursor:pointer;pointer-events:auto}
+.slotadd .ic{width:18px;height:18px}.slotadd:hover{background:#fff}.slotadd:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#ed.ts #slots{visibility:hidden}
 #ed.vm #ol,#ed.tm #ol{pointer-events:auto}
 #obar{display:none}
 #ed.vm #obar,#ed.tm #obar{display:flex}
@@ -932,21 +947,64 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #ed #tsheet{width:min(372px,calc(100vw - 16px));overflow:auto;padding:12px 14px 14px;transform:none}
 @keyframes popup{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){#ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{animation:none}}
-/* A phone turned sideways (little height, lots of width): the tools, the text bar and the object buttons move to a column on the
-   right, so the page keeps the whole height; the menus open to the left of that column. (After the rules above, which it changes.) */
+/* A phone turned sideways (little height, lots of width): the tools move to the left side, in ONE straight line from top to bottom
+   (Update 45, asked by the owner with a photo: “I want the tools straight, and to scroll the bar when they don't all fit” –
+   before, they wrapped onto two rows in a 270 px column). When they don't fit, the line scrolls and its edge fades where there
+   is more (dockFade()). The text, selection and object bars show next to it, on its right, only while you need them; the page
+   keeps the whole height; the menus open to the right of the column. (After the rules above, which it changes.) */
 @media (max-height:500px) and (orientation:landscape){
-  #ed{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+  #ed{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   #ed>.bar:not(.bot){grid-column:1/-1}
-  #ed>#main{grid-column:1;grid-row:2}
-  #ed>.bar.bot.ed{grid-column:2;grid-row:2;justify-content:safe center;align-items:center;gap:6px;width:270px;padding:4px 10px 8px 2px;overflow-y:auto}
-  #ed .bar.bot.ed>.row{width:auto;max-width:100%}
-  #ed.dh>.bar.bot.ed{width:auto;padding-left:6px}
-  #ed .bar.bot.ed>#tbar{flex-wrap:wrap}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
+  #ed>#main{grid-column:2;grid-row:2}
+  #ed>.bar.bot.ed{grid-column:1;grid-row:2;display:grid;grid-template-columns:auto auto;grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:8px;row-gap:0;align-items:center;justify-items:start;width:auto;min-height:0;padding:4px 18px 8px max(10px,env(safe-area-inset-left,0px));overflow:visible}
+  #ed .bar.bot.ed>#dockrow{grid-column:1;grid-row:1/-1;align-self:stretch;flex-direction:column;justify-content:center;width:auto;min-height:0}
+  #ed .bar.bot.ed>#sbar{grid-column:2;grid-row:2}#ed .bar.bot.ed>#tbar{grid-column:2;grid-row:3}#ed .bar.bot.ed>#obar{grid-column:2;grid-row:4} /* next to the tools, one under the other */
+  #ed .bar.bot.ed>.row:not(#dockrow){margin:3px 0}
+  #ed .dock{flex-direction:column;flex:0 1 auto;min-height:0;max-height:100%;max-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px;gap:2px;border-radius:26px}
+  #ed .dock::-webkit-scrollbar{display:none}
+  #ed .dock #tools{display:flex;flex-direction:column;flex:none}
+  #ed .dock .ib.i,#ed.ed .dock .ib.i,.ed .dock .ib.i{flex:none;width:40px;height:40px}#ed .dock .ic{width:20px;height:20px}
+  #ed .dsep{display:block;flex:none;width:26px;height:1px;margin:3px 0}
+  #ed .bar.bot.ed>.row:not(#dockrow){width:214px;max-width:214px;max-height:100%;overflow-y:auto}
+  #ed .bar.bot.ed>#tbar,#ed .bar.bot.ed>#obar,#ed .bar.bot.ed>#sbar{flex-wrap:wrap;justify-content:center}#ed #tbar,#ed #obar{gap:3px;padding:4px 6px}#ed #tbar .grp,#ed #obar .grp{gap:1px}
   #ed #tbar .ib.i,#ed #obar .ib.i{width:36px;height:36px;min-width:36px;min-height:36px}#t-font{max-width:96px;min-height:34px;padding:3px 6px}
-  #ed .dock,#ed .dock #tools{flex-wrap:wrap;justify-content:center}#ed .dock{max-width:100%;gap:2px}#ed .dock #tools{display:contents} /* the tools and + wrap together, two rows */.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}.dock{padding:4px;border-radius:24px}.dsep{display:none}
-  #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:8px;right:auto;transform:none;width:min(520px,calc(100vw - 300px));max-height:calc(var(--vvh,100dvh) - 62px)}
-  #ed #tsheet{width:min(372px,calc(100vw - 300px))}
+  #ed .dgrab{left:calc(100% - 2px);right:auto;top:50%;bottom:auto;translate:0 -50%;width:18px;height:60px}
+  #ed .dgrab::before{width:5px;height:36px}
+  #ed .dgrab:hover::before,#ed .dgrab:focus-visible::before{width:5px;height:44px}
+  #ed.dh #dock{left:0;right:auto;top:50%;bottom:auto;translate:0 -50%;transform:translateX(-150%)}
+  #ed.dh #dockrow #dgrab{top:auto;width:26px;height:76px}
+  #ed.dh>.bar.bot.ed{padding-right:6px}
+  #ed #tsheet,#ed #sheet,#ed #psheet,#ed #lsheet,#ed #csheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;left:calc(var(--colr,80px) + 8px);right:auto;transform:none;width:min(520px,calc(100vw - var(--colr,80px) - 18px));max-height:calc(var(--vvh,100dvh) - 62px)}
+  #ed #tsheet{width:min(372px,calc(100vw - var(--colr,80px) - 18px))}
 }
+/* the edge of the tools fades where there are more to scroll to (on the side, when they don't all fit) */
+#ed .dock.fu{-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+#ed .dock.fd{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#ed .dock.fu.fd{-webkit-mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+/* Update 41 (asked by the owner, with a photo of a phone held sideways: “the tools on the side on landscape screens – on the
+   computer too”, then “I want the tools on the left”): a screen wider than tall – a computer, a tablet held sideways – gets
+   the tools as a bar on the left side, in the middle; the page takes the whole height. The text, selection and object bars
+   still show at the bottom while you need them; a tool's menu opens to the right of the bar, next to its tool (placeTS()).
+   The small bar to put the tools away sits on the bar's right side: tap it or pull it left and they slide into the left edge,
+   pull it right and they come back. Phones held sideways have their column (above), on the left too. */
+@media (orientation:landscape) and (min-height:501px){
+  #ed #dockrow{position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(50% + 22px);translate:0 -50%;z-index:6;width:auto;display:flex;align-items:center}
+  #ed .dock{flex-direction:column;padding:5px;border-radius:30px;max-height:calc(var(--vvh,100dvh) - 96px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  #ed .dock::-webkit-scrollbar{display:none}
+  #ed .dock #tools{flex-direction:column}
+  #ed .dock .ib.i{flex:none}
+  #ed .dsep{width:28px;height:1px;margin:4px 0}
+  #ed>#main{padding-left:86px}
+  #ed.dh>#main{padding-left:44px}
+  #ed .dgrab{left:calc(100% - 2px);right:auto;top:50%;bottom:auto;translate:0 -50%;width:18px;height:68px}
+  #ed .dgrab::before{width:5px;height:40px}
+  #ed .dgrab:hover::before,#ed .dgrab:focus-visible::before{width:5px;height:48px}
+  #ed .bar.bot.ed:has(>#tbar:not(.hidden)) .dgrab,#ed .bar.bot.ed:has(>#sbar:not(.hidden)) .dgrab,#ed.vm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab,#ed.tm .bar.bot.ed:has(>#obar:not(.hidden)) .dgrab{visibility:visible}
+  #ed.dh #dock{left:0;right:auto;top:50%;bottom:auto;translate:0 -50%;transform:translateX(-150%)}
+  #ed.dh #dockrow #dgrab{width:26px;height:76px}
+  #ed #tsheet{position:fixed;bottom:auto;transform:none}
+}
+@media (orientation:landscape) and (min-height:501px) and (max-height:660px){#ed .dock .ib.i{width:40px;height:40px}#ed .dock .ic{width:20px;height:20px}#ed .dsep{margin:2px 0}}
 #tsheet .sh-top{margin-bottom:6px}#tsheet .sh-top strong{font-size:1.08em}
 #tsheet .ib.i{min-width:36px;min-height:36px}
 .tsec{margin:4px 0 8px}
@@ -985,6 +1043,148 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (pointer:coarse) and (max-width:440px){.dock .ib.i,.ed .dock .ib.i{width:40px;height:40px}}
 @media (pointer:coarse) and (max-width:410px){.dock .ib.i,.ed .dock .ib.i{width:36px;height:36px}}
 @media (pointer:coarse) and (max-width:370px){.dock .ib.i,.ed .dock .ib.i{width:34px;height:34px}}
+/* Your year in Foliet – the recap (Update 42): story slides, a 9:16 card on a computer, the whole screen on a phone */
+#recap{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;gap:18px;background:rgba(5,7,18,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;animation:rcfade .3s ease}
+@keyframes rcfade{from{opacity:0}}
+#recap .rc-card{position:relative;flex:none;height:min(94dvh,880px);width:min(calc(100vw - 150px),calc(min(94dvh,880px)*.5625));border-radius:26px;overflow:hidden;container-type:size;background:#14143a;box-shadow:0 30px 90px rgba(0,0,0,.6);cursor:pointer;-webkit-user-select:none;user-select:none;outline:none;font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#recap .rc-sl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:min(2.2cqh,16px);padding:max(66px,9cqh) max(26px,7cqw) max(40px,6cqh);background:var(--bg);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+#recap .rc-sl.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+#recap .rc-sl.on .rc-in{animation:rcup .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms + 100ms)}
+@keyframes rcup{from{opacity:0;transform:translateY(18px)}}
+#recap .rc-prog{position:absolute;top:16px;left:16px;right:62px;display:flex;gap:4px;z-index:3;pointer-events:none}
+#recap .rc-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}#recap .rc-prog i.done,#recap .rc-prog i.on{background:#fff}
+#recap .rc-x{position:absolute;top:6px;right:8px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:#fff;font-size:18px;cursor:pointer}
+#recap .rc-nav{flex:none;display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer}.rc-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#recap .rc-nav:disabled{opacity:.22;cursor:default}
+#recap .rc-pv{order:-1}
+#recap :is(.rc-x,.rc-nav,.rc-btn):focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.rc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rc-k{font-size:min(4cqw,2.3cqh,17px);font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.rc-big{display:flex;flex-direction:column;line-height:.9}
+.rc-big .rc-n{font-size:min(24cqw,14cqh);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rc-big .rc-u{font-size:min(7cqw,4cqh);font-weight:600;margin-top:.3em;opacity:.95}
+.rc-year{font-size:min(32cqw,18cqh);font-weight:700;line-height:.85;letter-spacing:-.04em;background:linear-gradient(100deg,#fff,#ffd27a 60%,#ff8fb8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rc-t{font-size:min(7.4cqw,4.4cqh);font-weight:700;line-height:1.1;max-width:18ch}
+.rc-style{font:700 min(12cqw,7cqh)/1 "Caveat",cursive;color:#f2c14e}
+.rc-p{font-size:min(4.8cqw,2.8cqh,20px);line-height:1.4;opacity:.94;max-width:34ch}
+.rc-s{font-size:min(3.6cqw,2.1cqh,15px);line-height:1.4;opacity:.72;max-width:40ch}
+.rc-emo{font-size:min(16cqw,9cqh);line-height:1}
+#recap :is(.rc-s0,.rc-se,.rc-s4){align-items:center;text-align:center}
+.rc-hint{position:absolute;left:0;right:0;bottom:max(26px,5cqh);text-align:center;font-size:min(4cqw,2.4cqh,16px);opacity:.78}
+.rc-art{position:relative;width:min(44cqw,25cqh);aspect-ratio:1}
+.rc-art i{position:absolute;left:29%;top:16%;width:42%;height:62%;border-radius:4px 10px 10px 4px;box-shadow:inset 7px 0 0 rgba(0,0,0,.2),0 14px 30px rgba(0,0,0,.35)}
+.rc-art i:nth-child(1){background:#4da3ff;transform:rotate(-16deg) translateX(-40%)}
+.rc-art i:nth-child(2){background:#ff8fb8;transform:rotate(14deg) translateX(40%)}
+.rc-art i:nth-child(3){background:#f2c14e;transform:translateY(-5%)}
+.rc-art i:nth-child(3)::after{content:"";position:absolute;left:22%;right:14%;top:30%;height:18%;border-radius:4px;background:#fbf8ef}
+.rc-art b{position:absolute;right:8%;top:4%;width:17%;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:rctw 2.4s ease-in-out infinite}
+@keyframes rctw{50%{transform:scale(.6) rotate(20deg);opacity:.6}}
+.rc-fan{position:relative;width:100%;height:min(30cqh,56cqw);margin:1cqh 0}
+.rc-fan .rc-cov{position:absolute;left:50%;bottom:4%;width:min(25cqw,16cqh);transform:translateX(calc(-50% + var(--o,0)*36%)) rotate(calc(var(--o,0)*7deg));transform-origin:50% 110%}
+.rc-cov .book{width:100%;filter:drop-shadow(0 14px 24px rgba(0,0,0,.4))}.rc-cov .book .pages{box-shadow:3px 0 0 #fff,5px 0 0 #cfd2cb}
+.rc-cov.big{width:min(46cqw,30cqh);align-self:center;margin:1cqh 0}
+.rc-bars{display:flex;align-items:flex-end;gap:min(1.6cqw,8px);width:100%;height:min(22cqh,42cqw)}
+.rc-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.rc-bar i{width:100%;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.38);transform-origin:bottom}.rc-bar.top i{background:linear-gradient(#ffd27a,#ff8f6b)}
+.rc-bar span{font-size:min(3.2cqw,1.8cqh,13px);opacity:.75}.rc-bar.top span{opacity:1;font-weight:700}
+.rc-hours{display:flex;align-items:flex-end;gap:2px;width:100%;height:min(14cqh,26cqw)}
+.rc-hours i{flex:1;border-radius:3px 3px 1px 1px;background:rgba(255,255,255,.55);transform-origin:bottom}
+.rc-sl.on :is(.rc-bar i,.rc-hours i){animation:rcgrow .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--j,0)*35ms + 300ms)}
+@keyframes rcgrow{from{transform:scaleY(0)}}
+.rc-hl{display:flex;justify-content:space-between;width:100%;margin-top:calc(-1 * min(1.4cqh,10px));font-size:min(3.2cqw,1.8cqh,13px);opacity:.7}
+.rc-chips{display:flex;flex-wrap:wrap;gap:8px}.rc-chip{padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.15);font-size:min(3.8cqw,2.2cqh,15px)}
+.rc-tool{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.13)}
+.rc-ti{flex:none;display:grid;place-items:center;width:min(12cqw,7cqh);aspect-ratio:1;border-radius:50%;background:#fff;color:#14203a}
+.rc-ti svg{width:56%;height:56%}
+.rc-tool b{display:block;font-size:min(4.6cqw,2.7cqh,19px)}.rc-tool small{display:block;opacity:.78;font-size:min(3.6cqw,2.1cqh,15px)}
+.rc-cols{width:100%}
+.rc-sw{display:flex;gap:min(4.4cqw,20px);margin-top:10px}
+.rc-sw span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rc-sw i{width:min(11cqw,6.4cqh);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.88),0 8px 18px rgba(0,0,0,.35)}
+.rc-sw small{font-size:min(3.4cqw,2cqh,14px);opacity:.85}
+.rc-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.rc-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:min(3.6cqw,14px);border-radius:18px;background:rgba(255,255,255,.13)}
+.rc-te{font-size:min(6cqw,3.4cqh);line-height:1.1}.rc-tile b{font-size:min(8cqw,4.6cqh);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.rc-tile small{font-size:min(3.5cqw,2cqh,14px);line-height:1.25;opacity:.82}
+#recap .rc-flame{width:min(20cqw,11cqh);height:auto;aspect-ratio:1}#recap .rc-flame svg{width:100%;height:100%}
+.rc-pic{align-self:center;flex:none;height:min(36cqh,62cqw);aspect-ratio:9/16;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);background:rgba(255,255,255,.08)}
+.rc-pic img{display:block;width:100%;height:100%}
+.rc-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-self:center}
+.rc-btn{min-height:46px;padding:0 22px;border:0;border-radius:999px;background:#fff;color:#14143a;font:700 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+.rc-btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+#recap .rc-se .rc-btn{align-self:center}
+#recap.still *{animation:none!important;transition:none!important}
+@media (max-width:640px),(max-height:520px){#recap{background:#0b0b1a}#recap .rc-card{width:100vw;height:100dvh;border-radius:0}#recap .rc-nav{display:none}}
+/* Update 44: the year's gift – a sticker you peel off a sheet – and the time from all your devices (Pro) */
+#recap .rc-sg{align-items:center;text-align:center}
+#recap .rc-gsheet{position:relative;flex:none;width:min(62cqw,34cqh,250px);aspect-ratio:1;border-radius:16px;background:#fffdf7 repeating-linear-gradient(0deg,transparent 0 23px,rgba(70,90,140,.09) 23px 24px);box-shadow:0 18px 44px rgba(0,0,0,.42);display:grid;place-items:center}
+#recap .rc-gsheet::before{content:'';position:absolute;inset:19% 5% 15%;border:2px dashed rgba(60,40,80,.2);border-radius:20px;transform:rotate(-7deg)}
+#recap .rc-gift{position:relative;width:94%;padding:0;border:0;background:none;cursor:pointer;transform-origin:30% 85%;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .55s;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22));animation:rcwig 2.6s ease-in-out 1s infinite}
+#recap .rc-gift img{display:block;width:100%;height:auto;pointer-events:none}
+#recap .rc-gift.lift{animation:none;transform:perspective(520px) rotateX(20deg) rotate(-4deg) translateY(-7%);filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
+#recap .rc-gift.got{animation:none;transform:translateY(-9%) rotate(-9deg) scale(1.1);filter:drop-shadow(0 18px 18px rgba(0,0,0,.42))}
+#recap .rc-gift:focus-visible{outline:3px solid #ffd27a;outline-offset:4px;border-radius:12px}
+@keyframes rcwig{0%,76%,100%{transform:none}83%{transform:rotate(-3.5deg) scale(1.03)}90%{transform:rotate(2.5deg) scale(1.03)}}
+#recap .rc-devs{display:flex;flex-wrap:wrap;gap:6px}
+#recap .rc-pro{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:6px 13px 6px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#recap .rc-pro .soon{margin:0 4px 0 0;background:#ffd27a;color:#2a1a00}
+/* Update 43: what you can tap – the new notebooks, your top notebooks, the bars, the colours, your style – and the collage */
+.rc-vs{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);font-size:min(3.5cqw,2cqh,14px);font-weight:600}
+.rc-vs.up{background:rgba(123,224,138,.22);color:#d4ffdc}.rc-vs.down{background:rgba(255,200,150,.16);color:#ffe4cc}
+.rc-row{display:flex;gap:min(3.4cqw,14px);width:calc(100% + 2*max(26px,7cqw));margin:0 calc(-1*max(26px,7cqw));padding:16px max(26px,7cqw) 12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;justify-content:safe center;touch-action:pan-x}
+.rc-row::-webkit-scrollbar{display:none}
+.rc-bk{flex:none;width:min(19cqw,12cqh);padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:center;transition:transform .28s cubic-bezier(.2,.7,.2,1),filter .28s;filter:saturate(.8) brightness(.86)}
+.rc-bk:hover{filter:none}.rc-bk.on{transform:translateY(-10px) scale(1.1);filter:none}
+.rc-bk.on .front{box-shadow:inset 8px 0 0 rgba(0,0,0,.22),0 0 0 3px #ffd27a,0 0 22px rgba(255,210,122,.55)}
+.rc-bk:focus-visible{outline:3px solid #ffd27a;outline-offset:4px;border-radius:6px}
+.rc-binfo{display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.13)}
+.rc-binfo b{font-size:min(5cqw,2.9cqh,20px);overflow-wrap:anywhere}.rc-binfo span{opacity:.86;font-size:min(3.8cqw,2.2cqh,15px)}
+.rc-feat{display:flex;align-items:center;gap:min(5cqw,20px);width:100%}
+#recap .rc-feat .rc-cov.big{position:relative;flex:none;width:min(30cqw,18cqh);margin:4px 0;align-self:auto}
+.rc-medal{position:absolute;top:-14px;right:-14px;z-index:3;display:grid;place-items:center;min-width:40px;height:40px;padding:0 7px;border-radius:999px;background:#ffd27a;color:#3a2410;font-weight:800;font-size:17px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.rc-ftx{display:flex;flex-direction:column;gap:6px;min-width:0}.rc-ftx .rc-t{overflow-wrap:anywhere}.rc-fn{font-weight:700;color:#ffd27a;font-size:min(3.8cqw,2.2cqh,15px)}
+.rc-rank,.rc-tools{display:flex;flex-direction:column;gap:6px;width:100%}
+.rc-ri,.rc-tl{position:relative;display:grid;align-items:center;gap:10px;width:100%;padding:7px 12px 10px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;text-align:left;font:inherit;overflow:hidden}
+.rc-ri{grid-template-columns:auto auto minmax(0,1fr) auto;cursor:pointer}.rc-ri.on{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,210,122,.85)}
+.rc-ri:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.rc-rn{width:1.2em;text-align:center;font-weight:800;opacity:.85}
+.rc-cov.mini{width:min(7cqw,4.2cqh)}.rc-cov.mini .lbl,.rc-cov.mini .lkb,.rc-cov.mini .lkbig{display:none}
+.rc-rt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:min(4cqw,2.3cqh,16px)}
+.rc-ri small,.rc-tl small{opacity:.82;font-size:min(3.4cqw,2cqh,13px)}
+.rc-rb{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--v,0)*100%);border-radius:2px;background:linear-gradient(90deg,#ffd27a,#ff8f6b);transform-origin:left}
+.rc-sl.on .rc-rb{animation:rcbar .9s cubic-bezier(.2,.7,.2,1) .45s both}
+@keyframes rcbar{from{transform:scaleX(0)}}
+.rc-tl{grid-template-columns:auto minmax(0,1fr) auto}.rc-tl.top{background:rgba(255,255,255,.18)}.rc-tl.top .rc-rt{font-weight:700}
+#recap .rc-tl .rc-ti{width:min(9cqw,5.4cqh)}#recap .rc-tl:not(.top) .rc-ti{width:min(7cqw,4.2cqh);background:rgba(255,255,255,.85)}
+.rc-chart{display:flex;flex-direction:column;gap:6px;width:100%}
+.rc-tip{min-height:1.4em;font-size:min(3.6cqw,2.1cqh,15px);font-weight:600;opacity:0;transition:opacity .2s}.rc-tip.on{opacity:.95}
+.rc-bar{min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rc-bars.many{gap:2px}.rc-bars.many .rc-bar span{font-size:min(2.8cqw,1.6cqh,11px)}
+.rc-hours .rc-bar{flex:1;display:flex;align-items:flex-end;height:100%}.rc-hours .rc-bar i{flex:none;width:100%}
+.rc-bar.sel i{background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+.rc-sw button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rc-sw button.on i{transform:scale(1.15);box-shadow:0 0 0 4px #fff,0 8px 18px rgba(0,0,0,.35)}.rc-sw i{transition:transform .2s}
+.rc-reveal{position:relative;display:grid;width:100%;min-height:min(26cqh,200px);padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;perspective:900px;transition:min-height .4s}
+.rc-rv-f,.rc-rv-b{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:22px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.rc-rv-f{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 0 0 2px rgba(255,210,122,.65);font-weight:700;font-size:min(5cqw,2.9cqh,20px)}
+.rc-rv-q{font-size:min(12cqw,7cqh);animation:rcpulse 1.6s ease-in-out infinite}
+@keyframes rcpulse{50%{transform:scale(1.18) rotate(8deg)}}
+.rc-rv-b{transform:rotateY(180deg);background:rgba(255,255,255,.08)}
+.rc-reveal.on .rc-rv-f{transform:rotateY(-180deg)}.rc-reveal.on .rc-rv-b{transform:none}
+.rc-sl.shown .rc-reveal{min-height:0}
+.rc-after{display:none;flex-direction:column;align-items:center;gap:min(2cqh,14px);width:100%}
+.rc-sl.shown .rc-after{display:flex;animation:rcup .6s cubic-bezier(.2,.7,.2,1) .35s both}
+#recap .rc-s9-p{height:min(30cqh,54cqw)}
+#recap .rc-sc-p{aspect-ratio:4/5;height:min(46cqh,72cqw)}
+.rc-year.mon{font-size:min(19cqw,11cqh)}
+.rc-cf{position:absolute;top:-14px;z-index:5;width:8px;height:14px;border-radius:2px;pointer-events:none;animation:rcfall 2.3s cubic-bezier(.3,.6,.4,1) var(--d,0s) both}
+@keyframes rcfall{to{transform:translate(var(--x),110cqh) rotate(var(--r));opacity:.15}}
+#recap.still :is(.rc-rv-f,.rc-rv-b,.rc-bk){transition:none}
+/* the strip above the shelf while the season lasts */
+#rcbar{display:flex;align-items:center;gap:12px;max-width:980px;margin:-8px auto 22px;padding:8px 8px 8px 14px;border-radius:18px;background:linear-gradient(110deg,#2b2a6b,#6e2f74 58%,#c2547a);color:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.6)}
+#rcbar .rcb-i{font-size:22px;line-height:1}#rcbar .rcb-t{flex:1;min-width:0;font-weight:600}
+#rcbar .rcb-go{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#2b2a6b;font-weight:700;cursor:pointer}
+#rcbar .rcb-x{width:36px;height:36px;min-width:36px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -994,13 +1194,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="sv" role="status" aria-live="polite"></div>
 <div id="syncpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div><div id="shpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div>
 <section id="shelf">
-  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><button role="menuitem" class="mi" id="mref"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6.5-5.5-6.5-2.3C5.5 8.5 9 9 12 9zm0 0c1.5-4 6.5-5.5 6.5-2.3C18.5 8.5 15 9 12 9z"/></svg><span>Invite friends</span><small class="mi-pro">Get Pro free</small></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button><button data-v="amoled" aria-label="AMOLED black" title="AMOLED black"><svg class="amo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg></button></div></div><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
+  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><button role="menuitem" class="mi" id="mref"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6.5-5.5-6.5-2.3C5.5 8.5 9 9 12 9zm0 0c1.5-4 6.5-5.5 6.5-2.3C18.5 8.5 15 9 12 9z"/></svg><span>Invite friends</span><small class="mi-pro">Get Pro free</small></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button><button data-v="amoled" aria-label="AMOLED black" title="AMOLED black"><svg class="amo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg></button></div></div><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi hidden" id="mrc"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>Your year in Foliet</span></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
   <nav class="tabs" id="cats" role="tablist" aria-label="Categories"></nav>
   <div id="storehd" class="hidden"><button class="ib" id="storex">‹ My notebooks</button></div>
   <div id="lib"><label class="srch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search notebooks" aria-label="Search notebooks and notes" autocomplete="off"></label>
     <select id="sortb" aria-label="Sort notebooks"><option value="own">My order</option><option value="rec">Recently edited</option><option value="name">Name A–Z</option><option value="pages">Most pages</option><option value="new">Newest first</option></select>
     <div class="grp" id="vw"><button class="ib i" data-v="grid" aria-label="Shelf view" title="Shelf view"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button><button class="ib i" data-v="list" aria-label="List view" title="List view"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div></div>
   <div id="tagrow" class="hidden" role="group" aria-label="Show notebooks with a tag"></div>
+  <div id="rcbar" class="hidden" role="region" aria-label="Your year in Foliet"><span class="rcb-i" aria-hidden="true">✨</span><span class="rcb-t">Your year in Foliet is ready</span><button class="rcb-go" id="rcb-go">See it</button><button class="rcb-x" id="rcb-x" aria-label="Hide this" title="Hide this">✕</button></div>
   <div id="grid"></div>
   <button class="ib hidden" id="trashb"></button>
   <div id="tpl" class="hidden"></div>
@@ -1042,7 +1243,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="ib i" data-t="fill" aria-pressed="false" aria-label="Fill" title="Fill an area with color"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l6-7 8 8-7 7z"/><path d="M20 17c1 1.4 1.8 2.4 1.8 3.2a1.8 1.8 0 01-3.6 0c0-.8.8-1.8 1.8-3.2z"/></svg></button>
       <button class="ib i" data-t="sel" aria-pressed="false" aria-label="Select" title="Select, move and copy an area"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/></svg></button>
       <button class="ib i" data-t="text" aria-pressed="false" aria-label="Text" title="Text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
-    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib i" id="eye" aria-pressed="false" aria-label="View and arrange" title="View and arrange: move stickers, notes and photos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button><input type="file" id="file" accept="image/*" hidden></div></div>
+    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib i" id="eye" aria-pressed="false" aria-label="View and arrange" title="View and arrange: move stickers, notes and photos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden></div></div>
     <div class="row hidden" id="sbar">
       <span class="hint2" id="sbh">Drag the box to move it</span>
       <button class="ib" id="s-copy">Copy</button><button class="ib" id="s-del">Delete</button><button class="ib conf2" id="s-done">Done</button>
@@ -1449,7 +1650,7 @@ async function initData(legacy){
   LIBST.ready=true;
   if(LIBST.recovered){persist();setTimeout(()=>toast(LIBST.recovered===1?'A notebook that had gone missing is back on your shelf.':LIBST.recovered+' notebooks that had gone missing are back on your shelf.'),600)}
   if(!data.length){try{data=[await makeWelcome()]}catch(e){console.warn('welcome',e);data=[mk('Sketches',0)]}persist()} // a new library starts with the welcome notebook
-  renderShelf();libStale=false;fixCoverColors();dropExtraPv();setTimeout(fbNudge,2500);if(ACC.user&&ACC.pro)shareListenAll();
+  renderShelf();libStale=false;fixCoverColors();dropExtraPv();setTimeout(fbNudge,2500);setTimeout(rcAuto,4000);if(ACC.user&&ACC.pro)shareListenAll();
   if(old&&!usingLS&&Array.isArray(d)&&d.length){
     // move the old single-record library to the new format, then drop the old copy
     try{await flushSave();await idbDel(KEY);try{localStorage.removeItem(KEY)}catch(e){}}catch(e){}
@@ -1490,7 +1691,7 @@ function makeBook(b){
   return el;
 }
 function renderShelf(){
-  renderCats();
+  renderCats();rcShelf();
   const g=$('#grid'),q=LIB.q.trim().toLowerCase();g.innerHTML='';g.classList.toggle('list',LIB.view==='list');
   const store=$('#storeb').getAttribute('aria-pressed')==='true';
   const tb=$('#trashb');if(tb){tb.textContent='Recently deleted ('+TRASH.length+')';tb.classList.toggle('hidden',!TRASH.length||g.classList.contains('hidden'))}
@@ -1509,7 +1710,7 @@ function renderShelf(){
     c.append(cap);
     const x=el('button','del more');x.type='button';x.innerHTML=DOTS_IC;x.title='Options';x.setAttribute('aria-label','Options for '+bkName(b));x.setAttribute('aria-haspopup','menu');
     x.onclick=e=>{e.stopPropagation();bookMenu(b,x)};
-    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');showBrowse(b)};
+    c.onclick=async()=>{if(Date.now()-DRAGT<450)return;if(!await unlockBook(b))return;if(isMem(b)&&plan!=='pro'&&ACC.user)await proReady();if(typeof m.page==='number')b.cs=m.page>>1;use('book_open');const fe=c.querySelector('.front');B3.from=fe?{r:fe.getBoundingClientRect(),fe}:null;showBrowse(b)};
     c.oncontextmenu=e=>{e.preventDefault();if(DRAG||Date.now()-DRAGT<900)return;bookMenu(b,x)};
     shelfDrag(w,c,b);
     w.append(c,x);g.append(w);
@@ -1533,7 +1734,7 @@ async function newNotebook(){
   catNew(b);data.push(b);persist();showBrowse(b);use('book_new');
   if(r.team){openTeam(b);$('#tm-make').click()} // a shared notebook: ready to invite people at once
 }
-function closeBook(){if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
+function closeBook(){if(B3.fly)b3FlyEnd();b3Free();if(cur)UNL.delete(String(cur.id));if(cur&&cur._guest){const c=cur._share;setTimeout(()=>shareStop(c),3000);GUEST=null}$('#bv').classList.add('hidden');renderShelf();$('#shelf').classList.remove('hidden');cur=null;docTitle();syncSoon(300);if(libStale)setTimeout(reloadLib,300)}
 /* ----- Recently deleted: a deleted notebook is kept 30 days and can be restored ----- */
 function trashBook(b,remote){
   const id=String(b.id);data=data.filter(k=>k!==b);UNL.delete(id);
@@ -1612,32 +1813,34 @@ function setImg(el,i){
 }
 function showBrowse(b){
   const tb=b||cur;if(tb&&isMem(tb)&&plan!=='pro'){if(!b&&cur)closeBook();teamLocked(tb);return} // someone else's shared notebook needs Pro
-  let tg=-1,still=false;if(b){cur=b;setDims(b);zs=0;cs=-1;tg=typeof b.cs==='number'?Math.max(-1,Math.min(b.cs,Math.max(0,(b.pages.length-1)>>1))):-1;
+  let tg=-1,still=false;if(b){cur=b;setDims(b);zs=0;cs=-1;B3.c=null;tg=typeof b.cs==='number'?Math.max(-1,Math.min(b.cs,Math.max(0,(b.pages.length-1)>>1))):-1;
     if(SET.oanim===false&&tg>=0){cs=tg;tg=-1;still=true}} // Settings → Opening animation off: straight to the page
   endFloat();$('#btitle').value=cur.title;
   $('#shelf').classList.add('hidden');$('#ed').classList.add('hidden');$('#bv').classList.remove('hidden');
   docTitle();syncLockBtn();guestUI();renderBrowse();
-  if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){sp.offsetWidth;sp.classList.add('in')}if(tg>=0)resume(b,tg);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
+  const fr=B3.from;B3.from=null;let fl=false;
+  if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){fl=B3.ok&&!!fr&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&b3Fly(fr);if(!fl){sp.offsetWidth;sp.classList.add('in')}}if(tg>=0)resume(b,tg,fl?430:700);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
 }
 /* The open book's size. It fills the free room exactly, counting the page edges and the tilt (the bottom of the book
    comes closer, so it looks bigger and lower), and it sits in the middle. A computer shows it a bit further back
    (88% of the height); phones and tablets show it as big as fits. */
 const TILT=8,PERSP=1500;let spDy=0;
-function tiltBox(h,eb,deg){ // how far a tilted box h tall reaches below (b) and above (t) its middle; eb = page edges under it
-  const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),yb=h/2+eb,k=PERSP/(PERSP-yb*s);
-  return {b:yb*c*k,t:h/2*c*PERSP/(PERSP+h/2*s),k}; // k: how much bigger the bottom looks
+function tiltBox(h,eb,deg,D){ // how far a tilted box h tall reaches below (b) and above (t) its middle; eb = page edges under it
+  D=D||PERSP;const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),yb=h/2+eb,k=D/(D-yb*s);
+  return {b:yb*c*k,t:h/2*c*D/(D+h/2*s),k}; // k: how much bigger the bottom looks
 }
 function spFit(W,H,a,P,far){
-  const box=w=>{const e=edgeW(w,P),q=tiltBox(w/a,e.b,TILT);q.x=w/2*q.k+(far?e.x:Math.min(e.x,8));return q}; // x: half the width
+  const box=w=>{if(B3.ok){const q=b3Ext(w,w/a,P,perspOf(w),TILT);if(!far)q.x=Math.min(q.x,w/2*1.04+8);return q} // the 3D notebook: exactly what shows
+    const e=edgeW(w,P),q=tiltBox(w/a,e.b,TILT,perspOf(w));q.x=w/2*q.k+(far?e.x:Math.min(e.x,8));return q}; // x: half the width
   // (on a phone or tablet held upright the side edges of the pages may go a little past the screen, so the pages are bigger)
   const fh=far?H*.88:H-6,fw=far?W*.94:W;let lo=120,hi=8000;
   for(let i=0;i<26;i++){const m=(lo+hi)/2,q=box(m);if(q.b+q.t<=fh&&2*q.x<=fw)lo=m;else hi=m}
   const q=box(lo);return {w:Math.floor(lo),dy:(q.b-q.t)/2};
 }
 function fitSp(){
-  const s=$('#sp'),m=$('#bmain');if(!cur||m.clientWidth<40)return;
+  const s=$('#sp'),m=$('#bmain');if(!cur||m.clientWidth<40)return;b3Init();
   const f=spFit(m.clientWidth-8,m.clientHeight-8,cur.o==='l'?8/3:1.5,cur.pages.length,!matchMedia('(pointer:coarse)').matches);
-  s.style.width=f.w+'px';spDy=Math.round(f.dy);s.style.perspective=Math.round(f.w*1.7)+'px';
+  s.style.width=f.w+'px';spDy=Math.round(f.dy);s.style.perspective=Math.round(f.w*1.7)+'px';m.style.perspective=perspOf(f.w)+'px';
 }
 function renderDecks(){
   const sp=$('#sp');sp.querySelectorAll('.dk').forEach(e=>e.remove());
@@ -1683,108 +1886,356 @@ function stackSh(side,n,P,w){
   out.push(side*X.toFixed(1)+'px '+Y.toFixed(1)+'px 0 '+bc,'0 '+Y.toFixed(1)+'px 0 '+bc,side*(X+1.5).toFixed(1)+'px '+(Y+1.5).toFixed(1)+'px 0 '+bd,'0 '+(Y+1.5).toFixed(1)+'px 0 '+bd);
   return out;
 }
-const edgeW=(w,P)=>{if(GLB.ok){const g=glbGeo(w),E=(glbSheets(P)+1.25)*g.s;return {x:E+g.bw+2,b:E*.3+g.bw*1.15+2}}
+const edgeW=(w,P)=>{if(B3.ok){const G=b3Geo(w,w/1.5,P);return {x:b3Sheets(P)*G.sx+G.bw+2,b:G.ovY+G.tb+2}}
   const st=Math.max(2,Math.round(w*.005)),E=Math.max(3*st,Math.min(8*st,thick(w,P).pt)),bw=Math.max(3,Math.round(st*1.5));return {x:E+bw+1.5,b:E*.42+bw+4.5}}; // how far the edges reach out and down (for fitting the book)
 function setEdges(el,side,s){
   const T=thick(),P=cur.pages.length,cc=boardCol(cur,.2),n=side===1?(s<0?P:Math.max(0,P-(2*s+2))):Math.max(0,2*s);
-  if(glbInit()){ // drawn by the graphics card (below): the page itself casts no CSS shadow
-    GLB[side===1?'R':'L']=side===1?{m:s<0?2:1,n}:{m:s<0?0:1,n};el.style.boxShadow='none';glbSoon();return}
+  if(b3Init()){ // the notebook in 3D (b3Draw): its sides – m: 0 nothing, 1 open, 2 closed (the cover on top); n: pages
+    B3[side===1?'R':'L']=side===1?{m:s<0?2:1,n}:{m:s<0?0:1,n};el.style.boxShadow='none';b3Soon();return}
   if(side===-1&&s<0)return;
   const sh=s<0?edgeSh(side,[[T.tc,cc],[T.pt,'p']]):stackSh(side,n,P,$('#sp').offsetWidth||600);
   el.style.boxShadow=sh.concat(['0 20px 36px -12px var(--sh)']).join(',');
 }
-/* The open book's body, drawn by the graphics card (Update 37, asked by the owner: “the best-looking notebooks”, after
-   photos of another app): a small program in GLSL (the graphics card's own language, through WebGL) draws, under the
-   pages, the sheets of the notebook – each one a little further out and lower, with a little air and a soft shadow between
-   them, the bottom ones in the shade –, the cover boards in the notebook's colour with their thickness, and the soft shadow
-   the book casts on the desk with the light coming from above. Every pixel is worked out exactly (soft shadows without blur
-   filters, sharp on any screen); it's drawn again only when something changes (a page turn, the size, the theme). The
-   pages themselves stay HTML. Without WebGL the edges stay box-shadows (stackSh()). Data: GLB.L / GLB.R = {m: 0 none,
-   1 open, 2 closed (the cover on top), n: pages on that side}. */
-const GLB_VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const GLB_FS=`precision highp float;
-uniform vec2 uRes,uOff,uL,uRt;uniform float uDpr,uW,uH,uS,uR,uBw,uE,uEL,uER;uniform vec3 uBoard,uBoardD,uPaper;uniform vec4 uSh;
-float box(vec2 p,vec2 a,vec2 b,vec4 r){ // signed distance to a box; corner radii r = top-left, top-right, bottom-right, bottom-left (y goes down)
-  vec2 c=(a+b)*.5,h=(b-a)*.5;p-=c;float k=p.x<0.?(p.y<0.?r.x:r.w):(p.y<0.?r.y:r.z);
-  vec2 q=abs(p)-h+k;return min(max(q.x,q.y),0.)+length(max(q,0.))-k;}
-float kDy=.3; // how much lower each sheet is (a closed book: less – its sheets show at the side)
-float sheet(vec2 p,float sd,float o){ // a sheet of one side, o px out from the open page: it fans out from the spine, a little lower too
-  float dy=o*kDy;
-  if(sd>0.)return box(p,vec2(uW*.5,dy),vec2(uW+o,uH+dy),vec4(0.,uR,uR,0.));
-  return box(p,vec2(-o,dy),vec2(uW*.5,uH+dy),vec4(uR,0.,0.,uR));}
-float board(vec2 p,float sd,float m){ // the cover board under one side (m: 2 = a closed book, only its back cover): just past that side's sheets
-  float x=(sd>0.?uER:uEL)+uBw,y0=m>1.5?uS*.6:3.,y1=uH+uE*kDy+uBw*1.15,rb=uR+4.;
-  if(sd>0.)return box(p,vec2(uW*.5-(m>1.5?1.:0.),y0),vec2(uW+x,y1),vec4(m>1.5?3.:0.,rb,rb,m>1.5?3.:0.));
-  return box(p,vec2(-x,y0),vec2(uW*.5,y1),vec4(rb,0.,0.,rb));}
-vec4 over(vec4 top,vec4 bot){return top+bot*(1.-top.a);}
-float cov(float d){return clamp(.5-d*uDpr,0.,1.);}
-vec4 side(vec2 p,float sd,vec2 st){
-  float m=st.x,n=st.y;vec4 acc=vec4(0.);if(m<.5)return acc;
-  float closed=step(1.5,m),o0=closed*uS*1.25; // a closed book: the cover's own thickness first
-  kDy=closed>.5?.12:.3;
-  // the cover board, its edge a little darker (its thickness), a contact shadow where the sheets lie on it
-  float db=board(p,sd,m);float last=n>0.?sheet(p,sd,o0+n*uS):(closed>.5?sheet(p,sd,o0):sheet(p,sd,0.));
-  vec3 bc=mix(uBoardD,uBoard,smoothstep(0.,2.6,-db));
-  bc*=1.-.42*exp(-max(last,0.)/(uS*.55)); // the stack's shadow on the board
-  bc*=1.+.06*(1.-smoothstep(0.,uH*.5,p.y)); // light from above
-  float c=cov(db);acc=over(vec4(bc*c,c),acc);
-  // the sheets, the lowest first; the one above throws a soft shadow just past its edge: a little air between them
-  for(int i=8;i>=1;i--){float k=float(i);if(k>n)continue;
-    float o=o0+k*uS,d=sheet(p,sd,o),da=sheet(p,sd,o-uS);
-    vec3 pc=uPaper*(1.-.016*k);
-    pc*=1.-.30*exp(-max(da,0.)/(uS*.34));
-    pc*=1.-.07*smoothstep(-1.3,0.,d); // the paper's own edge
-    pc*=1.-.025*step(uH,p.y); // the bottom edges get a little less light than the sides
-    float cc=cov(d);acc=over(vec4(pc*cc,cc),acc);}
-  if(closed>.5){float d=sheet(p,sd,o0);vec3 tc=mix(uBoardD,uBoard,.35);float cc=cov(d);acc=over(vec4(tc*cc,cc),acc);}
-  float dp=sheet(p,sd,0.);float cp=cov(dp+.6);acc=over(vec4((closed>.5?uBoard:uPaper)*cp,cp),acc); // under the page (HTML) – under a closed cover, the cover's colour
-  return acc;}
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr-uOff;
-  float sd=p.x<uW*.5?-1.:1.;vec2 st=sd>0.?uRt:uL;
-  vec4 col=side(p,sd,st);
-  // the shadow on the desk: light from above, a little to the left – soft and wide, darker close to the book
-  // (Update 38: the book floats above the desk – its shadow further down, wider and softer, no contact shadow)
-  vec2 so=vec2(uW*.01,uH*.06);float dl=uL.x>.5?board(p-so,-1.,uL.x):1e4,dr=uRt.x>.5?board(p-so,1.,uRt.x):1e4;
-  float ds=min(dl,dr),a=uSh.a*(1.-smoothstep(-uH*.025,uH*.095,ds))*.75;
-  a*=.3+.7*smoothstep(uH*.05,uH*.75,p.y); // the light comes from above: the shadow is mostly below the book
-  gl_FragColor=over(col,vec4(uSh.rgb*a,a));}`;
-const GLB={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0};
-function glbInit(){
-  if(GLB.ok!==null)return GLB.ok;GLB.ok=false;
-  try{
-    if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the box-shadow edges)
-    const cv=document.createElement('canvas');cv.id='bkbody';cv.setAttribute('aria-hidden','true');
-    const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return false;
-    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,GLB_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLB_FS));gl.linkProgram(pr);
-    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
-    gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    'uRes uOff uL uRt uDpr uW uH uS uR uBw uE uEL uER uBoard uBoardD uPaper uSh'.split(' ').forEach(n=>GLB.u[n]=gl.getUniformLocation(pr,n));
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;cv.remove();$('#sp').classList.remove('gl');if(cur&&!$('#bv').classList.contains('hidden'))renderBrowse()}); // the graphics card was reset: back to the CSS edges
-    GLB.gl=gl;GLB.cv=cv;GLB.ok=true;$('#sp').classList.add('gl');
-  }catch(e){console.warn('book body',e);GLB.ok=false}
-  return GLB.ok;
-}
+/* ===== The notebook in 3D (Update 40, asked by the owner: “make the album again from zero, with the best programming
+   language there is, so it looks as good as it can – study that video, the details, the animations, the shadows, how it
+   opens, how the page moves”). The open notebook is a real 3D object now, drawn by the graphics card: WebGL 2, with its
+   own small programs in GLSL (the graphics card's language). Like the notebook in the video:
+   - the two open pages rise a little from the spine (B3_PHI) and come down into it, so the spread is a soft V; the light
+     comes from above, a little from the left: the left page is a touch darker, the gutter is in the shade;
+   - under each page its sheets, each one a little further out (they fan out), and under them the cover board in the
+     notebook's colour, with its thickness; a closed notebook is a block – the cover on top, its pages' edges at the side;
+   - the page you turn is a sheet of paper in 3D: it bends a little (its free edge lags behind – or leads, when you pull it
+     by the corner), gets less light the more it stands up and throws its shadow on the page under it, worked out for
+     every pixel from where the light is; the cover turns on its hinge, with page 1 on its inside;
+   - the notebook floats above the desk: its shadow is big, soft and further down;
+   - opened from the shelf, the notebook flies from its place to the middle, turning so you see its side (b3Fly()).
+   The pages are still in the page (HTML), invisible: they're what your finger touches, and what you see without WebGL 2
+   (the CSS book; ?gl=0 in tests). Drawn only when something changes. The pictures of the pages (textures) are made at
+   the size they have on the screen and kept while they're in use (b3Tex()). Book coordinates: px of the open spread, the
+   middle of the spine at 0, x to the right, y down, z up out of the pages. */
+const B3={ok:null,gl:null,cv:null,u:{},L:{m:0,n:0},R:{m:0,n:0},raf:0,tex:new Map(),tick:0,a:0,bend:0,fly:null,from:null,c:null,c0:null,ct:0,tw:512,white:null};
+const B3_PHI=11*Math.PI/180,B3_N=30;
+const B3_LT=(()=>{const v=[-.36,-.52,.78],l=Math.hypot(v[0],v[1],v[2]);return v.map(x=>x/l)})(); // towards the light: above, a little to the left and behind
+const b3Sheets=n=>n?Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(n)*.6))):0; // sheets shown under a page, for n pages on that side
+const perspOf=w=>Math.round(Math.max(760,w*1.75)); // how close the eye is: like the video, the raised outer edges look a little bigger
+function b3Geo(W,H,P){const pw=W/2,u=Math.max(3,Math.min(8,W*.0068)); // the sizes of the notebook's parts, for a W×H spread
+  return {W,H,pw,r:Math.max(6,Math.min(12,W*.012)),sx:u*.85,sy:H*.0024,bw:Math.max(3.5,u*1.1),ovY:Math.max(2,u*.45),tb:Math.max(2.5,u*.7),Tc:thick(W,P).pt,rg:pw*.05,hf:H*.075}}
+const b3H=(G,n,P)=>n?Math.max(b3Sheets(n)*1.3,G.Tc*Math.min(1,n/Math.max(1,P))):0; // how high a side's pages are
+// the angle of a page s px from the spine, lying on h px of pages: rising from the spine, coming down into it; c = how open (0: closed, flat)
+function b3Beta(G,s,h,c){const rl=Math.max(G.pw*.05,h*.9);return c*(Math.atan(h/rl*Math.exp(-s/rl))+B3_PHI*s/Math.sqrt(s*s+G.rg*G.rg))}
 const rgb3=c=>{const m=String(c).match(/^#([0-9a-f]{6})$/i);if(m){const v=parseInt(m[1],16);return [(v>>16)/255,(v>>8&255)/255,(v&255)/255]}
   const q=String(c).match(/[\d.]+/g)||[0,0,0];return [q[0]/255,q[1]/255,q[2]/255,q[3]==null?1:+q[3]]};
-function glbGeo(W){const s=Math.max(3,Math.min(8,W*.0068)),bw=Math.max(4,Math.round(s*1.35));return {s,bw,E:8.25*s}}
-const glbSheets=n=>n?Math.max(2,Math.min(7,Math.round(1.5+Math.sqrt(n)*.6))):0; // sheets shown for n pages on a side
-function glbSoon(){if(!GLB.raf)GLB.raf=requestAnimationFrame(glbDraw)}
-function glbDraw(){
-  GLB.raf=0;if(!GLB.ok||!cur)return;const sp=$('#sp'),W=sp.offsetWidth,H=sp.offsetHeight;if(W<40||H<40)return;
-  const cv=GLB.cv,gl=GLB.gl,u=GLB.u;if(cv.parentNode!==sp)sp.prepend(cv);
-  const g=glbGeo(W),mL=glbSheets(GLB.L.n),mR=glbSheets(GLB.R.n),EL=mL*g.s,ER=(mR+(GLB.R.m===2?1.25:0))*g.s,E=Math.max(EL,ER),mx=Math.ceil(g.E+g.bw+W*.03+4),mt=Math.ceil(H*.07),mb=Math.ceil(H*.25),cw=W+2*mx,ch=H+mt+mb;
-  let dpr=Math.min(2,devicePixelRatio||1)*(GLB.zk||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
-  const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
-  cv.style.cssText='left:'+(-mx)+'px;top:'+(-mt)+'px;width:'+cw+'px;height:'+ch+'px';
-  const sh=rgb3(getComputedStyle($('#bv')).getPropertyValue('--sh').trim()||'rgba(20,30,35,.34)'),bc=rgb3(boardCol(cur,0)),bd=rgb3(boardCol(cur,.3)),pp=rgb3(PAPER).map(v=>v*.985);
-  gl.viewport(0,0,pw,ph);gl.uniform2f(u.uRes,pw,ph);gl.uniform2f(u.uOff,mx,mt);gl.uniform1f(u.uDpr,pw/cw);gl.uniform1f(u.uW,W);gl.uniform1f(u.uH,H);
-  gl.uniform1f(u.uS,g.s);gl.uniform1f(u.uR,10);gl.uniform1f(u.uBw,g.bw);gl.uniform1f(u.uE,E);gl.uniform1f(u.uEL,EL);gl.uniform1f(u.uER,ER);
-  gl.uniform2f(u.uL,GLB.L.m,mL);gl.uniform2f(u.uRt,GLB.R.m,mR);
-  gl.uniform3f(u.uBoard,bc[0],bc[1],bc[2]);gl.uniform3f(u.uBoardD,bd[0],bd[1],bd[2]);gl.uniform3f(u.uPaper,pp[0],pp[1],pp[2]);gl.uniform4f(u.uSh,sh[0],sh[1],sh[2],Math.min(.75,(sh[3]??.34)*1.25));
-  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+const c3=c=>rgb3(c).slice(0,3);
+const B3_VS=`#version 300 es
+precision highp float;
+in vec3 aP;in vec3 aN;in vec2 aS;
+uniform vec2 uCv,uO,uFlyC;uniform float uD;uniform vec4 uCam,uRot,uFly,uFR;uniform vec3 uFP;
+out vec3 vP;out vec3 vN;out vec2 vS;out float vF;
+void main(){
+  vec3 q=aP-uFP; // the flight from the shelf: turned around the closed notebook's middle
+  q=vec3(q.x*uFR.x+q.z*uFR.y,q.y,-q.x*uFR.y+q.z*uFR.x);
+  q=vec3(q.x,q.y*uFR.z-q.z*uFR.w,q.y*uFR.w+q.z*uFR.z);
+  vec3 p=q+uFP;
+  p.x+=uCam.x+uCam.y;p*=uCam.z; // like the page's CSS: #sp's shift, then #tilt: translateX, scale, rotateY, rotateX, translate
+  p=vec3(p.x*uRot.z+p.z*uRot.w,p.y,-p.x*uRot.w+p.z*uRot.z);
+  p=vec3(p.x,p.y*uRot.x-p.z*uRot.y,p.y*uRot.y+p.z*uRot.x);
+  p.y+=uCam.w;
+  float w=(uD-p.z)/uD;vec2 s=uO+p.xy/w;
+  vec3 n=aN; // how much it faces the eye (for the bands: a board's thickness is seen only from outside)
+  n=vec3(n.x*uFR.x+n.z*uFR.y,n.y,-n.x*uFR.y+n.z*uFR.x);n=vec3(n.x,n.y*uFR.z-n.z*uFR.w,n.y*uFR.w+n.z*uFR.z);
+  n=vec3(n.x*uRot.z+n.z*uRot.w,n.y,-n.x*uRot.w+n.z*uRot.z);n=vec3(n.x,n.y*uRot.x-n.z*uRot.y,n.y*uRot.y+n.z*uRot.x);
+  vF=dot(normalize(n),normalize(vec3(0.,0.,uD)-p));
+  s=uFlyC+(s-uFlyC)*uFly.x+uFly.yz;
+  gl_Position=vec4((s.x/uCv.x*2.-1.)*w,(1.-s.y/uCv.y*2.)*w,clamp(-p.z/6000.,-1.,1.)*w,w);
+  vP=aP;vN=aN;vS=aS;}`;
+const B3_FS=`#version 300 es
+precision highp float;
+in vec3 vP;in vec3 vN;in vec2 vS;in float vF;
+uniform sampler2D uTA,uTB;
+uniform vec4 uA,uB,uSz,uIn,uF,uLeaf,uShC,uR0,uR1,uPen;uniform vec3 uL;uniform float uLeafZ;
+out vec4 o;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}
+float foot(vec2 p,vec4 r){return r.z<=r.x?1e5:rbox(p-(r.xy+r.zw)*.5,(r.zw-r.xy)*.5,uPen.z);}
+void main(){
+  if(uF.w>1.5){ // the shadow on the desk: soft and wide, the notebook floats above it
+    float d=min(foot(vS,uR0),foot(vS,uR1));
+    float a=uShC.a*(.55*(1.-smoothstep(-uPen.x,uPen.x,d))+.45*(1.-smoothstep(-uPen.y*.25,uPen.y,d)));
+    o=vec4(uShC.rgb*a,a);return;}
+  bool A=gl_FrontFacing;vec4 S=A?uA:uB;float w=uSz.x,h=uSz.y,m=S.x;
+  float d=-1e3,cov=1.;
+  if(uF.w<.5){ // a page, a sheet or a board: rounded outer corners, smooth edges (no edge on the spine's side)
+    d=rbox(vec2(max(vS.x,w*.5),vS.y)-vec2(w,h)*.5,vec2(w,h)*.5,uSz.z);
+    cov=clamp(.5-d/max(fwidth(d),1e-3),0.,1.);if(cov<.004)discard;}
+  else{float fw=max(fwidth(vS.y),1e-3),db=max(-vS.y,vS.y-h);cov=clamp(.5-db/fw,0.,1.)*clamp(h/fw,0.,1.)*smoothstep(.02,.16,vF);if(cov<.004)discard;} // a band (a board's thickness, the pages' edges): smooth along its two edges; seen side-on (thinner than a pixel) it only shows as much as it covers
+  vec3 n=normalize(uF.w>.5?vN:(A?vN:-vN));
+  vec2 uv=vec2(vS.x/w,vS.y/h);if(!A)uv.x=1.-uv.x; // the other side: a left page
+  vec3 c=S.yzw;
+  if(m>.5&&m<1.5)c=A?texture(uTA,uv).rgb:texture(uTB,uv).rgb;
+  else if(m>1.5&&m<2.5){ // the inside of the front cover: page 1 on the board
+    vec2 pu=vec2(1.-vS.x/uIn.z,(vS.y-uIn.y)/uIn.w),pp=vec2(vS.x,vS.y-uIn.y);
+    float dd=rbox(vec2(max(pp.x,uIn.z*.5),pp.y)-uIn.zw*.5,uIn.zw*.5,uSz.z-2.),k=clamp(.5-dd/max(fwidth(dd),1e-3),0.,1.);
+    c=mix(c,texture(uTB,pu).rgb,k)*(1.-(1.-k)*.14*exp(-max(dd,0.)/3.));} // with the page's soft edge on the board
+  else if(m>2.5&&m<3.5){ // a page flying by in a riffle: paper with faint lines
+    c*=1.-.07*step(.84,fract(vS.y/13.))*step(.1,uv.y)*step(uv.y,.9)*step(.09,uv.x)*step(uv.x,.9);}
+  else if(m>3.5&&m<4.5){ // the cover: its picture, light from the top left, the hinge's groove near the spine
+    vec3 t=texture(uTA,uv).rgb;float sn=vS.x/w;
+    c=t*(1.-.34*exp(-sn/.012)-.2*exp(-pow((sn-.072)/.011,2.))+.07*exp(-pow((sn-.094)/.012,2.)))*(1.05-.09*uv.y-.03*uv.x);}
+  else if(m>4.5){ // the edges of the pages: fine lines, one per sheet
+    c*=1.-.13*smoothstep(.55,1.,fract(vS.y/1.6))-.04*vn(vec2(vS.x*.02,vS.y*.6));}
+  // light: a page lying flat shows its true colours; turned away from the light it gets darker
+  float lam=max(dot(n,uL),0.)/uL.z,lit=mix(1.,mix(lam,1.,.6),uF.z);lit=min(lit,1.04); // paper: light comes back from all around too
+  // the gutter: the paper going down into the spine gets less light
+  float ao=1.-uF.x*(.18*exp(-vS.x/(w*.026))+.06*exp(-vS.x/(w*.15)));
+  float lg=1.+uF.x*.022*(.5-vS.y/max(h,1.)); // a touch brighter at the top, the light comes from above
+  float e=1.-uSz.w*(1.-smoothstep(0.,1.5,-d)); // the paper's own edge
+  float g=1.+uF.y*((vn(vS*1.15)-.5)*.022+(vn(vS*.06)-.5)*.014); // the grain of the paper
+  float sh=0.;
+  if(uLeaf.x>.5){ // the shadow of the page in the air: does the way to the light cross it?
+    float al=uLeaf.y;vec3 nl=vec3(-sin(al),0.,cos(al)),el=vec3(cos(al),0.,sin(al)),P=vP-vec3(0.,0.,uLeafZ);float dn=dot(uL,nl);
+    if(abs(dn)>1e-3){float t=-dot(P,nl)/dn;if(t>0.){vec3 hp=P+t*uL;float r=dot(hp,el),pen=1.6+t*.1;
+      sh=smoothstep(-pen,pen,r)*smoothstep(-pen,pen,uLeaf.z-r)*smoothstep(-pen,pen,uLeaf.w-abs(hp.y))*mix(.44,.13,clamp(t/(uLeaf.z*1.3),0.,1.));}}}
+  c*=lit*ao*lg*e*g*(1.-sh);
+  o=vec4(c*cov,cov);}`;
+function b3Init(){
+  if(B3.ok!==null)return B3.ok;B3.ok=false;
+  try{
+    if(new URLSearchParams(location.search).get('gl')==='0')return false; // (tests: the CSS book)
+    const cv=document.createElement('canvas');cv.id='b3';cv.setAttribute('aria-hidden','true');
+    const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:true,preserveDrawingBuffer:true});if(!gl)return false;
+    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,B3_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,B3_FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    'uCv uO uFlyC uD uCam uRot uFly uFR uFP uTA uTB uA uB uSz uIn uF uLeaf uShC uR0 uR1 uPen uL uLeafZ'.split(' ').forEach(n=>B3.u[n]=gl.getUniformLocation(pr,n));
+    gl.uniform1i(B3.u.uTA,0);gl.uniform1i(B3.u.uTB,1);
+    B3.va=gl.createVertexArray();gl.bindVertexArray(B3.va);B3.vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B3.vb);
+    [['aP',3,0],['aN',3,12],['aS',2,24]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,32,o)});
+    const one=rgba=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rgba));return t};
+    B3.white=one([255,255,255,255]);B3.paperT=one(c3(PAPER).map(v=>Math.round(v*255)).concat(255)); // blank paper (page 1 with nothing on it)
+    B3.an=gl.getExtension('EXT_texture_filter_anisotropic');
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();b3Lost()}); // the graphics card was reset: back to the CSS book
+    $('#bv').prepend(cv);$('#bv').classList.add('b3');
+    B3.gl=gl;B3.cv=cv;B3.ok=true;
+  }catch(e){console.warn('book 3d',e);B3.ok=false}
+  return B3.ok;
+}
+function b3Lost(){B3.ok=false;B3.tex.clear();if(B3.fly)b3FlyEnd();try{B3.cv.remove()}catch(e){}$('#bv').classList.remove('b3');if(cur&&!$('#bv').classList.contains('hidden'))renderBrowse()}
+function b3Soon(){if(B3.ok&&!B3.raf)B3.raf=requestAnimationFrame(b3Draw)}
+// the camera: the page's own 3D (CSS) – it moves the same way, so the notebook stays exactly where your finger finds it
+const CAM={rx:TILT,ry:0,k:1,ox:0,dy:0,bell:0,bry:0};
+const camOf=()=>[CAM.rx+2.5*CAM.bell,CAM.bry*CAM.bell,CAM.k*(1+.035*CAM.bell),CAM.ox,CAM.dy];
+function camCss(snap){ // #tilt follows CAM; snap: at once (a cover turning), else it glides (.35 s, like the CSS transition)
+  const c=camOf(),t=$('#tilt');
+  t.style.transform='rotateX('+c[0].toFixed(2)+'deg)'+(c[1]?' rotateY('+c[1].toFixed(2)+'deg)':'')+' scale('+c[2].toFixed(4)+')'+(c[3]?' translateX('+c[3].toFixed(1)+'px)':'');
+  t.style.translate=c[4]?'0 '+c[4].toFixed(1)+'px':'';
+  if(!B3.ok)return;
+  if(snap||!B3.c){B3.c=c;B3.c0=null}else{B3.c0=B3.c.slice();B3.ct=performance.now()}
+  b3Soon();
+}
+function b3Proj(p,c,D,O,spT){ // a point of the notebook → the screen (like the vertex shader, without the flight)
+  let x=(p[0]+spT+c[3])*c[2],y=p[1]*c[2],z=p[2]*c[2];
+  const ry=c[1]*Math.PI/180,rx=c[0]*Math.PI/180;[x,z]=[x*Math.cos(ry)+z*Math.sin(ry),-x*Math.sin(ry)+z*Math.cos(ry)];
+  [y,z]=[y*Math.cos(rx)-z*Math.sin(rx),y*Math.sin(rx)+z*Math.cos(rx)];y+=c[4];
+  const w=(D-z)/D;return [O[0]+x/w,O[1]+y/w];
+}
+function b3Box(w,h,P,D,cam,sides){ // the box the 3D notebook takes on the screen, from its middle (sides: its open sides, -1 left, 1 right) – from its real shape
+  const G=b3Geo(w,h,P),n=Math.ceil(P/2),m=b3Sheets(n),hh=b3H(G,n,P),reach=G.pw+m*G.sx+G.bw,Y=h/2+G.ovY;let t=1e9,b=-1e9,l=1e9,r=-1e9;
+  const pg=b3Prof(s=>b3Beta(G,s,hh,1),G.pw,0,0),bd=b3Prof(s=>b3Beta(G,s,0,1),reach,0,-G.tb/2),e=B3_N,ab=bd.A[e];
+  const pts=[[pg.X[e],-h/2,pg.Z[e]],[pg.X[e],h/2,pg.Z[e]]];
+  [G.tb/2,-G.tb/2].forEach(o=>[-Y,Y].forEach(y=>pts.push([bd.X[e]-o*Math.sin(ab),y,bd.Z[e]+o*Math.cos(ab)])));
+  pts.push([0,-Y,0],[0,Y,-G.tb]);
+  sides.forEach(sd=>pts.forEach(q=>{const s=b3Proj([q[0]*sd,q[1],q[2]],cam,D,[0,0],0);t=Math.min(t,s[1]);b=Math.max(b,s[1]);l=Math.min(l,s[0]);r=Math.max(r,s[0])}));
+  return {t,b,l,r};
+}
+function b3Ext(w,h,P,D,deg){const q=b3Box(w,h,P,D,[deg,0,1,0,0],[-1,1]);return {t:-q.t,b:q.b,x:Math.max(-q.l,q.r)}} // for fitting it between the bars
+/* ---- the pictures of the pages (textures): made at the size they show on the screen, kept while they're in use ---- */
+const b3Sig=k=>k==='c'?[cur.color,cur.design||'',cur.tex||'',cur.cpv||cur.cover||'',cur.cpv||cur.cover?'':cur.title||'Untitled']:pgParts(k);
+const b3Img=src=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});
+function b3Label(x,tw,th,title){ // a cover without a picture: its name on a label (like .lbl)
+  const q=tw/100,bw=68*q,fs=11*q,pad=6*q;x.font='700 '+fs+'px Caveat,cursive';
+  const words=String(title).split(/\s+/),lines=[];let ln='';
+  for(const wd of words){const t=ln?ln+' '+wd:wd;if(x.measureText(t).width<=bw-2*pad||!ln)ln=t;else{lines.push(ln);ln=wd}}if(ln)lines.push(ln);
+  const lh=fs*1.05,bh=pad+lines.length*lh+3*q+.7*q+5*q,cx=tw/2,cy=th*.4,x0=cx-bw/2,y0=cy-bh/2;
+  x.save();x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=4*q;x.shadowOffsetY=1.5*q;x.fillStyle='#fbf8ef';rrx(x,x0,y0,bw,bh,2.5*q);x.fill();x.restore();
+  x.strokeStyle='rgba(35,48,74,.3)';x.lineWidth=.4*q;rrx(x,x0+1.6*q,y0+1.6*q,bw-3.2*q,bh-3.2*q,1.2*q);x.stroke();
+  x.fillStyle='#23304a';x.textAlign='center';x.textBaseline='top';lines.forEach((l,i)=>x.fillText(l,cx,y0+pad+i*lh));
+  const uw=(bw-2*pad)*.55;x.fillStyle='rgba(35,48,74,.32)';x.fillRect(cx-uw/2,y0+pad+lines.length*lh+3*q,uw,.7*q);
+}
+async function b3Paint(k,sig,tw){
+  const th=Math.round(tw*H/W),c=document.createElement('canvas');c.width=tw;c.height=th;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  if(k==='c'){
+    x.fillStyle=cur.color;x.fillRect(0,0,tw,th);
+    if(cur.tex&&TEX[cur.tex]){const ti=await b3Img(texData(cur));if(ti){const pt=x.createPattern(ti,'repeat'),sc=tw/Math.max(60,$('#sp').offsetWidth/2);pt.setTransform(new DOMMatrix().scale(sc));x.fillStyle=pt;x.fillRect(0,0,tw,th)}}
+    if(cur.design&&DES[cur.design]){const di=await b3Img(desData(cur.design));if(di)x.drawImage(di,0,0,tw,th)}
+    const s=cur.cpv||cur.cover;
+    if(s){const m=await b3Img(s);if(m)x.drawImage(m,0,0,tw,th)}
+    else{try{await document.fonts.load('700 40px Caveat')}catch(e){}b3Label(x,tw,th,cur.title||'Untitled')}
+  }else{x.fillStyle=PAPER;x.fillRect(0,0,tw,th);for(const s of sig){const m=await b3Img(s);if(m)x.drawImage(m,0,0,tw,th)}}
+  return c;
+}
+function b3Tex(k){ // → the texture of page k ('c': the cover) – null while there's none yet (blank paper shows meanwhile)
+  if(!B3.ok||!cur||k==null||k==='x')return null;
+  if(typeof k==='number'&&(k<0||k>=cur.pages.length||pendPg(cur,k)))return null;
+  const sig=b3Sig(k);if(k!=='c'&&!sig.length)return null;
+  const id=cur.id+':'+k,tw=B3.tw;let e=B3.tex.get(id);
+  if(!e){e={t:null,w:0,sig:null,use:0,busy:0,p:null,z:0};B3.tex.set(id,e)}
+  e.use=B3.tick;
+  const same=e.sig&&e.sig.length===sig.length&&e.sig.every((v,i)=>v===sig[i]);
+  if(!e.busy&&(!same||e.w<tw*.8)){
+    e.busy=1;const b=cur;
+    e.p=b3Paint(k,sig,tw).then(c=>{
+      e.busy=0;if(!B3.ok||cur!==b)return;const gl=B3.gl,t=gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      if(B3.an)gl.texParameterf(gl.TEXTURE_2D,B3.an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(B3.an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      if(e.t)gl.deleteTexture(e.t);e.t=t;e.w=c.width;e.sig=sig;e.z=c.width*c.height*5.4;b3Soon();
+    }).catch(err=>{e.busy=0;console.warn('page picture',err)});
+  }
+  return e.t;
+}
+function b3Ready(ks){if(!B3.ok)return Promise.resolve();return Promise.all(ks.map(k=>{b3Tex(k);const e=cur&&B3.tex.get(cur.id+':'+k);return e&&e.busy?e.p:null}))}
+function b3Trim(){ // keep the pictures in use; free the oldest past ~150 MB (90 MB on phones and tablets)
+  const cap=matchMedia('(pointer:coarse)').matches?9e7:1.5e8;let tot=0;B3.tex.forEach(e=>tot+=e.z);if(tot<=cap&&B3.tex.size<=16)return;
+  [...B3.tex.entries()].filter(([,e])=>e.use<B3.tick&&!e.busy).sort((a,b)=>a[1].use-b[1].use).forEach(([id,e])=>{if(tot<=cap*.8&&B3.tex.size<=12)return;if(e.t)B3.gl.deleteTexture(e.t);tot-=e.z;B3.tex.delete(id)});
+}
+function b3Free(){if(!B3.ok)return;B3.tex.forEach(e=>{if(e.t)B3.gl.deleteTexture(e.t)});B3.tex.clear();const gl=B3.gl;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+/* ---- the notebook's parts, built again for every picture (a few thousand points – nothing for a graphics card) ---- */
+let B3V=new Float32Array(1<<15),B3VN=0;const B3DC=[];
+function b3V(x,y,z,nx,ny,nz,s,t){if(B3VN+8>B3V.length){const n=new Float32Array(B3V.length*2);n.set(B3V);B3V=n}const v=B3V,i=B3VN;v[i]=x;v[i+1]=y;v[i+2]=z;v[i+3]=nx;v[i+4]=ny;v[i+5]=nz;v[i+6]=s;v[i+7]=t;B3VN+=8}
+function b3Prof(beta,s1,x0,z0){ // along a surface from the spine (closer points near it): x, z, its angle, its length so far
+  const X=new Float32Array(B3_N+1),Z=new Float32Array(B3_N+1),A=new Float32Array(B3_N+1),S=new Float32Array(B3_N+1);let x=x0,z=z0,sp=0;
+  for(let i=0;i<=B3_N;i++){const s=s1*Math.pow(i/B3_N,1.5);if(i){const b=beta((s+sp)/2),ds=s-sp;x+=Math.cos(b)*ds;z+=Math.sin(b)*ds}X[i]=x;Z[i]=z;A[i]=beta(s);S[i]=s;sp=s}
+  return {X,Z,A,S,s1};
+}
+function b3Surf(p,y0,y1,off,u){ // a surface over a profile, from y0 to y1; off = how far along its normal (a board's faces)
+  const f=B3VN/8;for(let i=0;i<=B3_N;i++){const a=p.A[i],nx=-Math.sin(a),nz=Math.cos(a),x=p.X[i]+off*nx,z=p.Z[i]+off*nz;b3V(x,y0,z,nx,0,nz,p.S[i],0);b3V(x,y1,z,nx,0,nz,p.S[i],y1-y0)}
+  B3DC.push({f,n:(B3_N+1)*2,u});
+}
+function b3At(p,s){ // a profile at s px from the spine (between its points)
+  const S=p.S;let i=0;while(i<B3_N-1&&S[i+1]<s)i++;const k=Math.max(0,Math.min(1,(s-S[i])/Math.max(1e-6,S[i+1]-S[i])));
+  return {X:p.X[i]+(p.X[i+1]-p.X[i])*k,Z:p.Z[i]+(p.Z[i+1]-p.Z[i])*k,A:p.A[i]+(p.A[i+1]-p.A[i])*k};
+}
+function b3Loop(pa,oa,pb,ob,s1,y0,y1,r,u){ // the thickness around a board or a block of pages: one band all along its outer outline – top edge,
+  // the round corner, the outer edge, the corner, the bottom edge – between the profile pa (offset oa) and pb (ob); no gaps at the corners
+  const o=[],add=(sv,y,ns,ny)=>o.push([sv,y,ns,ny]);r=Math.min(r,(y1-y0)/2,s1);
+  for(let i=0;i<=B3_N&&pa.S[i]<s1-r;i++)add(pa.S[i],y0,0,-1);
+  for(let k=0;k<=6;k++){const t=-Math.PI/2+k*Math.PI/12;add(s1-r+r*Math.cos(t),y0+r+r*Math.sin(t),Math.cos(t),Math.sin(t))}
+  for(let k=0;k<=6;k++){const t=k*Math.PI/12;add(s1-r+r*Math.cos(t),y1-r+r*Math.sin(t),Math.cos(t),Math.sin(t))}
+  for(let i=B3_N;i>=0;i--)if(pa.S[i]<s1-r)add(pa.S[i],y1,0,1);
+  const f=B3VN/8;let L=0,prev=null;
+  o.forEach(([sv,y,ns,ny])=>{const A=b3At(pa,sv),B=b3At(pb,sv),na=[-Math.sin(A.A),Math.cos(A.A)],nb=[-Math.sin(B.A),Math.cos(B.A)],
+      pa3=[A.X+oa*na[0],y,A.Z+oa*na[1]],pb3=[B.X+ob*nb[0],y,B.Z+ob*nb[1]],N=[ns*Math.cos(A.A),ny,ns*Math.sin(A.A)],th=Math.hypot(pb3[0]-pa3[0],pb3[2]-pa3[2]);
+    if(prev)L+=Math.hypot(pa3[0]-prev[0],pa3[1]-prev[1],pa3[2]-prev[2]);prev=pa3;
+    b3V(pa3[0],pa3[1],pa3[2],N[0],N[1],N[2],L,0);b3V(pb3[0],pb3[1],pb3[2],N[0],N[1],N[2],L,th)});
+  B3DC.push({f,n:o.length*2,u});
+}
+const b3U=(o)=>Object.assign({k:0,A:[0,1,1,1],B:[0,1,1,1],tA:null,tB:null,sz:[1,1,0,0],ins:[0,0,1,1],f:[0,0,1,0],leaf:0},o);
+function b3Side(G,sd,st,h,c,top,K){ // one side: its cover board, its sheets, its top page
+  if(!st.m)return;
+  const P=cur.pages.length,closed=st.m===2,m=closed?Math.max(4,b3Sheets(P)):b3Sheets(st.n),reach=G.pw+m*G.sx*c+G.bw,Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY,tb=G.tb,H2=G.H/2;
+  const bet=(hh,cc)=>s=>{const b=b3Beta(G,s,hh,cc);return sd>0?b:Math.PI-b};
+  const brd=b3Prof(bet(0,c),reach,0,-tb/2),front=sd<0,t0=front?b3Tex(0)||B3.paperT:null;
+  const bu=b3U({A:[0,...K.bc],B:front?[2,...K.bi]:[0,...K.bc],tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
+  b3Surf(brd,Y0,Y1,-tb/2,bu);b3Surf(brd,Y0,Y1,tb/2,bu);b3Loop(brd,-tb/2,brd,tb/2,reach,Y0,Y1,G.r+2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],sz:[1,tb,0,0],f:[0,0,1,1]}));
+  if(c<.999&&h>1){const pa=b3Prof(bet(0,c),G.pw,0,0),pb=b3Prof(bet(h,c),G.pw,0,(1-c)*h);b3Loop(pa,0,pb,0,G.pw,-H2,H2,G.r,b3U({A:[5,...K.pe],B:[5,...K.pe],sz:[1,h,0,0],f:[0,0,1,1]}))}
+  for(let k=m;k>=1;k--){ // the sheets, the lowest first: each one a little further out, a touch shorter and in the shade
+    const hk=h*(1-k/(m+1)),ex=k*G.sx*c,iy=k*G.sy*c,p=b3Prof(bet(hk,c),G.pw+ex,0,(1-c)*hk),col=K.pa.map(v=>v*(1-.011*k));
+    b3Surf(p,-H2+iy,H2-iy,0,b3U({A:[0,...col],B:[0,...col],sz:[G.pw+ex,G.H-2*iy,G.r,.2],f:[c,1,1,0],leaf:1}));
+  }
+  if(top==null||top==='x'||top==='c'||(front&&top===0&&!st.n))return;
+  const p=b3Prof(bet(h,c),G.pw,0,(1-c)*h),t=b3Tex(top),col=typeof top==='number'&&top>=P?K.gh:K.pa,md=[t?1:0,...col];
+  b3Surf(p,-H2,H2,sd*.3,b3U({A:md,B:md,tA:sd>0?t:null,tB:sd<0?t:null,sz:[G.pw,G.H,G.r,.12],f:[c,1,1,0],leaf:1})); // a hair above its sheets (on the left the surface's normal points down: sd flips it) – Update 41: it was under them there, and they showed by the spine as a light strip
+}
+function b3Cover(G,w,hR,K){ // the front cover: lying on the pages (w 0), standing, or open on the left (w 1) with page 1 on its inside
+  const tb=G.tb,reach=G.pw+G.bw,Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY;
+  const p=b3Prof(s=>w*(Math.PI-B3_PHI*s/Math.sqrt(s*s+G.rg*G.rg)),reach,0,(1-w)*(hR+tb/2)-w*tb/2),tc=b3Tex('c'),t0=b3Tex(0)||B3.paperT;
+  const u=b3U({A:[tc?4:0,...K.bc],B:[2,...K.bi],tA:tc,tB:t0,ins:[0,G.ovY,G.pw,G.H],sz:[reach,Y1-Y0,G.r+2,0],f:[0,0,1,0]});
+  b3Surf(p,Y0,Y1,-tb/2,u);b3Surf(p,Y0,Y1,tb/2,u);b3Loop(p,-tb/2,p,tb/2,reach,Y0,Y1,G.r+2,b3U({k:1,A:[0,...K.bd],B:[0,...K.bd],sz:[1,tb,0,0],f:[0,0,1,1]}));
+  return {a:w*Math.PI,z:(1-w)*(hR+tb/2)-w*tb/2,r:reach};
+}
+function b3Leaf(G,w,ia,ib,hR,hL,bend,lift,K,fa,fb){ // a page in the air: w 0 = lying on the right, 1 = on the left; bend > 0: its free edge further left (ahead when it turns forward)
+  const pw=G.pw,bw=Math.sin(Math.PI*w),bet=s=>b3Beta(G,s,hR,1)*(1-w)+(Math.PI-b3Beta(G,s,hL,1))*w+bend*bw*Math.pow(s/pw,1.5);
+  const p=b3Prof(bet,pw,0,0),P=cur.pages.length,ta=fa?null:b3Tex(ia),tb=fb?null:b3Tex(ib);
+  const ca=fa||(typeof ia==='number'&&ia>=P?K.gh:K.pa),cb=fb||(typeof ib==='number'&&ib>=P?K.gh:K.pa);
+  b3Surf(p,-G.H/2,G.H/2,lift,b3U({A:[ta?1:fa&&fa.tx?3:0,...(fa?fa.c:ca)],B:[tb?1:fb&&fb.tx?3:0,...(fb?fb.c:cb)],tA:ta,tB:tb,sz:[pw,G.H,G.r,.12],f:[1-bw,1,1,0]}));
+  return bet(pw*.6);
+}
+function b3Fly(r){ // opened from the shelf: the notebook flies from its place to the middle, turning so its side shows
+  const vr=$('#bv').getBoundingClientRect();if(!r||r.r.width<8)return false;
+  const F={t0:performance.now(),dur:780,cx:r.r.left+r.r.width/2-vr.left,cy:r.r.top+r.r.height/2-vr.top,h:r.r.height,fe:r.fe};
+  B3.fly=F;if(F.fe)F.fe.style.visibility='hidden';
+  const bg=document.createElement('div'),cs0=getComputedStyle($('#bv'));bg.id='bvbg';bg.style.backgroundColor=cs0.backgroundColor;bg.style.backgroundImage=cs0.backgroundImage;$('#bv').prepend(bg);F.bg=bg; // the desk fades in, the shelf fades out
+  $('#shelf').classList.add('fade');$('#bv').classList.add('fly');b3Soon();return true;
+}
+function b3FlyEnd(){const F=B3.fly;B3.fly=null;if(!F)return;if(F.fe)F.fe.style.visibility='';if(F.bg)F.bg.remove();$('#shelf').classList.remove('fade');$('#bv').classList.remove('fly')}
+function b3Draw(){
+  B3.raf=0;if(!B3.ok||!cur||$('#bv').classList.contains('hidden'))return;
+  const gl=B3.gl,cv=B3.cv,sp=$('#sp'),bm=$('#bmain'),bv=$('#bv'),Wd=sp.offsetWidth,Hd=sp.offsetHeight;if(Wd<40||Hd<40)return;
+  const now=performance.now();let more=false;B3.tick++;
+  // the canvas: the whole view, as sharp as the screen (max. 4.5 M pixels, 3 M on phones and tablets)
+  const cw=bv.clientWidth,ch=bv.clientHeight;let dpr=Math.min(2,devicePixelRatio||1);const bud=matchMedia('(pointer:coarse)').matches?3e6:4.5e6;if(cw*ch*dpr*dpr>bud)dpr=Math.sqrt(bud/(cw*ch));
+  const pxw=Math.round(cw*dpr),pxh=Math.round(ch*dpr);if(cv.width!==pxw||cv.height!==pxh){cv.width=pxw;cv.height=pxh}
+  // the camera (gliding like the CSS when it zooms)
+  const tg=camOf();if(!B3.c)B3.c=tg;
+  if(B3.c0){const k=Math.min(1,(now-B3.ct)/350),e=bez(.25,.1,.25,1)(k);B3.c=B3.c0.map((v,i)=>v+(tg[i]-v)*e);if(k<1)more=true;else B3.c0=null}else B3.c=tg;
+  const cm=B3.c,vr=bv.getBoundingClientRect(),mr=bm.getBoundingClientRect(),O=[mr.left+mr.width/2-vr.left,mr.top+mr.height/2-vr.top],D=parseFloat(bm.style.perspective)||1500;
+  const spm=(sp.style.transform||'').match(/translateX\((-?[\d.]+)%\)/),spT=spm?Wd*parseFloat(spm[1])/100:0;
+  const P=cur.pages.length,G=b3Geo(Wd,Hd,P),SL=B3.L,SR=B3.R,f=fs;
+  B3.tw=Math.max(256,Math.min(2048,Math.ceil(G.pw*cm[2]*dpr*1.05/64)*64));
+  // the flight from the shelf
+  let fly=[1,0,0],fc=[0,0],fr=[1,0,1,0];const pivot=[G.pw/2,0,G.Tc/2];
+  if(B3.fly){const F=B3.fly,t=Math.min(1,(now-F.t0)/F.dur),e=bez(.4,.05,.18,1)(t),h0=G.Tc+G.tb,
+      a=b3Proj([G.pw/2,-G.H/2,h0],cm,D,O,spT),b=b3Proj([G.pw/2,G.H/2,h0],cm,D,O,spT),ex=(a[0]+b[0])/2,ey=(a[1]+b[1])/2,eh=Math.max(10,b[1]-a[1]),s0=F.h/eh;
+    fly=[s0+(1-s0)*e,(F.cx-ex)*(1-e),(F.cy-ey)*(1-e)];fc=[ex,ey];
+    const sw=Math.sin(Math.PI*Math.min(1,t*1.08)),ry=-.5*Math.pow(sw,.85),rx=.13*sw;fr=[Math.cos(ry),Math.sin(ry),Math.cos(rx),Math.sin(rx)];
+    if(t<1)more=true;else b3FlyEnd();
+  }
+  // the scene
+  const sh=rgb3(getComputedStyle(bv).getPropertyValue('--sh').trim()||'rgba(20,30,35,.34)');
+  const K={pa:c3(PAPER),gh:c3('#e8e8e1'),bc:c3(boardCol(cur,0)),bd:c3(boardCol(cur,.3)),bi:c3(boardCol(cur,.14)),pe:c3('#f4f2ea')};
+  let w=0;if(f){w=Math.max(0,Math.min(1,(f.nx?B3.a:180-B3.a)/180))}
+  const cR=SR.m===2?0:(f&&f.cov?w:1),hL=b3H(G,SL.n,P),hR=SR.m===2?G.Tc:(f&&f.cov?G.Tc+(b3H(G,SR.n,P)-G.Tc)*cR:b3H(G,SR.n,P));
+  B3VN=0;B3DC.length=0;
+  const reachR=G.pw+(SR.m===2?Math.max(4,b3Sheets(P)):b3Sheets(SR.n))*G.sx*cR+G.bw,reachL=G.pw+b3Sheets(SL.n)*G.sx+G.bw;
+  // the shadow on the desk, under everything (the further from the desk, the softer)
+  {const Lx=B3_LT[0],Ly=B3_LT[1],Lz=B3_LT[2],Y0=-G.H/2-G.ovY,Y1=G.H/2+G.ovY,ft=(x0,x1,ht)=>{const d=G.hf+ht;return [x0-Lx/Lz*d,Y0-Ly/Lz*d,x1-Lx/Lz*d,Y1-Ly/Lz*d]};
+    const r0=SR.m?ft(SL.m?-G.pw*.15:0,reachR,(SR.m===2?G.Tc+G.tb:hR)+cR*G.pw*Math.sin(B3_PHI)*.5):[0,0,0,0],r1=SL.m?ft(-reachL,G.pw*.15,hL+G.pw*Math.sin(B3_PHI)*.5):[0,0,0,0];
+    const z=-G.tb-G.hf,x0=(SL.m?-reachL:0)-G.W*.3,x1=reachR+G.W*.3,y0=Y0-G.H*.2,y1=Y1+G.H*.5,fi=B3VN/8;
+    [[x0,y0],[x0,y1],[x1,y0],[x1,y1]].forEach(q=>b3V(q[0],q[1],z,0,0,1,q[0],q[1]));
+    const d=G.hf+G.Tc;B3DC.push({f:fi,n:4,u:b3U({k:2,f:[0,0,0,2],sh:[sh[0],sh[1],sh[2],Math.min(.8,(sh[3]??.34)*1.5)],r0,r1,pen:[G.H*.03+d*.12,G.H*.17,G.r+6,0]})});}
+  b3Side(G,1,SR,hR,cR,$('#pr')._i,K);b3Side(G,-1,SL,hL,1,$('#pl')._i,K);
+  let leaf=null;
+  if(f&&f.cov){const q=b3Cover(G,w,hR,K);leaf={a:q.a,z:q.z,r:q.r}}
+  else if(SR.m===2)b3Cover(G,0,hR,K);
+  else if(f){const hand=f.hand?1:-1,tgB=.34*hand*(f.nx?1:-1);B3.bend+=(tgB-B3.bend)*.25;if(Math.abs(tgB-B3.bend)>.004)more=true;
+    leaf={a:b3Leaf(G,w,f.nx?R(f.from):R(f.ts),f.nx?L(f.ts):L(f.from),hR,hL,B3.bend,.6*(1-2*w),K),z:0,r:G.pw}}
+  const rf=sp.querySelectorAll('.rf');
+  if(rf.length){more=true;const n=rf.length; // the riffle: its pages fly like the one you turn
+    rf.forEach((l,j)=>{const mt=new DOMMatrixReadOnly(getComputedStyle(l).transform),th=Math.atan2(mt.m13,mt.m11),ww=Math.max(0,Math.min(1,th/Math.PI)),fc2=l.children;
+      const face=e=>{if(!e)return null;if(typeof e._i==='number')return null;const bg=e.style.backgroundColor;return {c:bg?c3(bg):K.pa,tx:e.classList.contains('tx')}};
+      b3Leaf(G,ww,fc2[0]&&fc2[0]._i,fc2[1]&&fc2[1]._i,hR,hL,-.26,(ww<.5?(n-j):-(j+1))*.35,K,face(fc2[0]),face(fc2[1]))});
+  }
+  // draw
+  gl.viewport(0,0,pxw,pxh);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.bindVertexArray(B3.va);gl.bindBuffer(gl.ARRAY_BUFFER,B3.vb);gl.bufferData(gl.ARRAY_BUFFER,B3V.subarray(0,B3VN),gl.STREAM_DRAW);
+  const u=B3.u;gl.uniform2f(u.uCv,cw,ch);gl.uniform2f(u.uO,O[0],O[1]);gl.uniform1f(u.uD,D);gl.uniform4f(u.uCam,spT,cm[3],cm[2],cm[4]);
+  const rx=cm[0]*Math.PI/180,ry=cm[1]*Math.PI/180;gl.uniform4f(u.uRot,Math.cos(rx),Math.sin(rx),Math.cos(ry),Math.sin(ry));
+  gl.uniform4f(u.uFly,fly[0],fly[1],fly[2],0);gl.uniform2f(u.uFlyC,fc[0],fc[1]);gl.uniform4f(u.uFR,fr[0],fr[1],fr[2],fr[3]);gl.uniform3f(u.uFP,pivot[0],pivot[1],pivot[2]);
+  gl.uniform3f(u.uL,B3_LT[0],B3_LT[1],B3_LT[2]);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  B3DC.forEach(dc=>{const q=dc.u;
+    if(q.k===2){gl.disable(gl.DEPTH_TEST);gl.depthMask(false)}else{gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true)}
+    gl.uniform4fv(u.uA,q.A);gl.uniform4fv(u.uB,q.B);gl.uniform4fv(u.uSz,q.sz);gl.uniform4fv(u.uIn,q.ins);gl.uniform4fv(u.uF,q.f);
+    if(q.k===2){gl.uniform4fv(u.uShC,q.sh);gl.uniform4fv(u.uR0,q.r0);gl.uniform4fv(u.uR1,q.r1);gl.uniform4fv(u.uPen,q.pen)}
+    if(q.leaf&&leaf){gl.uniform4f(u.uLeaf,1,leaf.a,leaf.r,G.H/2+G.ovY);gl.uniform1f(u.uLeafZ,leaf.z)}else gl.uniform4f(u.uLeaf,0,0,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,q.tA||B3.white);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,q.tB||B3.white);
+    gl.drawArrays(gl.TRIANGLE_STRIP,dc.f,dc.n);
+  });
+  b3Trim();
+  if(more)b3Soon();
 }
 function renderBrowse(){
   fitSp();renderDecks();applyZoom();
@@ -1793,6 +2244,7 @@ function renderBrowse(){
   const P=cur.pages.length,a=[L(cs),R(cs)].filter(i=>typeof i==='number'&&i>=0&&i<P).map(i=>i+1);
   $('#bpg').textContent=cs<0?'Cover':(a.length>1?'Pages ':'Page ')+a.join('–')+' of '+P;
   $('#hint').textContent=cur._view?(cs<0?'Tap the cover to open it':'Drag a page to turn it · tap it to zoom'):cs<0?'Tap the cover to customize it · drag it to open':'Tap a page to draw on it · drag it to turn';
+  if(B3.ok){const b=cur;clearTimeout(B3.pt);B3.pt=setTimeout(()=>{if(cur===b&&!flipping&&!$('#bv').classList.contains('hidden'))[0,L(cs+1),R(cs+1),L(cs-1),R(cs-1)].forEach(k=>typeof k==='number'&&b3Tex(k))},250)} // the next pages' pictures, ready before you turn
 }
 function edgeFacets(sg,pw,ph,nx,LT,ec){
   const r=10,pts=[[0,0],[pw-r,0]];
@@ -1853,10 +2305,9 @@ function setAng(a){
   const src=fs.nx?'r':'l',dst=fs.nx?'l':'r',on=a<90?src:dst,off=a<90?dst:src,e1=sp.querySelector('.fsh.'+on),e2=sp.querySelector('.fsh.'+off);
   if(e1){e1.style.opacity=(sa*.95).toFixed(3);e1.style.setProperty('--fx',(Math.abs(ca)*100).toFixed(1))}if(e2)e2.style.opacity=0;
   if(fs.cov){ // opening or closing the notebook: it lifts a little and turns towards you, then settles (like picking it up)
-    const bell=Math.sin(Math.PI*a/180),t=$('#tilt');t.style.transition='none';
-    t.style.transform='rotateX('+(TILT+2.5*bell).toFixed(2)+'deg) rotateY('+((fs.nx?-6:6)*bell).toFixed(2)+'deg) scale('+(1+.035*bell).toFixed(4)+')';
-    if(GLB.ok){const want=fs.nx?(a>172?1:0):(a<8?1:0);if(GLB.L.m!==want){GLB.L={m:want,n:0};glbSoon()}} // the front cover's edge around page 1: only while the cover lies on the left
+    $('#tilt').style.transition='none';CAM.bell=Math.sin(Math.PI*a/180);CAM.bry=fs.nx?-6:6;camCss(true);
   }
+  B3.a=a;b3Soon(); // the 3D notebook draws the page in the air
 }
 // a whole page turn: it lifts off quickly and lands softly (cubic-bezier .38,.02,.2,1); a page let go of: it eases on
 const bez=(x1,y1,x2,y2)=>t=>{let u=t;for(let i=0;i<6;i++){const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u-t,d=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(d)<1e-6)break;u=Math.min(1,Math.max(0,u-x/d))}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
@@ -1868,10 +2319,10 @@ function tween(from,to,ms,done){
 function endFlip(commit){
   const t=commit?fs.ts:fs.from,want=[L(t),R(t)].flatMap(pgParts);
   // the leaf rests on the page until the pictures underneath are ready, so the swap shows no blank page
-  return Promise.race([Promise.all(want.map(decodeSrc)),new Promise(r=>setTimeout(r,350))]).then(()=>{
+  return Promise.race([Promise.all([...want.map(decodeSrc),b3Ready([L(t),R(t)])]),new Promise(r=>setTimeout(r,350))]).then(()=>{
     if(commit){cs=fs.ts;if(!auto){cur.cs=cs;persist()}}
     $('#fl').style.display='none';$('#fl').innerHTML='';$('#sp').style.setProperty('--t',0);
-    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');$('#tilt').style.transition='';
+    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');if(CAM.bell){CAM.bell=0;camCss(true)}$('#tilt').style.transition='';
     fs=null;renderBrowse();flipping=false;
   });
 }
@@ -1885,15 +2336,15 @@ function flip(ts,ms,cb){
   tween(0,180,rm?1:(ms||1000),()=>endFlip(true).then(()=>{if(cb)cb()}));
   return true;
 }
-function resume(b,target){
-  auto=true;
+function resume(b,target,wait){
+  auto=true;if(B3.ok)[L(target),R(target),L(target-1),R(target-1)].forEach(k=>typeof k==='number'&&b3Tex(k)); // the pictures of the pages it opens at, made from the start
   const step=()=>{
     if(cur!==b||$('#bv').classList.contains('hidden')||cs>=target){auto=false;return}
     if(cs>=0&&target-cs>3){riffle(target-2).then(()=>setTimeout(step,60));return} // a long way: a quick riffle, then the last 2 pages turn
     const last=cs+1===target,ms=last?820:560;
     if(!flip(cs+1,ms,()=>setTimeout(step,last?0:20)))auto=false;
   };
-  setTimeout(step,700);
+  setTimeout(step,wait||700);
 }
 /* Many pages at once (opening a notebook far inside): a few light pages fan over quickly, one after another,
    like riffling through a book with your thumb – then the book is at spread t2. Only the first page (front)
@@ -1903,7 +2354,7 @@ function riffle(t2){
   return new Promise(async done=>{
     const from=cs,sp=$('#sp');
     if(flipping||t2<=from){done();return}
-    flipping=true;resetZoom();
+    flipping=true;resetZoom();b3Soon();
     if(matchMedia('(prefers-reduced-motion:reduce)').matches||!sp.animate){cs=t2;flipping=false;renderBrowse();done();return}
     await Promise.race([Promise.all([R(from),L(t2),R(t2)].map(decodePg)),new Promise(r=>setTimeout(r,350))]);
     const K=Math.min(7,t2-from),GAP=85,DUR=640,P=cur.pages.length,at=j=>from+Math.round((t2-from)*j/K);
@@ -1936,15 +2387,20 @@ let rnT=0,rnFrom=null;
 $('#btitle').oninput=e=>{if(rnFrom===null)rnFrom=cur.title;cur.title=e.target.value;docTitle();persist();
   clearTimeout(rnT);const b=cur;rnT=setTimeout(()=>{const f=rnFrom;rnFrom=null;if(f!==b.title)relabel(b,f,b.title||'Untitled')},700)};
 let zs=0;
-function resetZoom(){if(!zs)return;zs=0;$('#bzoom').setAttribute('aria-pressed',false);const t=$('#tilt');t.style.transition='none';applyZoom();t.offsetWidth;t.style.transition=''}
-function applyZoom(){
-  const t=$('#tilt'),m=$('#bmain'),sp=$('#sp');
-  if(GLB.ok&&(GLB.zk||1)!==1){GLB.zk=1;glbSoon()}
-  if(!zs){t.style.transform='';t.style.translate=spDy?'0 '+(-spDy)+'px':'';return} // in the middle (see fitSp)
+function resetZoom(){if(!zs)return;zs=0;$('#bzoom').setAttribute('aria-pressed',false);const t=$('#tilt');t.style.transition='none';applyZoom(true);t.offsetWidth;t.style.transition=''}
+function applyZoom(snap){
+  const m=$('#bmain'),sp=$('#sp');
+  if(!zs){Object.assign(CAM,{rx:TILT,k:1,ox:0,dy:-spDy});camCss(snap);return} // in the middle (see fitSp)
   const pw=sp.offsetWidth/2,ph=sp.offsetHeight,W=m.clientWidth-12,H=m.clientHeight-12,eb=thick().pt*.4;let k=1,hi=3; // as big as fits, tilt included
-  for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
-  const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6);
-  t.style.transform='rotateX(6deg) scale('+k+') translateX('+(-off)+'px)';if(GLB.ok){GLB.zk=k;glbSoon()} // zoomed in: the body drawn again, sharpert.style.translate='0 '+(-Math.round((q.b-q.t)/2))+'px';
+  const D=parseFloat(m.style.perspective)||PERSP;
+  if(B3.ok){ // the 3D notebook: what really shows – the page (or the closed cover) with its edges, in the middle
+    const off=cs<0?0:(zs===1?-pw/2:pw/2),sides=cs<0?[1]:[zs===1?-1:1],box=z=>b3Box(2*pw,ph,cur.pages.length,D,[6,0,z,-off+(cs<0?-pw/2:0),0],sides);
+    for(let i=0;i<18;i++){const z=(k+hi)/2,q=box(z);if(q.b-q.t<=H&&q.r-q.l<=W)k=z;else hi=z}
+    const q=box(k);Object.assign(CAM,{rx:6,k,ox:-off,dy:-Math.round((q.t+q.b)/2)});camCss(snap);return;
+  }
+  for(let i=0;i<18;i++){const z=(k+hi)/2,q=tiltBox(ph*z,eb*z,6,D);if(q.b+q.t<=H&&pw*z*q.k<=W)k=z;else hi=z}
+  const off=cs<0?0:(zs===1?-pw/2:pw/2),q=tiltBox(ph*k,eb*k,6,D);
+  Object.assign(CAM,{rx:6,k,ox:-off,dy:-Math.round((q.b-q.t)/2)});camCss(snap); // zoomed in: the 3D notebook draws its pages sharper too (B3.tw)
 }
 $('#bzoom').onclick=()=>{use('zoom');zs=cs<0?(zs?0:2):(zs+1)%3;$('#bzoom').setAttribute('aria-pressed',zs>0);applyZoom()};
 $('#bprev').onclick=()=>flip(cs-1);
@@ -2037,6 +2493,7 @@ $('#sp').addEventListener('pointermove',e=>{
     if(zs){dr=null;flip(ts);return}
     flipping=true;prep(ts);dr.on=true;{const r=$('#sp').getBoundingClientRect();dr.spine=r.left+r.width/2;dr.x0=e.clientX;dr.d0=Math.max(40,Math.abs(dr.x0-dr.spine))}
   }
+  if(fs)fs.hand=true; // pulled by the corner: its free edge leads
   const c=dr.right?(e.clientX-dr.spine)/dr.d0:(dr.spine-e.clientX)/dr.d0;
   const a=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI,now=performance.now();
   if(now>dr.pt)dr.v=.6*dr.v+.4*(a-dr.pa)/(now-dr.pt);
@@ -2057,7 +2514,7 @@ function release(cancel){
     if(i>=cur.pages.length&&i>=LIM().pg){const b=cur;pageWall(b,1,i+1,pgLook(b,b.pages.length,'same')).then(v=>{if(v==='pro'&&cur===b&&!$('#bv').classList.contains('hidden'))addAt()});return} // the free plan's pages are all used: Pro first
     addAt();return;
   }
-  const go=cancel?false:(d.a>90?d.v>-.15:d.v>.15);
+  if(fs)fs.hand=false;const go=cancel?false:(d.a>90?d.v>-.15:d.v>.15);
   tween(d.a,go?180:0,Math.max(120,(go?180-d.a:d.a)/180*750),()=>endFlip(go));
 }
 $('#sp').addEventListener('pointerup',()=>release(false));
@@ -2239,6 +2696,7 @@ function showStore(on){if(on)use('store');
   $('#cats').classList.toggle('hidden',on);$('#storehd').classList.toggle('hidden',!on);
   $('#grid').classList.toggle('hidden',on);$('#lib').classList.toggle('hidden',on);$('#tpl').classList.toggle('hidden',!on);
   if(on){renderTpl();loadShop(true);$('#tagrow').classList.add('hidden');$('#trashb').classList.add('hidden')}else renderShelf();
+  rcShelf();
 }
 $('#storeb').onclick=()=>{showStore(true);$('#shelf').scrollTop=0};
 $('#stkb').onclick=()=>stkOpen();
@@ -2252,7 +2710,10 @@ function pushHist(){histAdd();ctx.globalCompositeOperation='source-over';ctx.glo
 let photoCover=false;
 const coverPhotoPro=()=>{if(plan==='pro')return true;upsell('A photo on the cover is part of Pro. You can still draw on the cover and add a label, stickers and notes.');return false};
 $('#photo').onclick=()=>{closeSheet();if(pi<0&&!coverPhotoPro())return;photoCover=pi<0;$('#file').click()};
-$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>photoCover&&pi<0?setCoverPhoto(im):placePhoto(im);im.src=r.result};r.readAsDataURL(f)};
+$('#file').onchange=async e=>{const fs=[...e.target.files].slice(0,12);e.target.value='';if(!fs.length)return; // one photo or several at once (up to 12)
+  const ims=(await Promise.all(fs.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)})))).filter(Boolean);
+  if(!ims.length){toast('That file isn’t a photo Foliet can open.');return}
+  if(photoCover&&pi<0)setCoverPhoto(ims[0]);else placePhotos(ims)};
 function coverFill(im){ // the photo cropped to fill the cover
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
   x.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/webp',.8);
@@ -2300,7 +2761,7 @@ function mkObj(o){
 function renderObjs(){
   const ol=$('#ol');ol.innerHTML='';selO=null;
   objList().forEach(o=>ol.append(mkObj(o)));
-  syncBar();
+  syncBar();slotBtns();
 }
 function elOf(o){return [...$('#ol').children].find(c=>c._o===o)}
 function selectObj(d){
@@ -2354,7 +2815,7 @@ function setView(v){
   closeSheet();closeTS();syncText();syncBar();
 }
 function addObj(o,stay){
-  commitText();objList().push(o);renderObjs();if(!stay)setView(true);
+  commitText();objList().push(o);rcMark(false);renderObjs();if(!stay)setView(true);
   const d=elOf(o);selectObj(d);savePage();return d;
 }
 function shrink(im,max){ // a photo for a page: at most `max` px, WebP 80 % (looks the same, ~25 % smaller than 1400 px at 85 %)
@@ -2362,11 +2823,39 @@ function shrink(im,max){ // a photo for a page: at most `max` px, WebP 80 % (loo
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/webp',.8);
 }
-function placePhoto(im,fr){use(!fr?'photo':fr<.29?'emoji':'sticker');
+function placePhoto(im,fr,n){use(!fr?'photo':fr<.29?'emoji':'sticker');
   const q=im.naturalHeight/im.naturalWidth,full=!fr;
-  let w=W*(fr||.6),h=w*q,x=(W-w)/2,y=H*.3;
+  let w=W*(fr||.6),h=w*q,x=(W-w)/2+(n||0)*36,y=H*.3+(n||0)*36; // n: the n-th of several photos, a little apart
   if(pi<0&&full){const qq=1/q;w=Math.max(W,H*qq);h=w/qq;x=(W-w)/2;y=(H-h)/2}
   addObj({k:'img',src:full?shrink(im,1280):im.src,x,y,w,h,r:0});
+}
+/* Photo frames in the editor (Update 43): on a page of a photo template, + → Photo (one or several at once) fills the empty
+   frames in order – each photo cropped to its frame, put exactly in it (o.slot = the frame) –, the rest go freely on the page;
+   a “+ Photo” on every empty frame (#slots, slotBtns()) picks photos starting with that frame. */
+const pgSlots=()=>{if(!cur||pi<0)return [];const st=cur.ps&&cur.ps[pi];return isTplPg(st)?tplSlots(st.t,st.k,cur.o):[]};
+const slotFree=S=>{const used=new Set(objList().filter(o=>o&&o.k==='img'&&o.slot!=null).map(o=>o.slot));return S.map((s,j)=>j).filter(j=>!used.has(j))};
+function slotCrop(im,s){ // the photo cropped to the frame's shape (it fills the frame), at most 1280 px, WebP 80 %
+  const ar=s.w/s.h,iw=im.naturalWidth,ih=im.naturalHeight;let sw=iw,sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar}
+  const k=Math.min(1,1280/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  c.getContext('2d').drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/webp',.8);
+}
+let slotAt=null; // the frame whose “+ Photo” was tapped
+async function placePhotos(ims){
+  const S=pgSlots(),free=slotFree(S);let order=free;if(slotAt!=null&&free.includes(slotAt))order=[slotAt,...free.filter(j=>j>slotAt),...free.filter(j=>j<slotAt)];slotAt=null;
+  const rest=[];let last=null,nf=0;
+  for(const im of ims){const j=order.shift();if(j==null){rest.push(im);continue}const s=S[j];use('photo');
+    const o={k:'img',src:slotCrop(im,s),x:s.x,y:s.y,w:s.w,h:s.h,r:s.r||0,slot:j};if(!nf)commitText();objList().push(o);last=o;nf++}
+  if(nf){rcMark(false);renderObjs();setView(true);const d=last&&elOf(last);if(d)selectObj(d);await savePage()}
+  rest.forEach((im,k)=>placePhoto(im,null,k));
+  if(nf&&rest.length)toast((nf===1?'1 photo went into its frame':nf+' photos went into the frames')+(rest.length===1?' – 1 more is on the page.':' – '+rest.length+' more are on the page.'));
+  else if(nf>1)toast(nf+' photos went into the frames.');
+}
+function slotBtns(){ // a “+ Photo” on every empty frame of the open page
+  let box=$('#slots');if(!box){box=el('div','');box.id='slots';$('#paper').append(box)}box.innerHTML='';
+  if(!cur||pi<0||cur._view)return;const S=pgSlots();if(!S.length)return;
+  for(const j of slotFree(S)){const s=S[j],b=el('button','slotadd');b.type='button';b.setAttribute('aria-label','Add a photo to this frame');b.title='Add a photo to this frame';
+    b.style.left=(s.x+s.w/2)/W*100+'%';b.style.top=(s.y+s.h/2)/H*100+'%';b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Photo</span>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();slotAt=j;photoCover=false;closeSheet();$('#file').click()};box.append(b)}
 }
 function newText(e){use('text');
   const r=$('#paper').getBoundingClientRect(),u=r.width/W,f=size*4+30,w=W*.5,h=f*1.3+w*.12;
@@ -2791,6 +3280,7 @@ function selectTool(t){
     if(k){d.querySelector('svg').replaceWith(k.cloneNode(true))}
   }
   document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));
+  dockShow($('#tools button[aria-pressed="true"]'));
   color=t==='hl'?cmem.h:cmem.i;buildCols();
   $('#ed').classList.toggle('ts',t==='sel');
   if(!$('#tsheet').classList.contains('hidden'))fillTs();
@@ -2961,7 +3451,7 @@ function fillRef(){ // what you see on the page, for finding the edges: the page
   [...lys,cv].forEach(e=>{try{x.drawImage(e,0,0,W,H)}catch(e2){}});
   const d=x.getImageData(0,0,W,H);c.width=c.height=0;return d;
 }
-function floodFill(px,py){use('d_fill');
+function floodFill(px,py){use('d_fill');rcMark(false);
   const sx=clampN(Math.round(px),0,W-1),sy=clampN(Math.round(py),0,H-1);
   const img=fillRef(),d=img.data,i0=(sy*W+sx)*4,r0=d[i0],g0=d[i0+1],b0=d[i0+2],a0=d[i0+3];
   const mask=new Uint8Array(W*H);
@@ -3116,7 +3606,7 @@ function end(e){
   const n=pts.length;
   if(!asst&&tool!=='hl'&&tool!=='shape'&&n>=2&&optOf(tool).tip!=='chisel'){const g=sl?slx:ctx;style(g);g.globalAlpha=sl?1:al();g.lineWidth=wd(pts[n-1].p);const a=mid(pts[n-2],pts[n-1]);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(pts[n-1].x,pts[n-1].y);g.stroke();g.globalAlpha=1}
   if(!asst)slFlush();
-  tlPts(pts);use('d_'+tool);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
+  tlPts(pts);use('d_'+tool);rcMark(true);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';snap=null;sl=null;asst=null;savePage();
 }
 cv.addEventListener('pointerup',end);
 cv.addEventListener('pointercancel',end);
@@ -3303,10 +3793,19 @@ function fillTs(){
   $('#opv').textContent=$('#op').value+'%';$('#szv').textContent=size;
   syncText();previewStroke();
 }
+const SIDE=matchMedia('(orientation:landscape) and (min-height:501px)'); // a computer or a tablet held sideways: the tools on the left side (Update 41)
+const LAND=matchMedia('(orientation:landscape)'); // any screen wider than tall: the tools stand on the left (a phone sideways too – Update 45)
+addEventListener('resize',()=>{if(!$('#tsheet').classList.contains('hidden'))placeTS()});
 function placeTS(){ // over the button it opens from, kept inside the screen
   const t=$('#tsheet'),a=TS.a;if(!a||t.classList.contains('hidden'))return;
   const bar=t.parentElement.getBoundingClientRect(),r=a.getBoundingClientRect(),w=t.offsetWidth;
-  if(getComputedStyle(t).position==='fixed'){t.style.left=Math.round(Math.max(8,bar.left-w-8))+'px';return} // phone sideways: left of the tools' column
+  if(SIDE.matches){ // the tools on the left side: the menu to their right, level with its tool, inside the screen
+    const d=$('#dock').getBoundingClientRect(),h=t.offsetHeight,y0=$('#ed>.bar').getBoundingClientRect().bottom+6;
+    t.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,d.right+14)))+'px';t.style.top=Math.round(Math.max(y0,Math.min(innerHeight-h-10,r.top+r.height/2-h/2)))+'px';return}
+  t.style.top='';
+  if(getComputedStyle(t).position==='fixed'){ // phone sideways: right of the tools' column (on the left), level with its tool
+    const h=t.offsetHeight,y0=$('#ed>.bar').getBoundingClientRect().bottom+4;
+    t.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,bar.right+8)))+'px';t.style.top=Math.round(Math.max(y0,Math.min(innerHeight-h-8,r.top+r.height/2-h/2)))+'px';return}
   const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
   t.style.left=Math.round(x-bar.left)+'px';
 }
@@ -3320,7 +3819,7 @@ function closeTS(){$('#tsheet').classList.add('hidden');TS.m=''}
 function dockHide(on,quick){
   const ed=$('#ed'),row=$('#dockrow'),g=$('#dgrab');on=!!on;
   if(ed.classList.contains('dh')!==on){
-    const anim=!quick&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
+    const anim=!quick&&!LAND.matches&&!ed.classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion:reduce)').matches,h0=row.offsetHeight;
     ed.classList.toggle('dh',on);
     if(anim){const h1=row.offsetHeight;clearTimeout(row._t);row.style.transition='none';row.style.height=h0+'px';row.offsetHeight;row.style.transition='height .26s ease';row.style.height=h1+'px';
       row._t=setTimeout(()=>{row.style.height='';row.style.transition=''},300)}
@@ -3411,11 +3910,20 @@ function pane(p){
     box.append(g);
   }
 }
-(()=>{const g=$('#dgrab');let y0=null,mv=false; // tap = put away / bring back; pull down = away, pull up = back
-  g.addEventListener('pointerdown',e=>{y0=e.clientY;mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
-  g.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>6)mv=true});
-  g.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;if(mv&&Math.abs(dy)>12){g._drag=1;dockHide(dy>0)}});
-  g.addEventListener('pointercancel',()=>{y0=null});
+// the tools in one line on the side: when they don't all fit they scroll, and the edge fades where there are more (Update 45);
+// --colr = where the tools' column ends, for the menus that open to its right (a phone held sideways)
+function dockShow(b){const d=$('#dock');if(!b||!d||d.scrollHeight<=d.clientHeight+2)return; // the chosen tool, scrolled into sight in the line of tools
+  const r=b.getBoundingClientRect(),q=d.getBoundingClientRect();if(r.top<q.top+8)d.scrollTop-=q.top+8-r.top;else if(r.bottom>q.bottom-8)d.scrollTop+=r.bottom-q.bottom+8}
+function dockFade(){const d=$('#dock');if(!d)return;const over=d.scrollHeight>d.clientHeight+2;
+  d.classList.toggle('fu',over&&d.scrollTop>2);d.classList.toggle('fd',over&&d.scrollTop+d.clientHeight<d.scrollHeight-2)}
+(()=>{const d=$('#dock'),col=$('#ed>.bar.bot.ed'),ed=$('#ed');d.addEventListener('scroll',dockFade,{passive:true});
+  const fit=()=>{dockFade();if(col&&!ed.classList.contains('hidden'))ed.style.setProperty('--colr',Math.round(col.getBoundingClientRect().right)+'px')};
+  if('ResizeObserver' in window){const ro=new ResizeObserver(fit);ro.observe(d);if(col)ro.observe(col)}addEventListener('resize',fit);LAND.addEventListener&&LAND.addEventListener('change',fit)})();
+(()=>{const g=$('#dgrab');let p0=null,mv=false; // tap = put away / bring back; pull down (on the side: left) = away, up (right) = back
+  g.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY];mv=false;try{g.setPointerCapture(e.pointerId)}catch(x){}});
+  g.addEventListener('pointermove',e=>{if(p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>6)mv=true});
+  g.addEventListener('pointerup',e=>{if(!p0)return;const d=LAND.matches?p0[0]-e.clientX:e.clientY-p0[1];p0=null;if(mv&&Math.abs(d)>12){g._drag=1;dockHide(d>0)}});
+  g.addEventListener('pointercancel',()=>{p0=null});
   g.onclick=()=>{if(g._drag){g._drag=0;return}dockHide(!$('#ed').classList.contains('dh'))};
 })();
 $('#plus').onclick=()=>{$('#psheet').classList.add('hidden');const s=$('#sheet');if(s.classList.contains('hidden')){s.classList.remove('hidden');pane('emoji')}else closeSheet()};
@@ -3724,7 +4232,7 @@ async function setPS(patch){use('page_style');
   }
   if(kept)toast(all?'Pages from a PDF keep their PDF.':'This page comes from a PDF, so it keeps the PDF.');
   const bgS=b.bg[idx];$('#bgimg').classList.toggle('on',!!bgS);if(bgS)$('#bgimg').src=bgS;
-  applyPS();
+  applyPS();slotBtns();
   if(patch.c&&lumOf(patch.c)<.35&&color==='#1d1d1b'){color='#ffffff';cmem.i=color;buildCols()} // dark paper: white ink
   else if(patch.c&&lumOf(patch.c)>=.35&&color==='#ffffff'){color='#1d1d1b';cmem.i=color;buildCols()} // and back to black ink on light paper
   await savePage();
@@ -4351,6 +4859,18 @@ const medalURL=d=>MEDAL_URL[d]||(MEDAL_URL[d]=SU((t=>{const fs=t.length>4?13:t.l
     +"<text x='50' y='"+f1(65+fs*.36)+"' font-size='"+fs+"' text-anchor='middle' font-family='Georgia,serif' font-weight='700' fill='#6b4400'>"+t+"</text>"
     +"<text x='50' y='84' font-size='7' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='1' fill='#6b4400'>DAYS</text>"})(String(d))));
 const myMedals=()=>[...ACC.owned].filter(x=>/^med-\d+$/.test(x)).map(x=>+x.slice(4)).sort((a,b)=>a-b);
+// the recap's gift (“Your year in Foliet”, 15 December – 5 January): a sticker with the year – owned as yr-2026, yr-2027 …, a new colour each year
+const YR_PAL=[['#ff7eb3','#ff9a3d','#b8336a'],['#5c9dff','#8a66d6','#2b3f8f'],['#3ccf91','#1fa2c4','#136b6b'],['#ffb020','#ff5d6c','#a8321e'],['#a585ef','#ff7bd5','#5b2a86'],['#4fc3a1','#c4e538','#2e7d5b']],YR_URL={};
+const yearURL=y=>YR_URL[y]||(YR_URL[y]=SU((([a,b,d],t)=>{const T=(x,yy,f)=>"<text x='"+x+"' y='"+yy+"' font-size='29' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' textLength='64' lengthAdjust='spacingAndGlyphs' fill='"+f+"'>"+t+"</text>";
+  return "<defs><linearGradient id='yg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+a+"'/><stop offset='1' stop-color='"+b+"'/></linearGradient></defs>"
+    +"<g transform='rotate(-7 50 52)'><rect x='7' y='22' width='86' height='60' rx='17' fill='#fff' "+OL+"/><rect x='13' y='28' width='74' height='48' rx='12' fill='url(#yg)'/>"
+    +"<path d='M18 34Q40 29 70 31' fill='none' stroke='#fff' stroke-width='3' stroke-linecap='round' opacity='.35'/>"
+    +"<text x='50' y='41.5' font-size='7.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='2.2' fill='#fff' opacity='.95'>MY YEAR</text>"
+    +T(51.6,70.4,d)+T(50,68.8,'#fff')+"</g>"
+    +"<path d='M83 6l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z' fill='#ffd23f' stroke='#3b2f2f' stroke-width='2.4' stroke-linejoin='round'/>"
+    +"<path d='M15 80l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z' fill='#fff' stroke='#3b2f2f' stroke-width='1.8' stroke-linejoin='round'/>"
+    +"<circle cx='9' cy='16' r='3' fill='"+a+"' stroke='#3b2f2f' stroke-width='1.6'/><circle cx='90' cy='86' r='3.4' fill='"+b+"' stroke='#3b2f2f' stroke-width='1.6'/><rect x='70' y='88' width='6' height='6' rx='1.2' transform='rotate(25 73 91)' fill='#ffd23f' stroke='#3b2f2f' stroke-width='1.4'/>"})(YR_PAL[(((y-2026)%6)+6)%6],String(y))));
+const myYears=()=>[...ACC.owned].filter(x=>/^yr-\d{4}$/.test(x)).map(x=>+x.slice(3)).sort((a,b)=>a-b);
 const STPK=[
   ...[['stk-basics','Basics',[0,1,19,16,5,10,21]],['stk-marks','Notes & marks',[2,3,4,17,22,20,25]],['stk-tags','Tags & tape',[8,18,23,24,9,26,27]],['stk-days','Days out',[6,11,12,13,14,7,15]]]
     .map(([id,n,ix])=>({id,n,p:0,items:ix.map(i=>STK[i])})),
@@ -4430,6 +4950,7 @@ const STPK=[
       +"<text x='50' y='52' font-size='22' text-anchor='middle' font-family='Georgia,serif' font-weight='700' fill='#7a4d00'>1</text><text x='50' y='64' font-size='8' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='1' fill='#7a4d00'>YEAR</text>"
   ].map(SU)},
   {id:'stk-medals',n:'Streak medals',p:0,sk:MEDAL0,d:'A gold medal with your number at 1,500 days in a row, then every 500 days – for as long as you keep going.',get items(){const m=myMedals();return (m.length?m:[1500,2000,2500]).map(medalURL)}},
+  {id:'stk-years',n:'Your years',p:0,yr:1,d:'A sticker with the year – a gift from “Your year in Foliet”, a new one every December.',get items(){const y=myYears();return (y.length?y:[rcYear()||new Date().getFullYear()]).map(yearURL)}}, // never sold: only from the recap
   {id:'stk-animals',n:'Cute animals',p:ITEM_P,d:'A cat, a dog, a bunny, a bear, a fox, a penguin and a frog.',items:[
     "<path d='M22 40L18 12L40 28Q50 25 60 28L82 12L78 40Q88 54 80 68Q70 88 50 88Q30 88 20 68Q12 54 22 40Z' fill='#ffcf99' "+OL+"/><path d='M24 22L26 34L35 29Z' fill='#ff9fb2'/><path d='M76 22L74 34L65 29Z' fill='#ff9fb2'/>"+EYES(37,63,56)+BLUSH(27,73,66)+"<path d='M47 63H53L50 66Z' fill='#ff7a8a'/>"+SMILE(67)+"<path d='M6 58L22 61M6 66L22 65M94 58L78 61M94 66L78 65' stroke='#3b2f2f' stroke-width='2' stroke-linecap='round'/>",
     "<ellipse cx='20' cy='46' rx='11' ry='22' transform='rotate(18 20 46)' fill='#8b5a3c' "+OL+"/><ellipse cx='80' cy='46' rx='11' ry='22' transform='rotate(-18 80 46)' fill='#8b5a3c' "+OL+"/><circle cx='50' cy='56' r='32' fill='#e8b98a' "+OL+"/><ellipse cx='50' cy='70' rx='16' ry='12' fill='#fff3e3'/>"+EYES(38,62,52)+BLUSH(27,73,64)+"<ellipse cx='50' cy='64' rx='6' ry='4' fill='#3b2f2f'/><path d='M46 74Q50 80 54 74' fill='#ff7a8a' stroke='#3b2f2f' stroke-width='2'/>",
@@ -4519,7 +5040,7 @@ function applySet(){
   r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
-  try{if(GLB.ok&&cur)glbSoon()}catch(e){} // the book's shadow follows the theme
+  try{if(B3.ok&&cur)b3Soon()}catch(e){} // the notebook's shadow follows the theme
 }
 applySet();
 /* ---------- Account + cloud sync (Firebase) ----------
@@ -4691,7 +5212,7 @@ function setPro(){
   if(ACC.user&&ACC.proSrv&&(ACC.tokOk||ACC.pro)){const end=ACC.docPro?proUntil(ACC.proDoc):null;lsSet('sb-pro:'+ACC.user.uid,JSON.stringify(ACC.pro?{p:1,u:ACC.claimPro||!end?0:+end}:{p:0}))}
   plan=ACC.pro?'pro':demoPlan;setPlanBtn();offerDone();
   try{if(LIBST.ready)renderCats()}catch(e){} // the "+" for categories shows or hides its Pro badge
-  if(ACC.pro&&!was)syncStart();
+  if(ACC.pro&&!was){syncStart();setTimeout(()=>{if(ACC.pro&&(rcYear()||rcMonthNow()))rcPull(false).then(ok=>{if(ok)rcShelf()})},3000)} // the recap: your other devices' time
   if(LIBST.ready)shareListenAll();
   if(ACC.user&&ACC.proSrv&&ACC.tokOk)dirTouch();
   if(!ACC.pro&&was)syncStop();
@@ -5521,6 +6042,449 @@ function askSetup(u,done){ // done: called when it closes
 }
 function setFont(v){SET.font=v==='hand'?'hand':'default';saveSet();applySet();if(typeof syncSet==='function')syncSet()}
 
+/* ----- Your year in Foliet – the recap (Update 42, asked by the owner: “a recap of the year that's ending, after 15 December:
+   how many new notebooks, how much time in your notebooks each month, and anything else that helps”; Update 43: more
+   interactive – every new notebook and your top notebooks, tap them –, until 5 January, a monthly recap, “vs last year”
+   and a collage of the pages you drew) -----
+   Made on the device, never sent anywhere:
+   - from your notebooks: the ones started in the period (a notebook's id is the moment it was made), their pages, photos, notes, words;
+   - from small counters this device keeps for it – sb-rc:<uid> = {v:2, s: when they began, m: {'YYYY-MM': {t, e: minutes with a
+     notebook open / in the editor, h: by hour, w: by weekday, d: {day: minutes}, a: {day: 1} – the days the app was open (day
+     numbers, dayNo()), b: {notebook: {t: minutes, s: strokes, p: {page: 1} worked on}}, f: features used (from use()),
+     c: {colour: strokes}}}}, the last 24 months (this year and the one before, for “vs last year”) – counted whether or not usage
+     statistics are on, because they stay on the device (wipeLocal() removes them, Download my data includes them);
+   - from the timelapse history, for the time before the counters began (each recorded change has its time – rcBack());
+   - from your streak (the days you opened Foliet).
+   The year's recap: from 15 December to 5 January (rcYear()) – once on its own on the shelf (rcAuto()), then from the menu
+   (☰ → Your 2026 in Foliet) and the strip above the shelf. Last month's recap: on the 1st–7th of a month (rcMonthNow(); not
+   December's – the year's covers it), from the strip and the menu. Story slides (openRecap()); the last one a picture to keep.
+   Update 44: the year's recap ends with a gift – a sticker with the year (yr-2026 → + → Stickers → Your years, rcGift());
+   with Pro, each device's months also go to the cloud (users/{uid}/rc/…, rcPush()) and the recap adds up the others' (rcPull()). */
+const RC={uid:'',d:null,t:0,x:{},xu:'',xa:0,pa:0},RC_VIEW=/[?&]view=/.test(location.search); // a live link's viewer: no account, nothing kept
+const rcMk=()=>({t:0,e:0,h:Array(24).fill(0),w:Array(7).fill(0),d:{},a:{},b:{},f:{},c:{}});
+const rcR=x=>Math.round(x*10)/10,rcYM=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+function rcUid(){const u=ACC.libUid||'';if(u!==RC.uid){rcSave(true);RC.uid=u;RC.d=null;RC.x={};RC.xu='';RC.xa=0;RC.pa=0}return RC_VIEW?'':u}
+function rcLoad(){if(RC.d)return RC.d;let d=null;try{d=JSON.parse(lsGet('sb-rc:'+RC.uid)||'null')}catch(e){}
+  if(!d||typeof d!=='object'||!d.m||typeof d.m!=='object'||Array.isArray(d.m))d={v:2,s:Date.now(),m:{}};if(!(d.s>0))d.s=Date.now();
+  const t=new Date(),old=rcYM(t.getFullYear()-2,t.getMonth());for(const k of Object.keys(d.m))if(k<=old)delete d.m[k]; // 24 months
+  RC.d=d;return d}
+function rcMo(y,m,make){const d=rcLoad(),k=rcYM(y,m);let B=d.m[k];if(!B){if(!make)return rcMk();B=d.m[k]=rcMk()}return rcFix(B)}
+function rcFix(B){ // a month's counters, made whole (also the ones that come from your other devices)
+  if(!(B.t>=0))B.t=0;if(!(B.e>=0))B.e=0;for(const [q,n] of [['h',24],['w',7]])if(!Array.isArray(B[q])||B[q].length!==n)B[q]=Array(n).fill(0);
+  for(const q of ['d','a','b','f','c'])if(!B[q]||typeof B[q]!=='object'||Array.isArray(B[q]))B[q]={};return B}
+const rcB=()=>{const t=new Date();return rcMo(t.getFullYear(),t.getMonth(),true)};
+function rcSave(now){clearTimeout(RC.t);const f=()=>{if(RC.uid&&RC.d)lsSet('sb-rc:'+RC.uid,JSON.stringify(RC.d))};if(now)f();else RC.t=setTimeout(f,2000)}
+function rcUse(k,n){if(!rcUid())return;const f=rcB().f;f[k]=(f[k]||0)+n;rcSave()}
+const rcBk=(B,id)=>{const k=String(id),K=B.b[k]||(B.b[k]={t:0,s:0,p:{}});if(!K.p||typeof K.p!=='object')K.p={};return K};
+function rcMark(stroke){ // a page was worked on (a stroke: with its colour)
+  if(!rcUid()||!cur||cur._view||pi<0)return;const B=rcB(),K=rcBk(B,cur.id);K.p[pi]=1;
+  if(stroke){K.s=(K.s||0)+1;const c=String(color||'').toLowerCase();if(tool!=='eraser'&&/^#[0-9a-f]{6}$/.test(c))B.c[c]=(B.c[c]||0)+1}
+  rcSave();
+}
+function rcTick(){ // every 30 s (with statsTick): the app on screen today; a notebook open and touched in the last 90 s → its time
+  if(!rcUid()||document.visibilityState!=='visible')return;
+  const t=new Date(),B=rcB(),day=dayNo(+t);B.a[day]=1;
+  const ed=!$('#ed').classList.contains('hidden'),bv=!$('#bv').classList.contains('hidden');
+  if(Date.now()-STATS.act>9e4||!cur||!(ed||bv)||cur._view){rcSave();return}
+  const h=t.getHours(),w=t.getDay();
+  B.t=rcR(B.t+.5);if(ed)B.e=rcR(B.e+.5);B.h[h]=rcR(B.h[h]+.5);B.w[w]=rcR(B.w[w]+.5);B.d[day]=rcR((B.d[day]||0)+.5);
+  const K=rcBk(B,cur.id);K.t=rcR((K.t||0)+.5);rcSave();
+}
+setInterval(()=>{rcTick();if(ACC.pro&&Date.now()-RC.pa>15*6e4)rcPush()},3e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){rcSave(true);if(ACC.pro&&Date.now()-RC.pa>6e4)rcPush()}});
+/* Pro: the time from all your devices. Each device keeps its months in your cloud copy too – users/{uid}/rc/{YYYY-MM}_{device}
+   (rcPush(): only the months that changed, at most every 15 min and when you leave) – and the recap adds up the others' (RC.x,
+   from rcPull(); kept on the device in IDB rcx:<uid>, for offline). Free: the counters stay on the device. */
+const rcDev=()=>{let d=lsGet('sb-dev');if(!/^[a-z0-9]{10}$/.test(d)){const A='abcdefghijklmnopqrstuvwxyz0123456789';d=[...crypto.getRandomValues(new Uint8Array(10))].map(v=>A[v%36]).join('');lsSet('sb-dev',d)}return d};
+function rcPush(){ // this device's months → the cloud (only with Pro – the rules check it); one at a time, again if asked meanwhile
+  if(RC.run){RC.again=true;return RC.run}
+  RC.run=(async()=>{try{do{RC.again=false;await rcPush1()}while(RC.again)}finally{RC.run=null}})();return RC.run;
+}
+async function rcPush1(){
+  const F=ACC.F,u=ACC.user,uid=rcUid();if(!F||!u||u.uid!==uid||!ACC.pro||RC.no===uid)return;
+  rcSave(true);const d=rcLoad(),dev=rcDev(),key='sb-rcp:'+uid;let P=null;try{P=JSON.parse(lsGet(key)||'null')}catch(e){}
+  if(!P||P.dev!==dev||!P.h||typeof P.h!=='object')P={dev,h:{}};
+  const todo=Object.keys(d.m).sort().filter(k=>P.h[k]!==cyrb(JSON.stringify(d.m[k])));RC.pa=Date.now();if(!todo.length)return;
+  try{for(const k of todo){const B=JSON.parse(JSON.stringify(rcFix(d.m[k]))),h=cyrb(JSON.stringify(d.m[k]));
+      await F.setDoc(F.doc(ACC.db,'users',uid,'rc',k+'_'+dev),{ym:k,dev,k:devKind(),s:d.s,m:B,v:2,at:F.serverTimestamp()});
+      if(RC.uid!==uid)break;P.h[k]=h;lsSet(key,JSON.stringify(P))}}
+  catch(e){if(e&&e.code==='permission-denied')RC.no=uid;else console.warn('recap push',e)}
+}
+async function rcXLoad(){const uid=rcUid();if(!uid||RC.xu===uid)return;RC.xu=uid;RC.x={};RC.xa=0;
+  try{const v=await idbGet('rcx:'+uid);if(v&&v.x&&typeof v.x==='object'&&RC.xu===uid){RC.x=v.x;RC.xa=+v.at||0}}catch(e){}}
+async function rcPull(force){ // your other devices' months (what's there stays readable after Pro ends); older than 24 months → deleted
+  const F=ACC.F,u=ACC.user,uid=rcUid();if(!F||!u||u.uid!==uid)return false;await rcXLoad();if(!force&&Date.now()-RC.xa<6*36e5)return false;
+  try{const q=await F.getDocs(F.collection(ACC.db,'users',uid,'rc')),me=rcDev(),x={},t=new Date(),old=rcYM(t.getFullYear()-2,t.getMonth());
+    if(q.metadata&&q.metadata.fromCache)return false; // offline: keep what was kept
+    for(const z of q.docs){const v=z.data()||{},[ym,dev]=z.id.split('_');if(!ym||!dev)continue;
+      if(ym<=old){F.deleteDoc(z.ref).catch(()=>{});continue}
+      if(dev===me||!v.m||typeof v.m!=='object')continue;
+      const X=x[dev]||(x[dev]={k:['phone','tablet','computer'].includes(v.k)?v.k:'computer',s:0,m:{}});X.m[ym]=v.m;if(+v.s>0)X.s=+v.s}
+    if(RC.uid!==uid)return false;RC.x=x;RC.xu=uid;RC.xa=Date.now();idbSet('rcx:'+uid,{at:RC.xa,x}).catch(()=>{});return true}
+  catch(e){console.warn('recap pull',e);return false}
+}
+// the recap's gift: the year's sticker → owned/{uid} (the rules allow only this season's year); offline, it waits (sb-rcgift:<uid>)
+async function rcGift(y){
+  const F=ACC.F,u=ACC.user,id='yr-'+y;if(ACC.owned.has(id))return '';if(!F||!u||!navigator.onLine){if(u)lsSet('sb-rcgift:'+u.uid,String(y));return 'net'}
+  try{await F.runTransaction(ACC.db,async tx=>{const r=F.doc(ACC.db,'owned',u.uid),z=await tx.get(r),t=z.exists()?(z.data().t||[]):[];if(!t.includes(id))tx.set(r,{t:[...t,id],last:'recap'})});
+    ACC.owned.add(id);setOwned([...ACC.owned]);lsSet('sb-rcgift:'+u.uid,'');use('recap_gift');return ''}
+  catch(e){if(e&&e.code==='permission-denied'){lsSet('sb-rcgift:'+u.uid,'');return 'season'}lsSet('sb-rcgift:'+u.uid,String(y));return 'net'}
+}
+function rcGiftLater(){const u=ACC.user;if(!u||!ACC.F)return;const y=+lsGet('sb-rcgift:'+u.uid);if(!y)return;
+  if(rcYear()!==y||ACC.owned.has('yr-'+y)){lsSet('sb-rcgift:'+u.uid,'');return}
+  rcGift(y).then(r=>{if(!r)toast('🎁 Your '+y+' sticker is in your stickers: + → Stickers.')})}
+addEventListener('online',()=>setTimeout(rcGiftLater,1500));
+// the seasons: the year's recap from 15 December to 5 January (in January it looks back at the year before); last month's on the 1st–7th
+function rcYear(t=new Date()){const m=t.getMonth(),d=t.getDate();return m===11&&d>=15?t.getFullYear():m===0&&d<=5?t.getFullYear()-1:0}
+function rcMonthNow(t=new Date()){if(t.getDate()>7||t.getMonth()===0)return null;return {y:t.getFullYear(),m:t.getMonth()-1}}
+const rcP=p=>typeof p==='number'?{y:p}:p&&typeof p==='object'&&p.y?{y:p.y,m:p.m==null?undefined:p.m}:{y:new Date().getFullYear()};
+const rcKey=p=>p.m==null?String(p.y):rcYM(p.y,p.m),rcName=p=>p.m==null?String(p.y):RC_MON[p.m];
+const rcPrev=p=>p.m==null?{y:p.y-1}:p.m?{y:p.y,m:p.m-1}:{y:p.y-1,m:11};
+function rcSpan(p){const t0=p.m==null?+new Date(p.y,0,1):+new Date(p.y,p.m,1),t1=p.m==null?+new Date(p.y+1,0,1):+new Date(p.y,p.m+1,1);
+  return {t0,t1,D0:dayNo(t0),D1:dayNo(t1),ms:p.m==null?[...Array(12)].map((_,i)=>[p.y,i]):[[p.y,p.m]]}}
+function rcSum(p){ // the counters of a period, added up – this device's and (Pro) your other devices' (S.mt: minutes month by month; S.dv: by kind of device)
+  const S=rcMk();S.mt=[];S.dv={};const me=devKind(),xs=Object.values(RC.x||{}),src=new Set();
+  for(const [y,m] of rcSpan(p).ms){const k=rcYM(y,m);let mt=0;
+    for(const [B0,kind,who] of [[rcMo(y,m,false),me,-1],...xs.map((X,i)=>[X&&X.m&&X.m[k],X&&X.k||'computer',i])]){if(!B0||typeof B0!=='object')continue;const B=rcFix(B0);
+    mt+=+B.t||0;if(+B.t>0){S.dv[kind]=(S.dv[kind]||0)+(+B.t);src.add(who)}S.t+=+B.t||0;S.e+=+B.e||0;B.h.forEach((v,i)=>S.h[i]+=+v||0);B.w.forEach((v,i)=>S.w[i]+=+v||0);
+    for(const k in B.d)S.d[k]=(S.d[k]||0)+(+B.d[k]||0);for(const k in B.a)S.a[k]=1;
+    for(const k in B.b){const q=B.b[k]||{},s=S.b[k]||(S.b[k]={t:0,s:0,p:{}});s.t+=+q.t||0;s.s+=+q.s||0;Object.assign(s.p,q.p&&typeof q.p==='object'?q.p:{})}
+    for(const k in B.f)S.f[k]=(S.f[k]||0)+(+B.f[k]||0);for(const k in B.c)S.c[k]=(S.c[k]||0)+(+B.c[k]||0)}
+    S.mt.push(mt)}
+  S.nd=src.size;return S;
+}
+const rcBorn=b=>{const t=Number(b&&b.id);return isFinite(t)&&t>1e12?t:0};
+async function rcBack(t0,until){ // before the counters began: the timelapse history – each recorded change has its time
+  const o={m:Array(12).fill(0),h:Array(24).fill(0),w:Array(7).fill(0),d:{},b:{},ch:0,n:0};if(until<=t0)return o;
+  const ev=[];
+  for(const b of data.slice()){let L=[];try{L=await tlIdx(b.id)}catch(e){}
+    for(const e of L||[]){if(!e||!e.id||!e.n||(e.u&&e.u<t0))continue;let fr=[];try{fr=await tlFrames(e)}catch(x){}
+      for(const f of fr)if(f&&typeof f.t==='number'&&f.t>=t0&&f.t<until){ev.push([f.t,String(b.id)]);o.ch+=f.c>0?f.c:1}}}
+  ev.sort((a,b)=>a[0]-b[0]);o.n=ev.length;
+  for(let i=0;i<ev.length;i++){const [t,id]=ev[i],g=i?t-ev[i-1][0]:Infinity,mn=(g<=3e5?g:3e4)/6e4,d=new Date(t),k=dayNo(t); // a gap over 5 min starts a new sitting
+    o.m[d.getMonth()]+=mn;o.h[d.getHours()]+=mn;o.w[d.getDay()]+=mn;o.d[k]=(o.d[k]||0)+mn;o.b[id]=(o.b[id]||0)+mn}
+  return o;
+}
+const RC_TOOLS=[['pen','Pen'],['pencil','Pencil'],['brush','Brush'],['marker','Marker'],['hl','Highlighter'],['shape','Shapes']];
+const RC_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const RC_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const rcDate=n=>{const d=new Date(n*864e5);return d.getUTCDate()+' '+RC_MON[d.getUTCMonth()]}; // a day number → “14 November”
+const rcOwn=()=>data.filter(b=>!b.welcome&&!isMem(b)&&!b._guest&&!b._imp);
+const rcLines=f=>RC_TOOLS.reduce((a,[k])=>a+(+f['d_'+k]||0),0);
+function rcVs(p,d,own){ // the period before, for “▲ 40% vs 2025” – time, lines and days only if the counters covered all of it
+  const q=rcPrev(p),{t0,t1}=rcSpan(q),S=rcSum(q),ks=rcSpan(p).ms.map(([y,m])=>rcYM(y,m));let s0=d.s;
+  for(const X of Object.values(RC.x||{}))if(X&&X.m&&ks.some(k=>X.m[k]))s0=Math.max(s0,X.s>0?X.s:Infinity); // all of them must have counted the period before
+  const ok=s0<=t0+3*864e5,nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1});
+  return {name:rcName(q),books:nb.length,pages:nb.reduce((a,b)=>a+(b.pages||[]).length,0),min:ok?S.t:null,lines:ok?rcLines(S.f):null,days:ok?Object.keys(S.a).length:null};
+}
+function rcPick(S,nb,bt,max){ // the pages for the collage: the ones worked on in the period and the drawn pages of the new notebooks, a few from each notebook in turn
+  const has=(b,i)=>i>=0&&i<(b.pages||[]).length&&(b.pages[i]||(b.pv&&b.pv[i])||(b.objs&&b.objs[i]&&b.objs[i].length));
+  const ok=b=>b&&!b.welcome&&!b.lock&&!isMem(b)&&!b._guest,per=new Map();
+  for(const k in S.b){const b=data.find(x=>String(x.id)===k);if(!ok(b))continue;for(const i of Object.keys(S.b[k].p||{}).map(Number))if(has(b,i)){if(!per.has(b))per.set(b,new Set());per.get(b).add(i)}}
+  for(const b of nb){if(!ok(b))continue;for(let i=0;i<b.pages.length;i++)if(has(b,i)){if(!per.has(b))per.set(b,new Set());per.get(b).add(i)}}
+  const spread=a=>{const o=[],seen=new Set();for(let d=1;o.length<a.length;d*=2)for(let k=0;k<d;k++){const j=Math.floor((k+.5)*a.length/d);if(!seen.has(j)){seen.add(j);o.push(a[j])}}return o}; // first, middle, quarters… – the whole notebook, not just its first pages
+  const L=[...per.entries()].map(([b,s])=>[b,spread([...s].sort((a,c)=>a-c))]).sort((a,c)=>(bt[String(c[0].id)]||0)-(bt[String(a[0].id)]||0)||c[1].length-a[1].length);
+  const out=[];let n=0;L.forEach(x=>n+=x[1].length);
+  for(let r=0;out.length<max&&L.some(x=>x[1].length>r);r++)for(const [b,ps] of L){if(out.length>=max)break;if(ps.length>r)out.push({b,i:ps[r]})}
+  return {pages:out,n};
+}
+async function rcData(p){ // everything the recap shows, for a year {y} or a month {y, m}
+  p=rcP(p);rcUid();const d=rcLoad(),{t0,t1,D0,D1}=rcSpan(p),S=rcSum(p),mon=p.m!=null;
+  const R={p,y:p.y,m:p.m,mon,t0,t1,name:rcName(p)};
+  // notebooks started in the period, and what's in them
+  const own=rcOwn();R.shelf=own.length;
+  const nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1}).sort((a,b)=>rcBorn(a)-rcBorn(b));R.books=nb;
+  let pages=0,drawn=0,pdf=0,tpl=0,pics=0,notes=0,texts=0,words=0;
+  for(const b of nb){const P=(b.pages||[]).length;pages+=P;
+    for(let i=0;i<P;i++){const os=(b.objs&&b.objs[i])||[],st=b.ps&&b.ps[i],ly=b.lay&&b.lay[i];
+      if(st&&st.p==='tpl')tpl++;else if(b.bg&&b.bg[i])pdf++;
+      if(b.pages[i]||os.length||(ly&&Array.isArray(ly.L)&&ly.L.some(l=>l&&l.s)))drawn++;
+      for(const o of os){if(!o)continue;if(o.k==='img'&&!o.lb)pics++;else if(o.k==='note'){if(o.c==='transparent')texts++;else notes++;const w=String(o.t||'').trim();if(w)words+=w.split(/\s+/).length}}}}
+  const F0=S.f;pics=Math.max(pics,(+F0.photo||0)+(+F0.sticker||0)+(+F0.emoji||0));notes=Math.max(notes,+F0.note||0); // in your new notebooks, or what this device counted – the bigger
+  Object.assign(R,{pages,drawn,pdf,tpl,pics,notes,texts,words});
+  // time: the counters, and before they began the drawing history
+  R.since=d.s;R.part=d.s>t0+(mon?3:14)*864e5&&d.s<t1;
+  const bk=R.part?await rcBack(t0,Math.min(d.s,t1)):null;R.back=!!(bk&&bk.n);
+  R.series=mon?[...Array(D1-D0)].map((_,i)=>(+S.d[D0+i]||0)+(bk&&bk.d[D0+i]||0)):S.mt.map((v,i)=>v+(bk?bk.m[i]:0));
+  R.min=R.series.reduce((a,b)=>a+b,0);R.dv={...S.dv};R.nd=S.nd;const xb=R.min-S.t;if(xb>=1)R.dv[devKind()]=(R.dv[devKind()]||0)+xb;R.peak=R.min>0?R.series.indexOf(Math.max(...R.series)):-1;
+  R.h=S.h.map((v,i)=>v+(bk?bk.h[i]:0));R.w=S.w.map((v,i)=>v+(bk?bk.w[i]:0));R.ed=S.e;
+  const dm={};for(const k in S.d)dm[k]=(dm[k]||0)+(+S.d[k]||0);if(bk)for(const k in bk.d)dm[k]=(dm[k]||0)+bk.d[k];
+  const bt={};for(const k in S.b)bt[k]=(bt[k]||0)+(+S.b[k].t||0);if(bk)for(const k in bk.b)bt[k]=(bt[k]||0)+bk.b[k];R.bt=bt;
+  const dk=Object.keys(dm).filter(k=>dm[k]>0&&+k>=D0&&+k<D1);R.day=dk.length?dk.reduce((a,b)=>dm[b]>dm[a]?b:a):null;R.dayMin=R.day?dm[R.day]:0;
+  const hs=R.h.reduce((a,b)=>a+b,0);R.hrs=hs;
+  if(hs>=10){const seg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=R.h[i%24];return s};
+    const q=[['bird',seg(5,11)],['day',seg(11,17)],['eve',seg(17,22)],['owl',seg(22,29)]];R.rh=q.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+    R.wd=R.w.indexOf(Math.max(...R.w))}
+  // your top notebooks (by time; without time, the new one with most pages)
+  const top=[];for(const k of Object.keys(bt).filter(k=>bt[k]>=1).sort((a,b)=>bt[b]-bt[a])){const b=data.find(x=>String(x.id)===k&&!x._guest);
+    if(b)top.push({b,min:bt[k],s:(S.b[k]&&S.b[k].s)||0,pp:Object.keys((S.b[k]&&S.b[k].p)||{}).length});if(top.length>=5)break}
+  if(!top.length&&nb.length){const b=nb.reduce((a,c)=>c.pages.length>a.pages.length?c:a);if(b.pages.length>2)top.push({b,min:0,s:0,pp:0})}
+  R.top=top;R.fav=top[0]||null;
+  // lines, tools and colours
+  const tc=RC_TOOLS.map(([k,n])=>[k,n,+S.f['d_'+k]||0]).filter(t=>t[2]>0).sort((a,b)=>b[2]-a[2]),tracked=tc.reduce((a,t)=>a+t[2],0);
+  R.tools=tracked>=20?tc:[];R.lines=tracked+(bk?bk.ch:0);R.about=!!(bk&&bk.ch);
+  const cs=Object.entries(S.c).filter(([c,n])=>/^#[0-9a-f]{6}$/.test(c)&&n>0).sort((a,b)=>b[1]-a[1]),ct=cs.reduce((a,c)=>a+c[1],0);
+  R.cols=ct>=20?cs.slice(0,5).map(([c,n])=>[c,n/ct]):[];
+  R.f=S.f;
+  // the days you were here: the app open, time in a notebook, drawing history, the streak
+  const days=new Set();for(const k in S.a)days.add(+k);dk.forEach(k=>days.add(+k));
+  const st=typeof stkNow==='function'?stkNow():null,fz=new Set(st&&Array.isArray(st.fz)?st.fz:[]);
+  if(st){const run=(a,b)=>{if(!(a>0&&b>=a))return;for(let x=Math.max(a,D0);x<=Math.min(b,D1-1);x++)if(!fz.has(x))days.add(x)};run(st.s,st.d);run(st.ps,st.pd)}
+  R.days=[...days].filter(x=>x>=D0&&x<D1).length;
+  let best=0,cnt=0;for(let x=D0;x<D1;x++){if(days.has(x))cnt++;else if(fz.has(x)&&cnt){}else cnt=0;best=Math.max(best,cnt)}R.best=best;
+  R.fzn=[...fz].filter(x=>x>=D0&&x<D1).length;
+  // your Foliet style: what you did most, and when
+  const f=S.f,sc={sketch:(R.lines||0)-(+f.d_hl||0),write:words*2+texts*20,read:pdf*15+(+f.d_hl||0),scrap:pics*25+notes*20+((+f.sticker||0)+(+f.emoji||0))*20,plan:tpl*15};
+  R.type=Object.entries(sc).reduce((a,b)=>b[1]>a[1]?b:a,['sketch',0])[0];
+  // vs the period before, and the pages for the collage
+  R.vs=rcVs(p,d,own);R.col=rcPick(S,nb,bt,mon?12:24);
+  R.empty=!nb.length&&R.min<5&&!R.lines&&R.days<2;
+  return R;
+}
+const RC_TYPE={sketch:['Sketcher','Lines, shapes and colour – your pages are full of drawings.'],write:['Writer','Words are your thing: notes, lists and thoughts on paper.'],
+  read:['Reader','You read with a pen in hand – PDFs, highlights and notes in the margins.'],scrap:['Scrapbooker','Photos, stickers and notes – your notebooks are full of memories.'],
+  plan:['Planner','Weeks, lists and plans – you keep your life on paper.']};
+const RC_RH={bird:['🌅','You’re an early bird','Early-Bird'],day:['☀️','You’re a daytime creator','Daytime'],eve:['🌙','You’re an evening creator','Evening'],owl:['🦉','You’re a night owl','Night-Owl']};
+const rcStyle=R=>'The '+(R.rh?RC_RH[R.rh][2]+' ':'')+RC_TYPE[R.type][0];
+function rcFmt(min){min=Math.round(min);if(min<60)return min+' min';const h=Math.floor(min/60),m=min%60;return h>=10?h+' hours':h+' h'+(m?' '+m+' min':'')}
+const rcNum=n=>n%1?(+n).toFixed(1):Math.round(n).toLocaleString('en-US');
+function rcBig(min){return min<60?[Math.round(min),Math.round(min)===1?'minute':'minutes']:[min<600?Math.round(min/6)/10:Math.round(min/60),'hours']}
+function rcVsChip(a,b,name){ // ▲ 40% vs 2025 – only when there's something to compare with
+  if(b==null||!(b>0)||!(a>0))return null;const pc=Math.round((a-b)/b*100),c=el('span','rc-vs '+(pc>0?'up':pc<0?'down':''));
+  c.textContent=pc>0?'▲ '+pc+'% vs '+name:pc<0?'▼ '+(-pc)+'% vs '+name:'Same as '+name;return c}
+// what the strip and the menu offer now: the year's recap in its season, else last month's (if there's something in it)
+function rcHas(q){const {t0,t1}=rcSpan(q),B=rcSum(q);return B.t>=10||rcLines(B.f)>=20||rcOwn().some(b=>{const t=rcBorn(b);return t>=t0&&t<t1})}
+function rcCur(){const y=rcYear();if(y)return {y};const q=rcMonthNow();return q&&rcUid()&&rcHas(q)?q:null}
+function rcShelf(){
+  const uid=ACC.libUid,p=uid&&!RC_VIEW&&ACC.user?rcCur():null,bar=$('#rcbar'),mi=$('#mrc');if(!bar||!mi)return;
+  mi.classList.toggle('hidden',!p);if(p)mi.querySelector('span').textContent='Your '+rcName(p)+' in Foliet';
+  const show=!!p&&lsGet('sb-rcbar:'+uid)!==rcKey(p)&&$('#storehd').classList.contains('hidden');bar.classList.toggle('hidden',!show);
+  if(show)bar.querySelector('.rcb-t').textContent='Your '+rcName(p)+' in Foliet is ready';
+}
+async function rcAuto(){ // the year's recap, once a season, on the shelf, when nothing else is open – for an account that has been around a few days
+  if(!ACC.libUid||RC_VIEW)return;await rcXLoad();rcShelf();
+  if(ACC.pro&&(rcYear()||rcMonthNow())&&await rcPull(false))rcShelf(); // Pro: your other devices' time, in the seasons (every 6 hours at most)
+  rcGiftLater();
+  const y=rcYear(),u=ACC.user;if(!y||!u||ACC.gate||!ACC.libUid)return;const uid=ACC.libUid;
+  if(lsGet('sb-rcseen:'+uid)===String(y))return;
+  const made=Date.parse(u.metadata&&u.metadata.creationTime)||0;if(made&&Date.now()-made<3*864e5)return;
+  const y0=+new Date(y,0,1),any=data.some(b=>!b.welcome&&rcBorn(b)>=y0)||rcSum({y}).t>=20;if(!any)return;
+  whenFree(()=>{if(ACC.libUid===uid&&lsGet('sb-rcseen:'+uid)!==String(y)&&!$('#recap'))openRecap({y})});
+}
+function rcBurst(host){ // confetti (not with “reduce motion”)
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cs=['#ffd27a','#ff8fb8','#7be08a','#4da3ff','#fff','#f2c14e'];
+  for(let i=0;i<34;i++){const s=el('i','rc-cf');s.style.left=(4+Math.random()*92)+'%';s.style.background=cs[i%cs.length];s.style.setProperty('--d',(Math.random()*.5).toFixed(2)+'s');
+    s.style.setProperty('--x',(Math.random()*120-60).toFixed(0)+'px');s.style.setProperty('--r',(Math.random()*720-360).toFixed(0)+'deg');host.append(s);setTimeout(()=>s.remove(),2600)}
+}
+function openRecap(p0){
+  if($('#recap'))return;const p=rcP(p0||rcCur()||{y:new Date().getFullYear()}),mon=p.m!=null,nm=rcName(p),kp=rcKey(p);
+  use(mon?'recap_month':'recap');rcUid();rcSave(true);if(ACC.libUid&&!mon)lsSet('sb-rcseen:'+ACC.libUid,String(p.y));
+  const back=document.activeElement,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ov=el('div','');ov.id='recap';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your '+nm+' in Foliet');if(red)ov.classList.add('still');
+  const card=el('div','rc-card');card.tabIndex=-1;const prog=el('div','rc-prog');prog.setAttribute('aria-hidden','true');
+  const x=el('button','rc-x','✕');x.setAttribute('aria-label','Close');x.title='Close';
+  const sls=el('div','rc-sls');card.append(sls,prog,x);
+  const pv=el('button','rc-nav rc-pv'),nx=el('button','rc-nav rc-nx');pv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';nx.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';pv.setAttribute('aria-label','Back');nx.setAttribute('aria-label','Next');
+  const live=el('div','rc-sr');live.setAttribute('aria-live','polite');ov.append(card,pv,nx,live);document.body.append(ov);
+  let S=[],at=0,R=null;const urls=[];
+  const mkS=(cls,bg)=>{const s=el('section','rc-sl '+cls);s.style.setProperty('--bg',bg);s.setAttribute('aria-roledescription','slide');return s};
+  const add=(s,...k)=>{k.forEach((e,i)=>{if(e){e.classList.add('rc-in');e.style.setProperty('--i',i)}});s.append(...k.filter(Boolean));return s};
+  const T=(c,t)=>el('div',c,t),big=(n,unit,pre)=>{const b=el('div','rc-big');const v=el('span','rc-n',pre||'');v.dataset.n=n;v.dataset.pre=pre||'';v.textContent=(pre||'')+rcNum(n);b.append(v);if(unit)b.append(el('span','rc-u',unit));return b};
+  const close=()=>{ov.remove();urls.forEach(u=>URL.revokeObjectURL(u));document.removeEventListener('keydown',key,true);try{back&&back.focus&&back.focus({preventScroll:true})}catch(e){}rcShelf()};
+  const go=i=>{if(!S.length)return;at=Math.max(0,Math.min(S.length-1,i));
+    S.forEach((s,j)=>{s.classList.toggle('on',j===at);s.setAttribute('aria-hidden',String(j!==at));s.inert=j!==at});
+    prog.innerHTML='';S.forEach((s,j)=>prog.append(el('i',j<at?'done':j===at?'on':'')));
+    pv.disabled=at===0;nx.disabled=at===S.length-1;
+    const s=S[at];live.textContent=(at+1)+' of '+S.length+': '+(s.getAttribute('aria-label')||'');
+    s.querySelectorAll('[data-n]').forEach(v=>{const n=+v.dataset.n,q=v.dataset.pre;if(red||n<2){v.textContent=q+rcNum(n);return}const t0=performance.now(),dec=n%1?1:0;
+      const f=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3),z=n*e;v.textContent=q+(dec?z.toFixed(1):Math.round(z).toLocaleString('en-US'));if(k<1&&ov.isConnected&&s.classList.contains('on'))requestAnimationFrame(f);else v.textContent=q+(dec?n.toFixed(1):rcNum(n))};requestAnimationFrame(f)});
+    if(s._on)s._on()};
+  function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowRight'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}}
+  document.addEventListener('keydown',key,true);
+  x.onclick=close;pv.onclick=e=>{e.stopPropagation();go(at-1)};nx.onclick=e=>{e.stopPropagation();go(at+1)};
+  ov.addEventListener('click',e=>{if(e.target===ov)close()});
+  let p1=null,swp=false; // tap the right side (or swipe left) = next, the left third (or swipe right) = back; what you can tap (.rc-tap) and the scrolling row of notebooks keep their own
+  card.addEventListener('pointerdown',e=>{p1=e.target.closest('.rc-row,.rc-tap')?null:[e.clientX,e.clientY];swp=false});
+  card.addEventListener('pointerup',e=>{if(!p1)return;const dx=e.clientX-p1[0],dy=e.clientY-p1[1];p1=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){swp=true;go(at+(dx<0?1:-1))}});
+  card.addEventListener('click',e=>{if(swp){swp=false;return}if(e.target.closest('button,a,input,.rc-tap,.rc-row'))return;const r=card.getBoundingClientRect();go(at+(e.clientX-r.left<r.width*.3?-1:1))});
+  // 1 – the start (shown while the year is put together)
+  const first=(ACC.user&&ACC.user.displayName||'').trim().split(/\s+/)[0]||'';
+  const s0=mkS('rc-s0','radial-gradient(circle at 82% 12%,#ff8fb8aa,transparent 46%),radial-gradient(circle at 10% 92%,#4da3ffaa,transparent 50%),linear-gradient(160deg,#1b1f4b,#4b2a80 55%,#7a2f6e)');
+  s0.setAttribute('aria-label','Your '+nm+' in Foliet');
+  const art=el('div','rc-art');art.setAttribute('aria-hidden','true');art.innerHTML='<i></i><i></i><i></i><b></b>';
+  const hint=T('rc-hint',mon?'Getting your month ready…':'Getting your year ready…');
+  add(s0,T('rc-k',mon?'Foliet Sketchbook · '+p.y:'Foliet Sketchbook'),art,T('rc-year'+(mon?' mon':''),nm),
+    T('rc-t',mon?(first?first+', here’s your '+nm:'Your '+nm+' in Foliet'):(first?first+', here’s your year in Foliet':'Your year in Foliet')),T('rc-p',mon?'A look back at your month.':'A look back at everything you made.'),hint);
+  s0._on=()=>{if(!s0._b){s0._b=1;setTimeout(()=>rcBurst(s0),350)}};
+  sls.append(s0);S=[s0];go(0);setTimeout(()=>card.focus({preventScroll:true}),50);
+  rcPush();Promise.race([rcPull(true),new Promise(r=>setTimeout(r,4000))]).then(()=>rcData(p)).then(r=>{if(!ov.isConnected)return;R=r;build();hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click or press → to start';go(at)}).catch(e=>{console.warn('recap',e);hint.textContent='Your '+(mon?'month':'year')+' couldn’t be put together right now.'});
+  const cover=(b,cls)=>{const w=el('div','rc-cov '+(cls||''));if(b)w.append(makeBook(b));return w};
+  const nmOf=b=>hideName(b)?'A locked notebook':bkName(b);
+  // a chart you can tap: each bar tells its value
+  function chart(cls,vals,lab,full,top){
+    const wrap=el('div','rc-chart '+cls),tip=el('div','rc-tip'),row=el('div',(cls==='rc-hours'?'rc-hours':'rc-bars')+(vals.length>12?' many':'')),mx=Math.max(...vals,1);
+    vals.forEach((v,i)=>{const b=el('button','rc-bar rc-tap'+(i===top?' top':''));b.type='button';const q=el('i');q.style.height=Math.max(v>0?4:1.5,v/mx*(cls==='rc-hours'?100:84))+'%';q.style.setProperty('--j',i);
+      b.setAttribute('aria-label',full(i)+': '+rcFmt(v));b.append(q);if(cls!=='rc-hours')b.append(el('span','',lab(i)));
+      b.onclick=e=>{e.stopPropagation();row.querySelectorAll('.sel').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');tip.textContent=full(i)+' · '+(v>0?rcFmt(v):'nothing');tip.classList.add('on')};row.append(b)});
+    tip.textContent=top>=0?full(top)+' · '+rcFmt(vals[top]):'';if(top>=0)tip.classList.add('on');
+    wrap.append(tip,row);return wrap;
+  }
+  function picSlide(cls,bg,label,kick,title,mk,file,btn,saved){ // a picture made on the device: shown, and Save / Share
+    const e=mkS(cls,bg);e.setAttribute('aria-label',label);const pic=el('div','rc-pic '+cls+'-p');const im=new Image();im.alt=label;pic.append(im);
+    const acts=el('div','rc-acts');const sv=el('button','rc-btn',btn),sh=el('button','rc-btn ghost','Share');sh.classList.add('hidden');acts.append(sv,sh);
+    let blob=null;e._mk=async()=>{if(blob)return;blob=await mk().catch(()=>null);if(!blob||!ov.isConnected)return;const u=URL.createObjectURL(blob);urls.push(u);im.src=u;
+      const f=new File([blob],file,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))sh.classList.remove('hidden');
+      sv.onclick=async ev=>{ev.stopPropagation();use(mon?'recap_month_save':'recap_save');if(await saveFile(file,blob))toast(saved)};
+      sh.onclick=async ev=>{ev.stopPropagation();use(mon?'recap_month_share':'recap_share');try{await navigator.share({files:[f],title:'My '+nm+' in Foliet',text:'My '+nm+' in Foliet Sketchbook'})}catch(z){if(z&&z.name!=='AbortError')toast('Couldn’t share it. Save the picture instead.')}}};
+    return {e,pic,acts,kick,title};
+  }
+  // the year's gift: a sticker with the year – peel it off, it's yours (+ → Stickers → Your years)
+  const gid='yr-'+p.y,gift=!mon&&!RC_VIEW&&!!ACC.user&&!!ACC.F&&(ACC.owned.has(gid)||rcYear()===p.y);
+  function giftSlide(){
+    const e=mkS('rc-sg','radial-gradient(circle at 50% 34%,#ffd27a66,transparent 48%),radial-gradient(circle at 12% 92%,#ff8fb855,transparent 45%),linear-gradient(170deg,#24103a,#561f63 55%,#93356a)');
+    e.setAttribute('aria-label','A gift for your '+p.y);
+    const sheet=el('div','rc-gsheet'),st=el('button','rc-gift rc-tap'),im=new Image();st.type='button';im.alt='';im.src=yearURL(p.y);st.append(im);sheet.append(st);
+    const msg=T('rc-p','');msg.setAttribute('aria-live','polite');const btn=el('button','rc-btn');
+    const done=first=>{st.classList.add('got');st.setAttribute('aria-pressed','true');st.setAttribute('aria-label','Your '+p.y+' sticker – it’s yours');
+      msg.textContent='It’s yours! Put it on any page: + → Stickers → Your years.';btn.textContent='Done';btn.onclick=ev=>{ev.stopPropagation();close()};if(first)rcBurst(e)};
+    const take=async ev=>{ev&&ev.stopPropagation();if(st.classList.contains('got')||st.disabled)return;st.disabled=btn.disabled=true;st.classList.add('lift');msg.textContent='Peeling it off…';
+      const r=await rcGift(p.y);st.disabled=btn.disabled=false;st.classList.remove('lift');if(!ov.isConnected)return;
+      if(!r)done(true);else msg.textContent=r==='season'?'This gift can only be collected from 15 December to 5 January.':'No connection – your sticker waits for you. It arrives on its own when you’re online.'};
+    st.onclick=take;btn.onclick=take;
+    if(ACC.owned.has(gid))done(false);else{st.setAttribute('aria-label','Your '+p.y+' sticker – tap to collect it');msg.textContent='Tap the sticker to peel it off – it’s yours to keep.';btn.textContent='Collect my sticker'}
+    add(e,T('rc-k','One more thing'),T('rc-t','A gift for your '+p.y),sheet,msg,btn);return e;
+  }
+  function build(){
+    const s=[],vs=R.vs,M=mon?'this month':'this year';
+    if(R.empty){const e=mkS('rc-se','linear-gradient(160deg,#16324f,#2a6f97 60%,#61a5c2)');e.setAttribute('aria-label',mon?'A quiet month':'Your story is just beginning');
+      add(e,T('rc-emo','✏️'),T('rc-t',mon?'A quiet month':'Your story is just beginning'),T('rc-p',mon?'Open a notebook and fill a few pages – next month’s recap will have more to show.':'Start a notebook, fill a few pages – and next December your year will be waiting here.'));
+      const ok=el('button','rc-btn',gift?'One more thing →':'Let’s go');ok.onclick=ev=>{ev.stopPropagation();if(gift)go(at+1);else close()};add(e,ok);s.push(e)}
+    else{
+      // every new notebook: tap one to see it
+      if(R.books.length){const n=R.books.length,e=mkS('rc-s1','radial-gradient(circle at 85% 85%,#f2c14e99,transparent 45%),linear-gradient(160deg,#0f3d3e,#1f6f68 60%,#2d8a73)');
+        e.setAttribute('aria-label',n+' new notebooks');const row=el('div','rc-row'),info=el('div','rc-binfo');info.setAttribute('aria-live','polite');
+        const pick=j=>{const b=R.books[j],t=R.bt[String(b.id)]||0;[...row.children].forEach((c,k)=>{c.classList.toggle('on',k===j);c.setAttribute('aria-pressed',String(k===j))});
+          info.innerHTML='';info.append(el('b','',nmOf(b)),el('span','','Started on '+rcDate(dayNo(rcBorn(b)))+' · '+b.pages.length+(b.pages.length===1?' page':' pages')+(t>=1?' · '+rcFmt(t):'')));
+          const c=row.children[j];if(c&&c.scrollIntoView&&row.scrollWidth>row.clientWidth)c.scrollIntoView({behavior:red?'auto':'smooth',block:'nearest',inline:'center'})};
+        R.books.forEach((b,j)=>{const c=el('button','rc-bk rc-tap');c.type='button';c.setAttribute('aria-label',nmOf(b));c.append(cover(b));c.onclick=ev=>{ev.stopPropagation();pick(j)};row.append(c)});
+        pick(0);
+        add(e,T('rc-k',mon?'In '+nm+' you started':'This year you started'),big(n,n===1?'new notebook':'new notebooks'),rcVsChip(n,vs.books,vs.name),row,info,
+          n>1?T('rc-s','Tap a notebook to see it.'+(R.shelf>n?' '+R.shelf+' notebooks on your shelf now.':'')):R.shelf>n?T('rc-s',R.shelf+' notebooks on your shelf now.'):null);s.push(e)}
+      if(R.pages){const e=mkS('rc-s2','radial-gradient(circle at 15% 10%,#f08a5d88,transparent 45%),linear-gradient(160deg,#3b1d5a,#6b3592 60%,#8c3f86)');e.setAttribute('aria-label',R.pages+' pages');
+        const ch=el('div','rc-chips');[[R.drawn,'✏️','drawn or written on'],[R.pdf,'📄','from PDFs'],[R.tpl,'🗓️','from templates']].forEach(([n,i,t])=>{if(n)ch.append(el('span','rc-chip',i+' '+rcNum(n)+' '+t))});
+        add(e,T('rc-k','In your new notebooks'),big(R.pages,R.pages===1?'page':'pages'),rcVsChip(R.pages,vs.pages,vs.name),ch.childNodes.length?ch:null,T('rc-p',R.pages>=40?'Page after page – that’s a lot of paper you didn’t have to carry.':'Every page is a little piece of your '+(mon?'month':'year')+'.'));s.push(e)}
+      // time: by month (the year) or by day (the month) – tap a bar
+      if(R.min>=5){const e=mkS('rc-s3','radial-gradient(circle at 85% 10%,#8da9c488,transparent 45%),linear-gradient(170deg,#0b2545,#13315c 55%,#1d4e89)');
+        const [n,u]=rcBig(R.min);e.setAttribute('aria-label',rcFmt(R.min)+' in your notebooks');
+        const dn=i=>R.mon?(i+1)+' '+RC_MON[R.m]:RC_MON[i],ch=chart('rc-mo',R.series,i=>R.mon?((i===0||(i+1)%7===1)?String(i+1):''):RC_MON[i][0],dn,R.peak);
+        const part=R.part?' Foliet began counting on '+rcDate(dayNo(R.since))+(R.back?'; before that, the time comes from your drawing history.':'.'):'';
+        let dv=null,note;if(R.nd>=2){dv=el('div','rc-devs');[['phone','📱','Phone'],['tablet','📱','Tablet'],['computer','💻','Computer']].forEach(([k,i,n2])=>{if(R.dv[k]>=1)dv.append(el('span','rc-chip',i+' '+n2+' · '+rcFmt(R.dv[k])))});
+            note=T('rc-s','Tap a bar to see it. From all your devices, added up.'+part)}
+          else if(ACC.pro)note=T('rc-s','Tap a bar to see it. On this device – your other devices add their time when they open Foliet.'+part);
+          else{note=T('rc-s','Tap a bar to see it. On this device.'+part);const pb=el('button','rc-pro rc-tap');pb.type='button';pb.append(el('span','soon','Pro'),' Add up the time from all your devices');
+            pb.onclick=ev=>{ev.stopPropagation();close();upsell('Adding up the time from all your devices – phone, tablet and computer – is part of Pro.')};note.append(el('br'),pb)}
+        add(e,T('rc-k','Time in your notebooks'),big(n,u),rcVsChip(R.min,vs.min,vs.name),ch,dv,R.peak>=0?T('rc-p',(R.mon?'Your biggest day: ':'Your busiest month: ')+dn(R.peak)+' – '+rcFmt(R.series[R.peak])+'.'):null,note);s.push(e)}
+      // your top notebooks: tap one to put it in front
+      if(R.top.length){const e=mkS('rc-s4','radial-gradient(circle at 30% 22%,#e9b44c66,transparent 45%),linear-gradient(170deg,#2d1b14,#5a2e17 60%,#7a3e1d)');
+        e.setAttribute('aria-label',(R.top.length>1?'Your top notebooks: ':'Your notebook of the '+(mon?'month':'year')+': ')+R.top.map(t=>nmOf(t.b)).join(', '));
+        const feat=el('div','rc-feat'),list=el('div','rc-rank'),mx=R.top[0].min||1;
+        const show=j=>{const t=R.top[j],b=t.b;feat.innerHTML='';const cv=cover(b,'big');cv.append(el('span','rc-medal',j===0?'👑':'#'+(j+1)));
+          const tx=el('div','rc-ftx');tx.append(el('div','rc-fn',(j===0?'Nº 1 · ':'Nº '+(j+1)+' · ')+(t.min>=1?rcFmt(t.min):'')),el('div','rc-t',nmOf(b)),el('div','rc-s',[b.pages.length+' pages',t.s?rcNum(t.s)+' lines':'',t.pp?t.pp+(t.pp===1?' page worked on':' pages worked on'):''].filter(Boolean).join(' · ')));
+          feat.append(cv,tx);list.querySelectorAll('.rc-ri').forEach((r,k)=>{r.classList.toggle('on',k===j);r.setAttribute('aria-pressed',String(k===j))});
+          if(!red){cv.animate([{transform:'translateY(10px) scale(.94)',opacity:.4},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'})}};
+        R.top.forEach((t,j)=>{const r=el('button','rc-ri rc-tap');r.type='button';const bar=el('i','rc-rb');bar.style.setProperty('--v',Math.max(.06,t.min/mx).toFixed(3));
+          r.append(el('b','rc-rn',String(j+1)),cover(t.b,'mini'),el('span','rc-rt',nmOf(t.b)),el('small','',t.min>=1?rcFmt(t.min):t.b.pages.length+' pages'),bar);r.onclick=ev=>{ev.stopPropagation();show(j)};list.append(r)});
+        show(0);
+        add(e,T('rc-k',R.top.length>1?'Your top notebooks':'Your notebook of the '+(mon?'month':'year')),feat,R.top.length>1?list:null,R.top.length>1?T('rc-s','Tap a notebook to put it in front.'):null);s.push(e)}
+      if(R.rh){const r=RC_RH[R.rh],pal={bird:'radial-gradient(circle at 50% 100%,#fda085cc,transparent 60%),linear-gradient(180deg,#2c3e74,#c2547a)',day:'radial-gradient(circle at 80% 10%,#ffe08acc,transparent 45%),linear-gradient(170deg,#1d5fa3,#3e8ed0 60%,#5aa9e6)',
+          eve:'radial-gradient(circle at 20% 90%,#ff9a8b99,transparent 50%),linear-gradient(170deg,#2b1e4a,#5b3a7a 60%,#8e4a7e)',owl:'radial-gradient(circle at 78% 14%,#f6f1c9aa,transparent 9%),radial-gradient(circle at 78% 14%,#f6f1c933,transparent 40%),linear-gradient(170deg,#070a1f,#14183d 55%,#2b2d6e)'}[R.rh];
+        const e=mkS('rc-s5',pal);e.setAttribute('aria-label',r[1]);const top=R.h.indexOf(Math.max(...R.h));
+        const hb=chart('rc-hours',R.h,()=>'',i=>String(i).padStart(2,'0')+':00–'+String((i+1)%24).padStart(2,'0')+':00',top);
+        const lb=el('div','rc-hl');['00','06','12','18','24'].forEach(t=>lb.append(el('span','',t)));
+        add(e,T('rc-k','When you create'),T('rc-emo',r[0]),T('rc-t',r[1]),hb,lb,T('rc-p','Your favourite day: '+RC_DAY[R.wd]+'s.'),R.day&&R.dayMin>=10&&!R.mon?T('rc-s','Your biggest day: '+rcDate(+R.day)+' – '+rcFmt(R.dayMin)+'.'):null);s.push(e)}
+      if(R.lines){const e=mkS('rc-s6','radial-gradient(circle at 12% 88%,#99ddcc88,transparent 46%),linear-gradient(165deg,#0f2a3f,#165a72 60%,#1f7f8b)');e.setAttribute('aria-label',rcNum(R.lines)+' lines drawn');
+        const tot=R.tools.reduce((a,t)=>a+t[2],0);let tool=null;
+        if(R.tools.length){tool=el('div','rc-tools');R.tools.slice(0,4).forEach(([k,nm2,n],j)=>{const r=el('div','rc-tl'+(j?'':' top'));const ic=document.querySelector('#dtypes [data-k="'+k+'"] svg')||document.querySelector('#tools [data-t="'+k+'"] svg');
+          const i=el('span','rc-ti');if(ic)i.append(ic.cloneNode(true));const bar=el('i','rc-rb');bar.style.setProperty('--v',(n/R.tools[0][2]).toFixed(3));
+          r.append(i,el('span','rc-rt',j?nm2:'Your go-to tool: '+nm2),el('small','',Math.max(1,Math.round(n/tot*100))+'%'),bar);tool.append(r)})}
+        let cols=null;if(R.cols.length){cols=el('div','rc-cols');const tip=el('div','rc-s','Your colours of the '+(mon?'month':'year')+' – tap one');cols.append(tip);const row=el('div','rc-sw');
+          R.cols.forEach(([c,q])=>{const w=el('button','rc-tap');w.type='button';const d=el('i');d.style.background=c;w.setAttribute('aria-label',c+', '+Math.max(1,Math.round(q*100))+'% of your lines');
+            w.append(d,el('small','',Math.max(1,Math.round(q*100))+'%'));w.onclick=ev=>{ev.stopPropagation();row.querySelectorAll('.on').forEach(z=>z.classList.remove('on'));w.classList.add('on');tip.textContent=c.toUpperCase()+' · '+Math.max(1,Math.round(q*100))+'% of your lines'};row.append(w)});cols.append(row)}
+        add(e,T('rc-k','With your pen'),big(R.lines,R.lines===1?'line drawn':'lines drawn',R.about?'~':''),rcVsChip(R.lines,vs.lines,vs.name),tool,cols);s.push(e)}
+      const f=R.f,tl=[[R.pics,'🖼️','photos & stickers'],[R.notes,'🗒️','sticky notes'],[R.words,'✍️','words written'],[+f.pdf||0,'📄','PDFs imported'],[+f.timelapse||0,'🎬','timelapse videos'],
+        [(+f.share_live||0)+(+f.share_team||0),'🔗','notebooks shared'],[+f.page_style||0,'🎨','page styles changed'],[+f.undo||0,'↩️','times you pressed Undo']].filter(t=>t[0]>0).slice(0,6);
+      if(tl.length>=2){const e=mkS('rc-s7','radial-gradient(circle at 85% 15%,#f39c6b88,transparent 45%),linear-gradient(165deg,#3d1538,#6e2a5c 60%,#8e3a6b)');e.setAttribute('aria-label','And there’s more');
+        const g=el('div','rc-tiles');tl.forEach(([n,i,t])=>{const c=el('div','rc-tile');c.append(el('span','rc-te',i));const v=el('b','rc-n');v.dataset.n=n;v.dataset.pre='';v.textContent=rcNum(n);c.append(v,el('small','',t));g.append(c)});
+        add(e,T('rc-k','And there’s more'),T('rc-t','Little things that add up'),g);s.push(e)}
+      if(R.days>=2){const e=mkS('rc-s8','radial-gradient(circle at 50% 30%,#ffb34788,transparent 45%),linear-gradient(170deg,#2b0f0e,#6e2408 60%,#a23e00)');e.setAttribute('aria-label',R.days+' days in Foliet');
+        const fl=el('div','stk-flame rc-flame');fl.setAttribute('aria-hidden','true');fl.innerHTML=FLAME;
+        add(e,T('rc-k','You showed up'),fl,big(R.days,'days in Foliet'),rcVsChip(R.days,vs.days,vs.name),R.best>=2?T('rc-p','Your longest streak '+M+': '+R.best+' days.'):null,R.fzn?T('rc-s','Streak freezes saved you '+(R.fzn===1?'once':R.fzn+' times')+'.'):null);s.push(e)}
+      // the collage: the pages you drew, on one picture
+      if(R.col.pages.length>=(mon?3:4)){const q=picSlide('rc-sc','radial-gradient(circle at 85% 10%,#ffd27a55,transparent 40%),linear-gradient(170deg,#1d1a2e,#33243f 60%,#4a2b4a)',
+          'Your '+nm+' in pages',null,null,()=>rcCollage(R),'foliet-'+kp+'-pages.png','Save the collage','Saved – your '+nm+' in pages.');
+        add(q.e,T('rc-k','Your '+(mon?'month':'year')+' in pages'),T('rc-t',R.col.n+(R.col.n===1?' page':' pages')+' you drew or wrote on'),q.pic,q.acts,T('rc-s',R.col.pages.length<R.col.n?'A few from each notebook. Locked notebooks stay out.':'Locked notebooks stay out.'));
+        q.e._on=q.e._mk;s.push(q.e)}
+      // last: tap to reveal your style – and a picture of your year to keep or share
+      const q=picSlide('rc-s9','radial-gradient(circle at 85% 8%,#f2c14e66,transparent 40%),radial-gradient(circle at 8% 95%,#4da3ff55,transparent 45%),linear-gradient(170deg,#12122a,#2c2a4a 60%,#3d3a6b)',
+        rcStyle(R),null,null,()=>rcShot(R),'foliet-'+kp+'-in-foliet.png','Save the picture','Saved – your '+nm+' in Foliet.');
+      const rv=el('button','rc-reveal rc-tap');rv.type='button';rv.setAttribute('aria-pressed','false');
+      const fr=el('span','rc-rv-f'),bk=el('span','rc-rv-b');fr.append(el('span','rc-rv-q','✨'),el('span','','Tap to reveal your Foliet style'));bk.append(el('span','rc-style',rcStyle(R)),el('span','rc-p',RC_TYPE[R.type][1]));rv.append(fr,bk);
+      const after=el('div','rc-after');after.append(q.pic,q.acts,T('rc-s','Made on your device – nothing here is sent anywhere.'));
+      rv.onclick=ev=>{ev.stopPropagation();if(rv.classList.contains('on'))return;rv.classList.add('on');rv.setAttribute('aria-pressed','true');rv.setAttribute('aria-label',rcStyle(R));q.e.classList.add('shown');rcBurst(q.e);q.e._mk()};
+      add(q.e,T('rc-k','Your Foliet style'),rv,after);s.push(q.e);
+    }
+    if(gift)s.push(giftSlide());
+    s.forEach(z=>sls.append(z));S=[s0,...s];
+  }
+}
+async function rcPageImg(b,i,w,h){ // a page of any notebook, small: its paper, its picture (a PDF page, a template's lines), the ink and what's on it
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),st=b.ps&&b.ps[i];
+  x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,w,h);
+  const pdf=typeof isPdfPg==='function'&&isPdfPg(b,i),pv=b.pv&&b.pv[i],srcs=pv&&!pdf?[pv]:[b.bg&&b.bg[i],pv||b.pages[i]].filter(Boolean);
+  for(const s of srcs){const m=await imgOf(s);if(m)x.drawImage(m,0,0,w,h)}
+  return c;
+}
+async function rcCollage(R){ // the pages you drew, scattered like photos on a table: 1080 × 1350 (a post)
+  const W0=1080,H0=1350,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d'),F='"Bricolage Grotesque",system-ui,sans-serif';
+  try{await Promise.all(['700 90px "Caveat"','500 30px "Bricolage Grotesque"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const g=x.createLinearGradient(0,0,W0*.3,H0);g.addColorStop(0,'#1d1a2e');g.addColorStop(1,'#4a2b4a');x.fillStyle=g;x.fillRect(0,0,W0,H0);
+  const q=x.createRadialGradient(920,90,0,920,90,520);q.addColorStop(0,'rgba(255,210,122,.3)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W0,H0);
+  x.fillStyle='#f2c14e';x.font='700 92px "Caveat",cursive';x.fillText('My '+(R.mon?RC_MON[R.m]+' '+R.y:R.y)+' in pages',64,128);
+  x.fillStyle='rgba(255,255,255,.75)';x.font='500 30px '+F;x.fillText(R.col.n+(R.col.n===1?' page':' pages')+' · Foliet Sketchbook',68,178);
+  const L=R.col.pages,n=L.length,cols=n<=1?1:n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),ax=56,ay=226,aw=W0-112,ah=H0-ay-48,cw=aw/cols,ch=ah/rows;
+  for(let k=0;k<n;k++){const {b,i}=L[k],ar=b.o==='l'?4/3:3/4,mw=cw-30,mh=ch-30;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar}
+    const cx=ax+(k%cols)*cw+cw/2,cy=ay+Math.floor(k/cols)*ch+ch/2,rot=(((k*37)%7)-3)*1.2*Math.PI/180,pad=Math.max(6,w*.04);
+    let pg=null;try{pg=await rcPageImg(b,i,Math.round(w*1.5),Math.round(h*1.5))}catch(e){}
+    x.save();x.translate(cx,cy);x.rotate(rot);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=22;x.shadowOffsetY=8;x.fillStyle='#fffdf7';x.fillRect(-w/2-pad,-h/2-pad,w+2*pad,h+2*pad);
+    x.shadowColor='transparent';if(pg)x.drawImage(pg,-w/2,-h/2,w,h);x.restore()}
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function rcShot(R){ // the picture: 1080 × 1920, numbers only (no notebook names) – for a story on Instagram or TikTok
+  const W0=1080,H0=1920,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');
+  try{await Promise.all(['700 120px "Bricolage Grotesque"','600 40px "Bricolage Grotesque"','700 80px "Caveat"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const g=x.createLinearGradient(0,0,W0*.4,H0);g.addColorStop(0,'#14143a');g.addColorStop(.55,'#2f2a5e');g.addColorStop(1,'#5a3478');x.fillStyle=g;x.fillRect(0,0,W0,H0);
+  const glow=(cx,cy,r,col)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W0,H0)};
+  glow(900,150,620,'rgba(242,193,78,.35)');glow(120,1780,700,'rgba(77,163,255,.28)');
+  x.textBaseline='alphabetic';x.textAlign='left';const F='"Bricolage Grotesque",system-ui,sans-serif';
+  try{const lg=new Image();lg.src='favicon.svg';await lg.decode();x.drawImage(lg,90,96,84,84)}catch(e){}
+  x.fillStyle='#fff';x.font='700 44px '+F;x.fillText('Foliet',196,152);const fw=x.measureText('Foliet ').width;x.font='500 30px '+F;x.globalAlpha=.75;x.fillText('Sketchbook',196+fw,152);x.globalAlpha=1;
+  const bigT=R.mon?RC_MON[R.m]:String(R.y);let bz=210;x.font='700 210px '+F;while(bz>110&&x.measureText(bigT).width>900){bz-=10;x.font='700 '+bz+'px '+F}
+  x.fillText(bigT,84,470);x.font='600 64px '+F;x.fillText(R.mon?'My month in Foliet · '+R.y:'My year in Foliet',92,560);
+  x.fillStyle='#f2c14e';x.font='700 84px "Caveat",cursive';x.fillText(rcStyle(R),92,680);
+  const st=[[R.books.length,R.books.length===1?'notebook started':'notebooks started'],[R.pages,'pages'],R.min>=5?[rcBig(R.min)[0],rcBig(R.min)[1]+' in my notebooks']:null,
+    R.lines?[R.lines,'lines drawn',R.about?'~':'']:null,R.days>=2?[R.days,'days in Foliet']:null,R.best>=2?[R.best,'day streak']:null,R.words?[R.words,'words written']:null,R.pics?[R.pics,'photos & stickers']:null]
+    .filter(s=>s&&s[0]>0).slice(0,6);
+  const tw=(W0-180-40)/2,th=230;
+  st.forEach(([n,l,p],i)=>{const tx=90+(i%2)*(tw+40),ty=760+Math.floor(i/2)*(th+36);
+    x.fillStyle='rgba(255,255,255,.1)';x.beginPath();if(x.roundRect)x.roundRect(tx,ty,tw,th,34);else x.rect(tx,ty,tw,th);x.fill();x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();
+    x.fillStyle='#fff';x.font='700 104px '+F;x.fillText((p||'')+(n%1?n.toFixed(1):rcNum(n)),tx+40,ty+130);x.globalAlpha=.8;let fz=36;x.font='500 36px '+F;while(fz>24&&x.measureText(l).width>tw-80){fz-=2;x.font='500 '+fz+'px '+F}x.fillText(l,tx+42,ty+190);x.globalAlpha=1});
+  let yy=760+Math.ceil(st.length/2)*(th+36)+30;
+  if(R.cols.length&&yy<1600){x.globalAlpha=.8;x.fillStyle='#fff';x.font='500 36px '+F;x.fillText(R.mon?'My colours of the month':'My colours of the year',92,yy+30);x.globalAlpha=1;
+    R.cols.forEach(([col],i)=>{x.beginPath();x.arc(140+i*130,yy+110,48,0,7);x.fillStyle=col;x.fill();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=6;x.stroke()});yy+=200}
+  x.fillStyle='rgba(255,255,255,.7)';x.font='500 34px '+F;x.textAlign='center';x.fillText('Made with Foliet Sketchbook',W0/2,H0-110);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+
 /* ----- Usage statistics – only with consent (Update 28, GDPR) -----
    consent/{uid} = {stats: true|false, at, v:1} – asked in the window above, changeable in Settings → Share usage statistics.
    use/{YYYY-MM_uid} = {uid, ym, f:{feature: count}, m: active minutes, n: sessions, d:{day: 1}, h:{hour: minutes}, w:{weekday: minutes}, dev, exp, at}
@@ -5535,7 +6499,7 @@ function useBuf(){ // this month's counts on this device
   const ym=ymOf(new Date());return STATS.b[ym]||(STATS.b[ym]={f:{},m:0,n:0,d:{},h:{},w:{}});
 }
 function useSave(){clearTimeout(STATS.t);STATS.t=setTimeout(()=>{if(STATS.uid&&STATS.b)lsSet(useKey(),JSON.stringify(STATS.b))},1500)}
-function use(k,n=1){if(!STATS.on||!STATS.uid)return;const f=useBuf().f;f[k]=(f[k]||0)+n;useSave()} // a feature was used
+function use(k,n=1){rcUse(k,n);if(!STATS.on||!STATS.uid)return;const f=useBuf().f;f[k]=(f[k]||0)+n;useSave()} // a feature was used
 const UPK=[[/PDF/i,'pdf'],[/live link/i,'live'],[/shared notebook|together|others share/i,'team'],[/categor/i,'cat'],[/export/i,'export'],[/cover/i,'cover'],[/layers/i,'layers'],[/notebooks\./i,'books'],[/pages per/i,'pages'],[/discount/i,'disc']];
 function useUp(msg){use('pro_win');const k=(UPK.find(x=>x[0].test(msg||''))||[0,msg?'other':'button'])[1];use('pro_'+k)} // the Pro window opened – and why
 const devKind=()=>window.matchMedia&&matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)<600?'phone':'tablet'):'computer';
@@ -6075,16 +7039,20 @@ async function downloadMyData(){
   toast('Preparing your data…');
   const out={app:'foliet',kind:'my-data',exported:new Date().toISOString(),
     account:{id:u.uid,email:u.email||'',name:u.displayName||'',signInWith:u.providerData.map(p=>p.providerId),created:u.metadata&&u.metadata.creationTime,lastSignIn:u.metadata&&u.metadata.lastSignInTime},
-    ...(await myRecords()),categories:cats().map(c=>c.n),notebooks:data};
+    ...(await myRecords()),categories:cats().map(c=>c.n),
+    yearInReview:{kept:'the counters behind “Your year in Foliet”: on this device; with Pro, each device’s months are also in your cloud copy, so the recap adds up all your devices',
+      counters:(()=>{rcSave(true);try{return JSON.parse(lsGet('sb-rc:'+u.uid)||'null')}catch(e){return null}})(),
+      cloud:await (async()=>{try{return (await ACC.F.getDocs(ACC.F.collection(ACC.db,'users',u.uid,'rc'))).docs.map(d=>{const {m,...o}=d.data();return {...o,counters:m}})}catch(e){return []}})()},
+    notebooks:data};
   await saveFile('foliet-my-data-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out,tsJSON,1)],{type:'application/json'}));
 }
 async function wipeLocal(uid){
   await tlDropAll();
   const db=await idb(),pre=P2;
   await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');
-    s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+    s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);s.delete('rcx:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
   try{localStorage.removeItem(lsKey())}catch(e){}
-  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:','sb-trem:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
+  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:','sb-trem:','sb-rc:','sb-rcseen:','sb-rcbar:','sb-rcp:','sb-rcgift:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
   if(lsGet('sb-owner')===uid)lsSet('sb-owner','');
 }
 function deleteAccount(){
@@ -6109,8 +7077,8 @@ function deleteAccount(){
       try{
         err.textContent='Deleting…';syncStop();
         const dbi=ACC.db,uid=u.uid;
-        const rs=await F.getDocs(F.collection(dbi,'users',uid,'r'));
-        for(let i=0;i<rs.docs.length;i+=400){const b=F.writeBatch(dbi);rs.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+        const rs=[...(await F.getDocs(F.collection(dbi,'users',uid,'r'))).docs,...(await F.getDocs(F.collection(dbi,'users',uid,'rc'))).docs]; // the notebooks, and the recap's counters of each device
+        for(let i=0;i<rs.length;i+=400){const b=F.writeBatch(dbi);rs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
         const b2=F.writeBatch(dbi);
         b2.delete(F.doc(dbi,'users',uid));
         for(const c2 of ['act','feedback','use']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
@@ -6479,7 +7447,7 @@ function adminRender(){
       tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
       photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
       undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom',invite:'Open Invite friends',invite_link:'Make an invite link',invite_send:'Copy or send the invite link',
-      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”'};
+      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”',recap:'Open “Your year in Foliet”',recap_save:'Save the recap picture',recap_share:'Share the recap picture',recap_month:'Open “Your month in Foliet”',recap_month_save:'Save the month’s picture',recap_month_share:'Share the month’s picture',recap_gift:'Collect the year’s sticker (recap)'};
    const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
    const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
       books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
@@ -7095,7 +8063,7 @@ function initMenu(){
   document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
   document.querySelectorAll('#mtheme button').forEach(b=>b.onclick=e=>{e.stopPropagation();setTheme(b.dataset.v)});
-  $('#mupd').onclick=openUpd;$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
+  $('#mupd').onclick=openUpd;$('#mrc').onclick=()=>openRecap();$('#rcb-go').onclick=()=>openRecap();$('#rcb-x').onclick=()=>{const q=rcCur();if(ACC.libUid&&q)lsSet('sb-rcbar:'+ACC.libUid,rcKey(q));rcShelf()};$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
   $('#themeb').onclick=toggleTheme;$('#acc-theme').onclick=toggleTheme;
   syncThemeBtns();
 }
@@ -7195,6 +8163,7 @@ const TPL=[ // p: price in cents (0 = free) · g: shelf group · des: cover desi
   {id:'journal',g:'life',n:'Journal',d:'A date, a mood row and gentle prompts.',o:'p',c:'#7a3f66',tex:'leather',pages:6,p:0},
   {id:'story',g:'create',n:'Storyboard',d:'Six frames with captions, in landscape.',o:'l',c:'#2c2c2e',tex:'',pages:6,p:0},
   {id:'music',g:'create',n:'Sheet music',d:'Empty staves for songs and melodies.',o:'p',c:'#5a3e85',tex:'',des:'stars',pages:8,p:0},
+  {id:'photos',g:'create',n:'Photo memories',d:'Trips and memories: pages with one to six photo frames. Add photos and they go straight into the frames.',o:'p',c:'#a8574f',tex:'linen',des:'hearts',pages:10,p:0},
   {id:'habit',g:'plan',n:'Habit tracker',d:'Fourteen habits, every day of the month, in landscape.',o:'l',c:'#3f7f5f',tex:'linen',des:'geo',pages:12,p:ITEM_P},
   {id:'budget',g:'life',n:'Monthly budget',d:'Income, a savings goal and a planned-vs-actual expenses table.',o:'p',c:'#2f6b4f',tex:'',des:'classic',pages:12,p:ITEM_P},
   {id:'meal',g:'life',n:'Meal planner',d:'Breakfast, lunch and dinner for the week, plus a shopping list.',o:'p',c:'#6b8e3a',tex:'',des:'plaid',pages:8,p:ITEM_P},
@@ -7211,6 +8180,24 @@ const TPL=[ // p: price in cents (0 = free) · g: shelf group · des: cover desi
 ];
 const TF='"Bricolage Grotesque",system-ui,sans-serif',HF='Caveat,"Bricolage Grotesque",cursive';
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)}
+/* Photo frames (Update 43, asked by the owner: “a template with photos for trips or memories – some pages with more photos,
+   some with fewer – and the photo goes straight into its place, so you don't have to arrange it”): where a template's photos go,
+   in page coordinates (900×1200, or 1200×900 in landscape) – drawn by tplPage(), filled by placePhotos(). */
+const PH_N=[1,2,3,4,6],PH_T=['Memories','Two moments','Three pictures','Four snapshots','Little moments'];
+function tplSlots(id,k,o){
+  const L=o==='l',w=L?1200:900,h=L?900:1200,m=60;k=k||0;
+  if(id==='travel'){const top=m+150,pw2=(w-2*m-30)/2,ph2=pw2*.75;return [0,1].map(j=>({x:m+j*(pw2+30)+14,y:top+(j?40:0)+14,w:pw2-28,h:ph2-28,r:j?2.5:-2}))}
+  if(id==='recipe')return [{x:w-m-294,y:m+16,w:288,h:178,r:0}];
+  if(id!=='photos')return [];
+  const top=m+150,aw=w-2*m,ah=h-m-top,g=34,cap=44,n=PH_N[k%5],out=[];
+  const fr=(x,y,fw,fh,r)=>out.push({x:x+12,y:y+12,w:fw-24,h:fh-24-cap,r:r||0}); // a frame fw × fh: the photo, a white border and a line for a caption under it
+  if(n===1){const fh=Math.min(ah*.72,(aw-24)*(L?.62:.75)+24+cap);fr(m+(L?aw*.1:0),top,L?aw*.8:aw,fh,-1.2)}
+  else if(n===2){if(L){const fw=(aw-g)/2;fr(m,top,fw,ah*.86,-1.5);fr(m+fw+g,top+16,fw,ah*.86,1.5)}else{const fh=(ah-g)/2;fr(m,top,aw*.86,fh,-1.2);fr(m+aw*.14,top+fh+g,aw*.86,fh,1.2)}}
+  else if(n===3){if(L){const fw=aw*.56,sw=aw-fw-g,sh=(ah-g)/2;fr(m,top,fw,ah);fr(m+fw+g,top,sw,sh);fr(m+fw+g,top+sh+g,sw,sh)}else{const fh=ah*.5,sw=(aw-g)/2,sh=ah-fh-g;fr(m,top,aw,fh);fr(m,top+fh+g,sw,sh);fr(m+sw+g,top+fh+g,sw,sh)}}
+  else if(n===4){const fw=(aw-g)/2,fh=(ah-g)/2;for(let j=0;j<4;j++)fr(m+(j%2)*(fw+g),top+Math.floor(j/2)*(fh+g),fw,fh)}
+  else{const c=L?3:2,rw=L?2:3,fw=(aw-g*(c-1))/c,fh=(ah-g*(rw-1))/rw;for(let j=0;j<6;j++)fr(m+(j%c)*(fw+g),top+Math.floor(j/c)*(fh+g),fw,fh)}
+  return out;
+}
 function tplPage(t,i,clear){ // clear: no paper, only the lines (used on notebook pages so the paper color shows)
   const w=t.o==='l'?1200:900,h=t.o==='l'?900:1200,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   if(!clear){x.fillStyle='#fdfdfa';x.fillRect(0,0,w,h)}
@@ -7371,6 +8358,20 @@ function tplPage(t,i,clear){ // clear: no paper, only the lines (used on noteboo
     x.fillStyle='#1d2b4a';x.font='700 30px '+HF;x.fillText('Ingredients',m+16,top+110);x.fillText('Steps',m+lw+40,top+110);
     x.strokeStyle='rgba(60,90,140,.2)';x.lineWidth=1.5;for(let y=top+160,k=1;y<h-m-14;y+=44,k++){x.beginPath();x.moveTo(m+14,y);x.lineTo(m+lw-14,y);x.moveTo(m+lw+70,y);x.lineTo(w-m-14,y);x.stroke();
       if(k<=12){x.fillStyle='rgba(40,60,90,.5)';x.font='600 20px '+TF;x.fillText(k+'.',m+lw+40,y-8)}}
+  }else if(t.id==='photos'){ // Photo memories: 1, 2, 3, 4 or 6 frames, page after page – white borders, washi tape, a line for a caption
+    title(PH_T[i%5],'Place  ______________   Date  ____________');
+    const S=tplSlots('photos',i,t.o),tapes=['rgba(255,184,208,.78)','rgba(160,216,239,.78)','rgba(255,224,138,.85)','rgba(180,230,190,.8)'];
+    S.forEach((s,j)=>{x.save();x.translate(s.x+s.w/2,s.y+s.h/2);x.rotate((s.r||0)*Math.PI/180);
+      x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=16;x.shadowOffsetY=4;x.fillStyle='#fff';x.fillRect(-s.w/2-12,-s.h/2-12,s.w+24,s.h+24+44);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+      x.fillStyle='rgba(60,90,140,.07)';x.fillRect(-s.w/2,-s.h/2,s.w,s.h);
+      x.setLineDash([10,8]);x.strokeStyle='rgba(60,90,140,.32)';x.lineWidth=2;x.strokeRect(-s.w/2+8,-s.h/2+8,s.w-16,s.h-16);x.setLineDash([]);
+      const cs=Math.max(26,Math.min(s.w,s.h)*.16);x.strokeStyle='rgba(60,90,140,.42)';x.lineWidth=3;rr(x,-cs*.8,-cs*.5,cs*1.6,cs,8);x.stroke(); // a little camera
+      x.beginPath();x.arc(0,0,cs*.28,0,Math.PI*2);x.stroke();x.fillStyle='rgba(60,90,140,.42)';x.fillRect(-cs*.35,-cs*.68,cs*.5,cs*.18);
+      x.strokeStyle='rgba(60,90,140,.25)';x.lineWidth=1.5;x.beginPath();x.moveTo(-s.w/2+6,s.h/2+34);x.lineTo(s.w/2-6,s.h/2+34);x.stroke();
+      x.save();x.translate((j%2?1:-1)*s.w*.22,-s.h/2-20);x.rotate((j%2?-4:3)*Math.PI/180);x.fillStyle=tapes[(i+j)%4];x.fillRect(-46,-12,92,24);x.restore();
+      x.restore()});
+    if(PH_N[i%5]===1){const s=S[0],ly=s.y+s.h+44+76;x.fillStyle='#1d2b4a';x.font='700 30px '+HF;x.fillText('The story',m,ly);
+      x.strokeStyle='rgba(60,90,140,.22)';x.lineWidth=1.5;for(let y=ly+44;y<h-m;y+=44){x.beginPath();x.moveTo(m,y);x.lineTo(w-m,y);x.stroke()}}
   }else if(t.id==='travel'){
     title('Travel journal','Place  ______________   Date  __________');
     const top=m+150,pw2=(w-2*m-30)/2,ph2=pw2*.75;
@@ -7442,9 +8443,9 @@ const SKINDS=[['tpl','Templates'],['cov','Covers'],['lbl','Labels'],['stk','Stic
 const KLIST={tpl:()=>TPL,cov:()=>COVERS,lbl:()=>LABELS,stk:()=>STPK,sk:()=>[]};
 const itemById=id=>TPL.find(t=>t.id===id)||COVERS.find(c=>c.id===id)||LABELS.find(l=>l.id===id)||STPK.find(x=>x.id===id);
 const itemKind=it=>TPL.includes(it)?'tpl':COVERS.includes(it)?'cov':LABELS.includes(it)?'lbl':'stk';
-const itemName=id=>id==='all'?'Everything in the store':/^med-\d+$/.test(id)?'Medal · '+(+id.slice(4)).toLocaleString('en')+' days':(itemById(id)||{n:id}).n;
+const itemName=id=>id==='all'?'Everything in the store':/^med-\d+$/.test(id)?'Medal · '+(+id.slice(4)).toLocaleString('en')+' days':/^yr-\d{4}$/.test(id)?'Sticker · '+id.slice(3):(itemById(id)||{n:id}).n;
 const tplName=itemName;
-const ownsItem=it=>!!it&&(it.sk?ACC.owned.has(it.id)||(it.id==='stk-medals'&&myMedals().length>0):((!it.p&&!it.adm)||ACC.owned.has(it.id)||ACC.owned.has('all'))); // the streak's items (sk = days): only by reaching them
+const ownsItem=it=>!!it&&(it.yr?myYears().length>0:it.sk?ACC.owned.has(it.id)||(it.id==='stk-medals'&&myMedals().length>0):((!it.p&&!it.adm)||ACC.owned.has(it.id)||ACC.owned.has('all'))); // the streak's items (sk = days): only by reaching them; the year stickers (yr): from the recap
 const ownsTpl=ownsItem;
 const myBooks=()=>data.filter(b=>!b.welcome).sort((a,b)=>(b.u||0)-(a.u||0));
 function bookSelect(books){const sel=el('select','lk-in');sel.id='t-book';sel.setAttribute('aria-label','Notebook');
@@ -7466,7 +8467,7 @@ async function renderTpl(force){
   (SKIND==='tpl'?TCAT:[['all','All'],['free','Free'],['paid','Paid']]).forEach(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',TFILT===k);b.onclick=()=>{TFILT=k;renderTpl(true)};chips.append(b)});
   if(SKIND==='sk'){head.append(kinds);box.append(head);const w=el('div','stk-store');stkView(w,null);box.append(w);return} // your streak, its freezes and rewards
   head.append(kinds,chips);const bn=storeBanner();if(bn)box.append(bn);box.append(head);
-  KLIST[SKIND]().filter(it=>!it.sk&&shopVis(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND))); // the streak's rewards: only in 🔥 Streak
+  KLIST[SKIND]().filter(it=>!it.sk&&!it.yr&&shopVis(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND))); // the streak's rewards: only in 🔥 Streak
 }
 /* ----- Things you add to the store from the admin panel: banners, sticker packs and covers -----
    shop/{id} = {kind:'banner'|'stk'|'cov', n, d, p (price in cents, 0 = free), pv (1 = p is the admin's own price; older items
@@ -8791,7 +9792,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens above it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small tab above the tools: they slide away into the bottom edge and the page gets bigger. Tap the tab again to bring them back.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand in one line on the left side, so the page gets the whole height. When they don’t all fit, scroll the line up and down.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages, a picture to save or share – and, at the end, a sticker with the year to keep. In the first days of a month, your month. It’s made on your device; with Pro, the time from all your devices adds up.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;

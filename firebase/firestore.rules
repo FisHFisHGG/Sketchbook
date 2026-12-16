@@ -4,11 +4,13 @@ rules_version = '2';
 //
 // users/{uid}            manifest of a user's cloud copy: m.{record} = {h: hash, n: chunks}
 // users/{uid}/r/{rec}    one notebook record (or a chunk of it): {h, n, i, d}
+// users/{uid}/rc/{YYYY-MM_device}  the recap's counters of one device for one month (Pro): {ym, dev, k, s, m, v, at} –
+//                        so “Your year in Foliet” adds up the time from all your devices
 // pro/{uid}              Pro for this user: {by, since, days, code?}. days 0 / missing = forever.
 //                        Made by you in the console, from the admin panel, or by redeeming a code.
 // codes/{CODE}           promo codes: {kind:'pro', days, card?, …} or {kind:'tpl', tpl: template id | 'all', …},
 //                        plus {max, used, active, note, created}
-// owned/{uid}            what this person has from the Store: {t: [ids | 'all'], last: CODE | 'admin' | 'free' | 'streak'}
+// owned/{uid}            what this person has from the Store: {t: [ids | 'all'], last: CODE | 'admin' | 'free' | 'streak' | 'recap'}
 // streak/{uid}           days in a row this person opened Foliet, and freezes: {n, best, d, s, f, fr, b, fz, ps, pd, pn, at, v}
 // offers/{uid}           a card offer from a code that asks for a card: {code, days, at}; 24 hours to add a card
 // disc/{uid}             a discount code saved on the account: {code, pct, for, dur, at} – the Pro window shows its price
@@ -245,6 +247,27 @@ service cloud.firestore {
         && medalNum(id) >= 1500 && medalNum(id) % 500 == 0
         && medalNum(id) <= get(/databases/$(database)/documents/streak/$(uid)).data.best;
     }
+    // the recap's gift: a sticker with the year (yr-2026, yr-2027 …), only that year's and only while its recap is on –
+    // 15 December to 5 January, with a day more on each side for every time zone (request.time is UTC); one per write
+    function validYearClaim(prev) {
+      let d = request.resource.data;
+      let id = d.t[d.t.size() - 1];
+      let t = request.time;
+      return d.keys().hasOnly(['t', 'last']) && d.last == 'recap' && d.t == prev.concat([id])
+        && id is string && !(id in prev)
+        && ((t.month() == 12 && t.day() >= 14 && id == 'yr-' + string(t.year()))
+          || (t.month() == 1 && t.day() <= 6 && id == 'yr-' + string(t.year() - 1)));
+    }
+    // the recap's counters of one device for one month (Pro): id = YYYY-MM_device; m = the month's counters
+    // (t, e: minutes; h, w: by hour and weekday; d, a: by day; b: by notebook; f: what was used; c: colours)
+    function rcOk(id, d) {
+      return id.matches('^20[0-9]{2}-(0[1-9]|1[0-2])_[a-z0-9]{10}$')
+        && d.keys().hasOnly(['ym', 'dev', 'k', 's', 'm', 'v', 'at'])
+        && d.ym == id.split('_')[0] && d.dev == id.split('_')[1]
+        && d.k in ['phone', 'tablet', 'computer'] && d.s is number && d.v == 2
+        && d.m is map && d.m.keys().hasOnly(['t', 'e', 'h', 'w', 'd', 'a', 'b', 'f', 'c'])
+        && d.at == request.time;
+    }
     // this code was really used in this same write: by the Pro record or by the templates record
     function redeemedHere(uid, code) {
       let pp = /databases/$(database)/documents/pro/$(uid);
@@ -274,6 +297,13 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['h', 'n', 'i', 'd'])
           && request.resource.data.d is string
           && request.resource.data.d.size() <= 400000;
+        allow delete: if owner(uid);
+      }
+
+      // the recap's counters, one device and one month a record: written only with Pro (like the notebooks), always readable
+      match /rc/{id} {
+        allow read: if owner(uid);
+        allow create, update: if owner(uid) && isPro() && rcOk(id, request.resource.data);
         allow delete: if owner(uid);
       }
     }
@@ -368,9 +398,9 @@ service cloud.firestore {
       allow get: if owner(uid) || isAdmin();
       allow list, write: if isAdmin();
       allow delete: if owner(uid); // deleting the account
-      allow create: if owner(uid) && (validTplRedeem(uid, []) || validFreeClaim([]) || validStreakClaim(uid, []) || validMedalClaim(uid, []));
+      allow create: if owner(uid) && (validTplRedeem(uid, []) || validFreeClaim([]) || validStreakClaim(uid, []) || validMedalClaim(uid, []) || validYearClaim([]));
       allow update: if owner(uid) && (validTplRedeem(uid, resource.data.t) || validFreeClaim(resource.data.t)
-        || validStreakClaim(uid, resource.data.t) || validMedalClaim(uid, resource.data.t));
+        || validStreakClaim(uid, resource.data.t) || validMedalClaim(uid, resource.data.t) || validYearClaim(resource.data.t));
     }
 
     match /streak/{uid} { // days in a row (all plans) – see stkOk / stkNext

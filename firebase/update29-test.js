@@ -156,7 +156,7 @@ const SHOTS=process.env.SHOTS||'';
   for(const wd of [390,360]){
     const P=await user('ph'+wd+'@example.com',{vp:{width:wd,height:760},touch:true});
     await P.evaluate(async()=>{const b=data[0];showBrowse(b);await new Promise(r=>setTimeout(r,300));while(cur.pages.length<20)cur.pages.push(null);persist();flip(9)});await P.waitForTimeout(800);
-    await P.tap('#badd');await P.waitForSelector('#npd:not(.hidden)');await P.tap('#npw [data-k="end"]');await P.tap('#npyes');await P.waitForSelector('#rdy',{timeout:4000});
+    await P.tap('#badd');await P.waitForSelector('#npd:not(.hidden)');await P.tap('#npw [data-k="end"], #npw [data-k="after"]');await P.tap('#npyes');await P.waitForSelector('#rdy',{timeout:4000});
     const f=await P.evaluate(()=>{const c=$('#rdy .rdy-sq').getBoundingClientRect(),vw=innerWidth;const all=[...document.querySelectorAll('#rdy .rdy-sq > :not(.hidden)')];
       return {fit:c.left>=0&&c.right<=vw,inside:all.filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1}),hs:document.documentElement.scrollWidth<=vw,
         btn:[...document.querySelectorAll('#rdy .upb')].every(x=>x.getBoundingClientRect().width>=200)}});
