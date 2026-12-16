@@ -1,6 +1,8 @@
 // Update 42 (asked by the owner): “Your year in Foliet” – a recap of the year that's ending, from 15 December to 15 January:
 // the notebooks started this year, the time in your notebooks each month, when you create, lines, tools and colours, little
 // things, the days you showed up, your Foliet style and a picture to save or share. Made on the device, never sent.
+// Update 43: until 5 January; every new notebook and the top notebooks, tap them; bars and colours you can tap; tap to
+// reveal your style; “vs last year”; a collage of your pages; last month's recap on the 1st–7th of a month.
 // How to run (from this folder, with Java installed):
 //   npm i --no-save playwright firebase-tools
 //   npx firebase emulators:exec --only auth,firestore --project sketchbook-b1de1 "node recap-test.js"
@@ -24,8 +26,10 @@ const DEC18=new Date(2026,11,18,20,0);
   const A=await start({viewport:{width:1280,height:800}},'recap42@example.com');
 
   // ----- the season: 15 December – 15 January -----
-  ok(await A.evaluate(()=>[rcYear(new Date(2026,11,14)),rcYear(new Date(2026,11,15)),rcYear(new Date(2026,11,31)),rcYear(new Date(2027,0,15)),rcYear(new Date(2027,0,16)),rcYear(new Date(2026,5,1))].join())==='0,2026,2026,2026,0,0',
-    'the recap’s season: 15 December to 15 January (in January it looks back at the year before)');
+  ok(await A.evaluate(()=>[rcYear(new Date(2026,11,14)),rcYear(new Date(2026,11,15)),rcYear(new Date(2026,11,31)),rcYear(new Date(2027,0,5)),rcYear(new Date(2027,0,6)),rcYear(new Date(2026,5,1))].join())==='0,2026,2026,2026,0,0',
+    'the year’s recap: 15 December to 5 January (in January it looks back at the year before)');
+  ok(await A.evaluate(()=>JSON.stringify([rcMonthNow(new Date(2026,11,3)),rcMonthNow(new Date(2026,11,8)),rcMonthNow(new Date(2027,0,3)),rcMonthNow(new Date(2027,1,7))]))==='[{"y":2026,"m":10},null,null,{"y":2027,"m":0}]',
+    'last month’s recap: on the 1st–7th of a month (not December’s – the year’s recap covers it)');
   await A.evaluate(()=>renderShelf());
   const sh=await A.evaluate(()=>({bar:!$('#rcbar').classList.contains('hidden'),t:$('#rcbar').textContent,mi:!$('#mrc').classList.contains('hidden'),ml:$('#mrc').textContent}));
   ok(sh.bar&&/Your 2026 in Foliet is ready/.test(sh.t)&&sh.mi&&/Your 2026 in Foliet/.test(sh.ml),'in the season: a strip above the shelf (“Your 2026 in Foliet is ready”) and ☰ → “Your 2026 in Foliet” '+JSON.stringify(sh));
@@ -37,10 +41,10 @@ const DEC18=new Date(2026,11,18,20,0);
   const C=await A.evaluate(()=>{const r=$('#cv').getBoundingClientRect();return [r.left,r.top,r.width,r.height]});
   for(let k=0;k<3;k++){await A.mouse.move(C[0]+C[2]*.3,C[1]+C[3]*(.3+k*.1));await A.mouse.down();await A.mouse.move(C[0]+C[2]*.6,C[1]+C[3]*(.32+k*.1),{steps:6});await A.mouse.up();await A.waitForTimeout(150)}
   await A.evaluate(()=>{STATS.act=Date.now();rcTick();rcTick();rcSave(true)});
-  const ct=await A.evaluate(()=>{const Y=rcY(),id=String(cur.id),B=Y.b[id]||{},d=JSON.parse(localStorage.getItem('sb-rc:'+ACC.libUid)||'{}');
-    return {pen:Y.f.d_pen,col:Y.c['#c0392b'],t:B.t,pg:Object.keys(B.p||{}).length,m:Y.m[11],e:Y.e[11],h:Y.h[20],a:Object.keys(Y.a).length,saved:!!(d.y&&d.y['2026']),stats:STATS.on}});
+  const ct=await A.evaluate(()=>{const Y=rcB(),id=String(cur.id),B=Y.b[id]||{},d=JSON.parse(localStorage.getItem('sb-rc:'+ACC.libUid)||'{}');
+    return {pen:Y.f.d_pen,col:Y.c['#c0392b'],t:B.t,pg:Object.keys(B.p||{}).length,m:Y.t,e:Y.e,h:Y.h[20],a:Object.keys(Y.a).length,saved:!!(d.v===2&&d.m&&d.m['2026-12']),stats:STATS.on}});
   ok(ct.pen===3&&ct.col===3&&ct.pg===1,'drawing counts for the recap: 3 lines with the pen, in red, on 1 page '+JSON.stringify(ct));
-  ok(ct.t===1&&ct.m===1&&ct.e===1&&ct.h===1&&ct.a>=1&&ct.saved,'… and the time with the notebook open (December, 20:00, in the editor), kept on the device (sb-rc)');
+  ok(ct.t===1&&ct.m===1&&ct.e===1&&ct.h===1&&ct.a>=1&&ct.saved,'… and the time with the notebook open (December, 20:00, in the editor), kept on the device, by month (sb-rc, “2026-12”)');
   ok(ct.stats===false,'… although usage statistics are off (“No, thanks”) – the counters never leave the device');
   const sent=await A.evaluate(async()=>{const F=ACC.F;try{const q=await F.getDocs(F.query(F.collection(ACC.db,'use'),F.where('uid','==',ACC.user.uid)));return q.size}catch(e){return -1}});
   ok(sent===0,'… nothing about it is sent to the cloud');
@@ -63,21 +67,23 @@ const DEC18=new Date(2026,11,18,20,0);
 
   // ----- a year of counters, and the drawing history before they began -----
   await A.evaluate(async()=>{
-    const ids=data.filter(b=>!b.welcome).map(b=>String(b.id)),Y=rcY();
-    Y.m=[0,0,0,0,0,0,0,0,0,0,600,400];Y.m[11]+=1;Y.h=Array(24).fill(0);Y.h[23]=500;Y.h[22]=100;Y.h[9]=100;Y.w=[300,10,10,10,10,10,600];
-    const d0=Math.round(Date.UTC(2026,10,1)/864e5);for(let i=0;i<40;i++){Y.a[d0+i]=1;Y.d[d0+i]=20}Y.d[d0+14]=200;
-    Y.b[ids[1]]={t:700,s:900,p:{0:1,1:1}};Y.b[ids[0]]={t:200,s:100,p:{}};
-    Y.f={...Y.f,d_pen:600,d_pencil:300,d_hl:100,photo:2,timelapse:3,pdf:2,undo:40,page_style:4};Y.c={'#1d1d1b':500,'#23407a':300,'#c0392b':200};
+    const ids=data.filter(b=>!b.welcome).map(b=>String(b.id)),N=rcMo(2026,10,true),D=rcB(); // November, and December (3 red pen lines already)
+    N.t=600;D.t+=400;N.h[23]=500;N.h[22]=100;N.h[9]=100;N.w=[300,10,10,10,10,10,600];
+    const d0=Math.round(Date.UTC(2026,10,1)/864e5);for(let i=0;i<40;i++){const B=i<30?N:D;B.a[d0+i]=1;B.d[d0+i]=(B.d[d0+i]||0)+20}N.d[d0+14]=200;
+    N.b[ids[1]]={t:700,s:900,p:{0:1,1:1}};N.b[ids[0]]={t:200,s:100,p:{}};N.b[ids[2]]={t:90,s:40,p:{1:1}};
+    N.f={d_pen:600,d_pencil:300,d_hl:100,photo:2,timelapse:3,pdf:2,undo:40,page_style:4};N.c={'#1d1d1b':500,'#23407a':300,'#c0392b':200};
     RC.d.s=+new Date(2026,10,1); // the counters began on 1 November
     // the timelapse of a page in “Biology”: 20 changes in October, 2 minutes apart → about 38 min of drawing before the counters
     const bio=data.find(b=>b.title==='Biology'),e={id:'rctest',h:'',i:0,n:20,c:20,z:0,u:+new Date(2026,9,20,12),w:900,ht:1200};
     (await tlIdx(bio.id)).push(e);for(let k=0;k<20;k++)await idbSet('tlf:rctest:'+String(k).padStart(5,'0'),{x:0,y:0,w:1,h:1,c:1,t:+new Date(2026,9,20,10)+k*12e4,b:null});
     rcSave(true)});
-  R=await A.evaluate(async()=>{const r=await rcData(2026);return {m:r.m.map(Math.round),min:Math.round(r.min),part:r.part,back:r.back,mo:r.mo,lines:r.lines,about:r.about,tools:r.tools.map(t=>t[0]),cols:r.cols.map(c=>c[0]),
-    fav:r.fav&&r.fav.b.title,rh:r.rh,wd:r.wd,day:r.day&&rcDate(+r.day),days:r.days,type:r.type,style:rcStyle(r)}});
+  R=await A.evaluate(async()=>{const r=await rcData(2026);return {m:r.series.map(Math.round),min:Math.round(r.min),part:r.part,back:r.back,mo:r.peak,lines:r.lines,about:r.about,tools:r.tools.map(t=>t[0]),cols:r.cols.map(c=>c[0]),
+    fav:r.fav&&r.fav.b.title,top:r.top.map(t=>t.b.title),col:r.col.pages.map(q=>q.b.title),coln:r.col.n,vs:r.vs,rh:r.rh,wd:r.wd,day:r.day&&rcDate(+r.day),days:r.days,type:r.type,style:rcStyle(r)}});
   ok(R.part&&R.back&&R.m[9]===39&&R.m[10]===600,'before the counters began (1 Nov), the time comes from the drawing history: October ≈ 39 min, November 600 min '+JSON.stringify(R.m));
-  ok(R.mo===10&&R.fav==='Sketches','… the busiest month (November) and the notebook of the year – the one with most time (“Sketches”)');
-  ok(R.lines===1020&&R.about&&R.tools.join()==='pen,pencil,hl'&&R.cols.join()==='#1d1d1b,#23407a,#c0392b','… lines: 1,000 counted + 20 from the history (≈), the tools and the colours of the year '+JSON.stringify([R.lines,R.tools,R.cols]));
+  ok(R.mo===10&&R.fav==='Sketches'&&R.top.slice(0,3).join()==='Sketches,Biology,Trip to Rome','… the busiest month (November) and your top notebooks, by time: Sketches, Biology, Trip to Rome '+JSON.stringify(R.top));
+  ok(R.col.length>=8&&!R.col.includes('Journal')&&R.col.slice(0,3).join()==='Sketches,Biology,Trip to Rome','… the collage: pages from each notebook in turn, the locked one left out '+JSON.stringify(R.col.slice(0,6))+' of '+R.coln);
+  ok(R.vs.name==='2025'&&R.vs.books===1&&R.vs.min===null,'… “vs 2025”: last year’s notebooks; no time to compare (the counters didn’t run then) '+JSON.stringify(R.vs));
+  ok(R.lines===1023&&R.about&&R.tools.join()==='pen,pencil,hl'&&R.cols.join()==='#1d1d1b,#23407a,#c0392b','… lines: 1,003 counted + 20 from the history (≈), the tools and the colours of the year '+JSON.stringify([R.lines,R.tools,R.cols]));
   ok(R.rh==='owl'&&R.wd===6&&R.day==='15 November'&&R.days>=40,'… when you create: a night owl, Saturdays, the biggest day 15 November, 40+ days in Foliet '+JSON.stringify([R.rh,R.wd,R.day,R.days]));
   ok(/^The Night-Owl /.test(R.style),'… your Foliet style: “'+R.style+'”');
 
@@ -94,22 +100,29 @@ const DEC18=new Date(2026,11,18,20,0);
     seen.push(s);await A.waitForTimeout(250);await shot(A,'recap-'+(i+1));await A.keyboard.press('ArrowRight')}
   const txt=seen.map(s=>s.t).join(' | ');
   ok(seen.every(s=>s.on===1&&s.fit)&&!/NaN|undefined|Infinity|null/.test(txt),'→ through every slide: one at a time, nothing outside the card, no “NaN/undefined”');
-  ok(/This year you started\s*5\s*new notebooks/i.test(txt)&&/The first: “Biology”, on 3 February/.test(txt),'… “This year you started 5 new notebooks”, the first “Biology” on 3 February');
+  ok(/This year you started\s*5\s*new notebooks/i.test(txt)&&/▲ 400% vs 2025/.test(txt)&&/Biology\s*Started on 3 February · 10 pages/.test(txt),'… “This year you started 5 new notebooks” (▲ 400% vs 2025), the first one shown: “Biology”, 3 February, 10 pages');
   ok(/48\s*pages/.test(txt)&&/24 drawn or written on/.test(txt)&&/4 from PDFs/.test(txt)&&/4 from templates/.test(txt),'… 48 pages, with what they are');
   ok(/Time in your notebooks/i.test(txt)&&/busiest month: November/.test(txt)&&/drawing history/.test(txt)&&/On this device/.test(txt),'… the time in your notebooks by month (busiest: November), counted on this device, the earlier months from the drawing history');
-  ok(/notebook of the year\s*Sketches/i.test(txt),'… your notebook of the year: Sketches');
+  const tt=seen.find(z=>/Your top notebooks/i.test(z.t));ok(tt&&/Nº 1 · 11 hours\s*Sketches/.test(tt.t)&&/2\s*Biology/.test(tt.t),'… your top notebooks: Nº 1 Sketches (11 hours), then Biology… '+(tt?tt.t.slice(0,160):''));
   ok(/night owl/.test(txt)&&/favourite day: Saturdays/.test(txt)&&/biggest day: 15 November/.test(txt),'… when you create: a night owl, Saturdays, the biggest day');
-  ok(/~1,020\s*lines drawn/.test(txt)&&/go-to tool: Pen/.test(txt)&&/colours of the year/i.test(txt),'… ~1,020 lines, your go-to tool, your colours');
+  ok(/~1,023\s*lines drawn/.test(txt)&&/go-to tool: Pen/.test(txt)&&/colours of the year/i.test(txt),'… ~1,023 lines, your go-to tool, your colours');
   ok(/Little things that add up/.test(txt)&&/30\s*words written/.test(txt)&&/timelapse videos/.test(txt)&&/page styles changed/.test(txt),'… the little things (photos, notes, words, PDFs, timelapses, page styles…)');
   ok(/You showed up/i.test(txt)&&/days in Foliet/.test(txt),'… the days you showed up');
-  ok(/Your Foliet style/i.test(txt)&&/The Night-Owl/.test(txt)&&/nothing here is sent anywhere/.test(txt),'… your Foliet style, made on your device');
+  ok(/Your year in pages/i.test(txt)&&/pages you drew or wrote on/.test(txt)&&/Locked notebooks stay out/.test(txt),'… your year in pages: the collage');
+  ok(/Your Foliet style/i.test(txt)&&/Tap to reveal your Foliet style/.test(txt)&&/nothing here is sent anywhere/.test(txt),'… your Foliet style – to reveal, made on your device');
   ok(!/Journal/.test(txt),'… a locked notebook with its name hidden is never named');
   // the picture
-  await A.waitForFunction(()=>{const im=$('#recap .rc-pic img');return im&&im.naturalWidth>0},null,{timeout:15000});
-  const pic=await A.evaluate(()=>{const im=$('#recap .rc-pic img');return [im.naturalWidth,im.naturalHeight]});
-  ok(pic[0]===1080&&pic[1]===1920,'the last slide: a picture of your year, 1080 × 1920 (a story) '+pic);
+  await A.waitForFunction(()=>{const im=$('#recap .rc-sc img');return im&&im.naturalWidth>0},null,{timeout:20000});
+  ok(await A.evaluate(()=>{const im=$('#recap .rc-sc img');return im.naturalWidth===1080&&im.naturalHeight===1350}),'the collage: a picture of your pages, 1080 × 1350 (a post)');
+  const rv0=await A.evaluate(()=>({after:getComputedStyle($('#recap .rc-s9 .rc-after')).display,on:$('#recap .rc-s9 .rc-reveal').classList.contains('on')}));
+  await A.click('#recap .rc-s9 .rc-reveal');await A.waitForTimeout(500);
+  const rv1=await A.evaluate(()=>({after:getComputedStyle($('#recap .rc-s9 .rc-after')).display,lab:$('#recap .rc-s9 .rc-reveal').getAttribute('aria-label'),still:$('#recap .rc-s9').classList.contains('on')}));
+  ok(rv0.after==='none'&&!rv0.on&&rv1.after==='flex'&&/^The Night-Owl /.test(rv1.lab)&&rv1.still,'the last slide: “Tap to reveal your Foliet style” – then '+rv1.lab+', and the picture');
+  await A.waitForFunction(()=>{const im=$('#recap .rc-s9 .rc-pic img');return im&&im.naturalWidth>0},null,{timeout:15000});
+  const pic=await A.evaluate(()=>{const im=$('#recap .rc-s9 .rc-pic img');return [im.naturalWidth,im.naturalHeight]});
+  ok(pic[0]===1080&&pic[1]===1920,'… a picture of your year, 1080 × 1920 (a story) '+pic);
   await shot(A,'recap-last');
-  const [dl]=await Promise.all([A.waitForEvent('download',{timeout:10000}),A.click('#recap .rc-acts .rc-btn')]);
+  const [dl]=await Promise.all([A.waitForEvent('download',{timeout:10000}),A.click('#recap .rc-s9 .rc-acts .rc-btn')]);
   ok(dl.suggestedFilename()==='foliet-2026-in-foliet.png','… “Save the picture” saves foliet-2026-in-foliet.png');
   // back and forth: arrows, clicks on the sides, Escape
   await A.keyboard.press('ArrowLeft');let at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));
@@ -120,6 +133,36 @@ const DEC18=new Date(2026,11,18,20,0);
   await A.mouse.click(cb[0]+cb[2]*.8,cb[1]+cb[3]*.5);await A.waitForTimeout(150);
   at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));ok(at===r0.n-2,'… on the right side, forward');
   await A.keyboard.press('Escape');await A.waitForTimeout(200);ok(!(await A.$('#recap')),'Escape closes it');
+  // tap things: a new notebook, a top notebook, a month, a colour – the slide stays
+  await A.evaluate(()=>openRecap(2026));await A.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>3,null,{timeout:15000});
+  const goTo=cls=>A.evaluate(c=>{const all=[...document.querySelectorAll('#recap .rc-sl')],j=all.findIndex(s=>s.classList.contains(c));for(let k=0;k<j;k++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));return j},cls);
+  const onIs=c=>A.evaluate(c=>$('#recap .rc-sl.on').classList.contains(c),c);
+  await goTo('rc-s1');await A.waitForTimeout(500);await A.click('#recap .rc-s1 .rc-bk:nth-child(2)');await A.waitForTimeout(300);
+  ok(await onIs('rc-s1')&&/Sketches/.test(await A.evaluate(()=>$('#recap .rc-s1 .rc-binfo').textContent))&&await A.evaluate(()=>$('#recap .rc-s1 .rc-bk:nth-child(2)').classList.contains('on')),'tap a new notebook: it lifts and its name, start and pages show – the slide stays');
+  await A.keyboard.press('ArrowRight');await A.keyboard.press('ArrowRight');await A.waitForTimeout(500);
+  await A.click('#recap .rc-s3 .rc-bar:nth-child(10)');await A.waitForTimeout(200);
+  ok(await onIs('rc-s3')&&/October · 39 min/.test(await A.evaluate(()=>$('#recap .rc-s3 .rc-tip').textContent)),'tap a month’s bar: “October · 39 min”');
+  await A.keyboard.press('ArrowRight');await A.waitForTimeout(500);
+  await A.click('#recap .rc-s4 .rc-ri:nth-child(2)');await A.waitForTimeout(400);
+  const ft=await A.evaluate(()=>$('#recap .rc-s4 .rc-feat').textContent);ok(await onIs('rc-s4')&&/Nº 2 · 3 h 59 min\s*Biology/.test(ft),'tap your Nº 2 notebook: it comes to the front '+ft.slice(0,80));
+  await A.evaluate(()=>{const all=[...document.querySelectorAll('#recap .rc-sl')];const j=all.findIndex(s=>s.classList.contains('rc-s6')),k=all.findIndex(s=>s.classList.contains('on'));for(let q=k;q<j;q++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))});await A.waitForTimeout(500);
+  await A.click('#recap .rc-s6 .rc-sw button:nth-child(2)');await A.waitForTimeout(200);
+  ok(await onIs('rc-s6')&&/#23407A · 30% of your lines/.test(await A.evaluate(()=>$('#recap .rc-s6 .rc-cols').textContent)),'tap a colour: “#23407A · 30% of your lines”');
+  await A.keyboard.press('Escape');
+  // last month's recap (1–7 December: November)
+  await A.clock.setSystemTime(new Date(2026,11,3,12));await A.evaluate(()=>{localStorage.removeItem('sb-rcbar:'+ACC.libUid);renderShelf()});
+  const ms=await A.evaluate(()=>({bar:!$('#rcbar').classList.contains('hidden')&&$('#rcbar').textContent,mi:$('#mrc').textContent}));
+  ok(/Your November in Foliet is ready/.test(ms.bar)&&/Your November in Foliet/.test(ms.mi),'1–7 December: the strip and the menu offer “Your November in Foliet” '+JSON.stringify(ms));
+  await A.click('#rcb-go');await A.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>3,null,{timeout:15000});
+  const mt=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].map(s=>s.textContent).join(' | '));
+  const mb=await A.evaluate(()=>document.querySelectorAll('#recap .rc-s3 .rc-bar').length);
+  ok(/November/.test(mt)&&/Your November in Foliet/.test(mt)&&mb===30&&/biggest day: 15 November/.test(mt)&&/Your top notebooks/.test(mt)&&/colours of the month/.test(mt)&&!/NaN|undefined/.test(mt),'… a month’s recap: November – time day by day (30 bars), the biggest day, your top notebooks, the colours of the month');
+  await A.keyboard.press('Escape');
+  await A.clock.setSystemTime(new Date(2027,0,5,12));await A.evaluate(()=>renderShelf());
+  ok(await A.evaluate(()=>/Your 2026 in Foliet/.test($('#mrc').textContent)&&!$('#mrc').classList.contains('hidden')),'5 January: still the year’s recap');
+  await A.clock.setSystemTime(new Date(2027,0,6,12));await A.evaluate(()=>renderShelf());
+  ok(await A.evaluate(()=>$('#mrc').classList.contains('hidden')&&$('#rcbar').classList.contains('hidden')),'6 January: the strip and the menu item are gone');
+  await A.clock.setSystemTime(DEC18);await A.evaluate(()=>renderShelf());
   // the strip: “See it”, then ✕ hides it for this season
   await A.click('#rcb-go');await A.waitForSelector('#recap');await A.click('#recap .rc-x');await A.waitForTimeout(200);
   await A.click('#rcb-x');await A.waitForTimeout(200);
@@ -138,7 +181,7 @@ const DEC18=new Date(2026,11,18,20,0);
   ok(await A.evaluate(()=>GEST.some(g=>g[0]==='Your year in Foliet')),'Help & shortcuts tells where to find it');
   const [dd]=await Promise.all([A.waitForEvent('download',{timeout:15000}),A.evaluate(()=>downloadMyData())]);
   const my=JSON.parse(fs.readFileSync(await dd.path(),'utf8'));
-  ok(my.yearInReview&&my.yearInReview.counters&&my.yearInReview.counters.y&&my.yearInReview.counters.y['2026'],'Download my data includes the recap’s counters (and says they stay on the device)');
+  ok(my.yearInReview&&my.yearInReview.counters&&my.yearInReview.counters.m&&my.yearInReview.counters.m['2026-11'],'Download my data includes the recap’s counters (and says they stay on the device)');
   // reduce motion
   await A.emulateMedia({reducedMotion:'reduce'});await A.evaluate(()=>openRecap(2026));await A.waitForSelector('#recap.still');
   ok(true,'with “reduce motion”: no animations');await A.keyboard.press('Escape');await A.emulateMedia({reducedMotion:'no-preference'});

@@ -1091,6 +1091,58 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #recap .rc-se .rc-btn{align-self:center}
 #recap.still *{animation:none!important;transition:none!important}
 @media (max-width:640px),(max-height:520px){#recap{background:#0b0b1a}#recap .rc-card{width:100vw;height:100dvh;border-radius:0}#recap .rc-nav{display:none}}
+/* Update 43: what you can tap – the new notebooks, your top notebooks, the bars, the colours, your style – and the collage */
+.rc-vs{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);font-size:min(3.5cqw,2cqh,14px);font-weight:600}
+.rc-vs.up{background:rgba(123,224,138,.22);color:#d4ffdc}.rc-vs.down{background:rgba(255,200,150,.16);color:#ffe4cc}
+.rc-row{display:flex;gap:min(3.4cqw,14px);width:calc(100% + 2*max(26px,7cqw));margin:0 calc(-1*max(26px,7cqw));padding:16px max(26px,7cqw) 12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;justify-content:safe center;touch-action:pan-x}
+.rc-row::-webkit-scrollbar{display:none}
+.rc-bk{flex:none;width:min(19cqw,12cqh);padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:center;transition:transform .28s cubic-bezier(.2,.7,.2,1),filter .28s;filter:saturate(.8) brightness(.86)}
+.rc-bk:hover{filter:none}.rc-bk.on{transform:translateY(-10px) scale(1.1);filter:none}
+.rc-bk.on .front{box-shadow:inset 8px 0 0 rgba(0,0,0,.22),0 0 0 3px #ffd27a,0 0 22px rgba(255,210,122,.55)}
+.rc-bk:focus-visible{outline:3px solid #ffd27a;outline-offset:4px;border-radius:6px}
+.rc-binfo{display:flex;flex-direction:column;gap:3px;width:100%;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.13)}
+.rc-binfo b{font-size:min(5cqw,2.9cqh,20px);overflow-wrap:anywhere}.rc-binfo span{opacity:.86;font-size:min(3.8cqw,2.2cqh,15px)}
+.rc-feat{display:flex;align-items:center;gap:min(5cqw,20px);width:100%}
+#recap .rc-feat .rc-cov.big{position:relative;flex:none;width:min(30cqw,18cqh);margin:4px 0;align-self:auto}
+.rc-medal{position:absolute;top:-14px;right:-14px;z-index:3;display:grid;place-items:center;min-width:40px;height:40px;padding:0 7px;border-radius:999px;background:#ffd27a;color:#3a2410;font-weight:800;font-size:17px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.rc-ftx{display:flex;flex-direction:column;gap:6px;min-width:0}.rc-ftx .rc-t{overflow-wrap:anywhere}.rc-fn{font-weight:700;color:#ffd27a;font-size:min(3.8cqw,2.2cqh,15px)}
+.rc-rank,.rc-tools{display:flex;flex-direction:column;gap:6px;width:100%}
+.rc-ri,.rc-tl{position:relative;display:grid;align-items:center;gap:10px;width:100%;padding:7px 12px 10px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;text-align:left;font:inherit;overflow:hidden}
+.rc-ri{grid-template-columns:auto auto minmax(0,1fr) auto;cursor:pointer}.rc-ri.on{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,210,122,.85)}
+.rc-ri:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.rc-rn{width:1.2em;text-align:center;font-weight:800;opacity:.85}
+.rc-cov.mini{width:min(7cqw,4.2cqh)}.rc-cov.mini .lbl,.rc-cov.mini .lkb,.rc-cov.mini .lkbig{display:none}
+.rc-rt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:min(4cqw,2.3cqh,16px)}
+.rc-ri small,.rc-tl small{opacity:.82;font-size:min(3.4cqw,2cqh,13px)}
+.rc-rb{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--v,0)*100%);border-radius:2px;background:linear-gradient(90deg,#ffd27a,#ff8f6b);transform-origin:left}
+.rc-sl.on .rc-rb{animation:rcbar .9s cubic-bezier(.2,.7,.2,1) .45s both}
+@keyframes rcbar{from{transform:scaleX(0)}}
+.rc-tl{grid-template-columns:auto minmax(0,1fr) auto}.rc-tl.top{background:rgba(255,255,255,.18)}.rc-tl.top .rc-rt{font-weight:700}
+#recap .rc-tl .rc-ti{width:min(9cqw,5.4cqh)}#recap .rc-tl:not(.top) .rc-ti{width:min(7cqw,4.2cqh);background:rgba(255,255,255,.85)}
+.rc-chart{display:flex;flex-direction:column;gap:6px;width:100%}
+.rc-tip{min-height:1.4em;font-size:min(3.6cqw,2.1cqh,15px);font-weight:600;opacity:0;transition:opacity .2s}.rc-tip.on{opacity:.95}
+.rc-bar{min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rc-bars.many{gap:2px}.rc-bars.many .rc-bar span{font-size:min(2.8cqw,1.6cqh,11px)}
+.rc-hours .rc-bar{flex:1;display:flex;align-items:flex-end;height:100%}.rc-hours .rc-bar i{flex:none;width:100%}
+.rc-bar.sel i{background:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+.rc-sw button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rc-sw button.on i{transform:scale(1.15);box-shadow:0 0 0 4px #fff,0 8px 18px rgba(0,0,0,.35)}.rc-sw i{transition:transform .2s}
+.rc-reveal{position:relative;display:grid;width:100%;min-height:min(26cqh,200px);padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;perspective:900px;transition:min-height .4s}
+.rc-rv-f,.rc-rv-b{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:22px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .75s cubic-bezier(.2,.7,.2,1)}
+.rc-rv-f{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 0 0 2px rgba(255,210,122,.65);font-weight:700;font-size:min(5cqw,2.9cqh,20px)}
+.rc-rv-q{font-size:min(12cqw,7cqh);animation:rcpulse 1.6s ease-in-out infinite}
+@keyframes rcpulse{50%{transform:scale(1.18) rotate(8deg)}}
+.rc-rv-b{transform:rotateY(180deg);background:rgba(255,255,255,.08)}
+.rc-reveal.on .rc-rv-f{transform:rotateY(-180deg)}.rc-reveal.on .rc-rv-b{transform:none}
+.rc-sl.shown .rc-reveal{min-height:0}
+.rc-after{display:none;flex-direction:column;align-items:center;gap:min(2cqh,14px);width:100%}
+.rc-sl.shown .rc-after{display:flex;animation:rcup .6s cubic-bezier(.2,.7,.2,1) .35s both}
+#recap .rc-s9-p{height:min(30cqh,54cqw)}
+#recap .rc-sc-p{aspect-ratio:4/5;height:min(46cqh,72cqw)}
+.rc-year.mon{font-size:min(19cqw,11cqh)}
+.rc-cf{position:absolute;top:-14px;z-index:5;width:8px;height:14px;border-radius:2px;pointer-events:none;animation:rcfall 2.3s cubic-bezier(.3,.6,.4,1) var(--d,0s) both}
+@keyframes rcfall{to{transform:translate(var(--x),110cqh) rotate(var(--r));opacity:.15}}
+#recap.still :is(.rc-rv-f,.rc-rv-b,.rc-bk){transition:none}
 /* the strip above the shelf while the season lasts */
 #rcbar{display:flex;align-items:center;gap:12px;max-width:980px;margin:-8px auto 22px;padding:8px 8px 8px 14px;border-radius:18px;background:linear-gradient(110deg,#2b2a6b,#6e2f74 58%,#c2547a);color:#fff;box-shadow:0 10px 26px -14px rgba(0,0,0,.6)}
 #rcbar .rcb-i{font-size:22px;line-height:1}#rcbar .rcb-t{flex:1;min-width:0;font-weight:600}
@@ -5897,55 +5949,75 @@ function askSetup(u,done){ // done: called when it closes
 function setFont(v){SET.font=v==='hand'?'hand':'default';saveSet();applySet();if(typeof syncSet==='function')syncSet()}
 
 /* ----- Your year in Foliet – the recap (Update 42, asked by the owner: “a recap of the year that's ending, after 15 December:
-   how many new notebooks, how much time in your notebooks each month, and anything else that helps”) -----
+   how many new notebooks, how much time in your notebooks each month, and anything else that helps”; Update 43: more
+   interactive – every new notebook and your top notebooks, tap them –, until 5 January, a monthly recap, “vs last year”
+   and a collage of the pages you drew) -----
    Made on the device, never sent anywhere:
-   - from your notebooks: the ones started this year (a notebook's id is the moment it was made), their pages, photos, notes, words;
-   - from small counters this device keeps for it – sb-rc:<uid> = {v, s: when they began, y: {year: {m, e: minutes a month with a
-     notebook open / in the editor, h: by hour, w: by weekday, d: by day, a: days the app was open, b: {notebook: {t: minutes,
-     s: strokes, p: pages worked on}}, f: features used (from use()), c: {colour: strokes}}}} – counted whether or not usage
+   - from your notebooks: the ones started in the period (a notebook's id is the moment it was made), their pages, photos, notes, words;
+   - from small counters this device keeps for it – sb-rc:<uid> = {v:2, s: when they began, m: {'YYYY-MM': {t, e: minutes with a
+     notebook open / in the editor, h: by hour, w: by weekday, d: {day: minutes}, a: {day: 1} – the days the app was open (day
+     numbers, dayNo()), b: {notebook: {t: minutes, s: strokes, p: {page: 1} worked on}}, f: features used (from use()),
+     c: {colour: strokes}}}}, the last 24 months (this year and the one before, for “vs last year”) – counted whether or not usage
      statistics are on, because they stay on the device (wipeLocal() removes them, Download my data includes them);
    - from the timelapse history, for the time before the counters began (each recorded change has its time – rcBack());
    - from your streak (the days you opened Foliet).
-   Shown once, on the shelf, between 15 December and 15 January (rcYear(), rcAuto()); any time in that window from the menu
-   (☰ → Your 2026 in Foliet) and the strip above the shelf. Story slides (openRecap()), the last one a picture to save or share. */
+   The year's recap: from 15 December to 5 January (rcYear()) – once on its own on the shelf (rcAuto()), then from the menu
+   (☰ → Your 2026 in Foliet) and the strip above the shelf. Last month's recap: on the 1st–7th of a month (rcMonthNow(); not
+   December's – the year's covers it), from the strip and the menu. Story slides (openRecap()); the last one a picture to keep. */
 const RC={uid:'',d:null,t:0},RC_VIEW=/[?&]view=/.test(location.search); // a live link's viewer: no account, nothing kept
-const rcEmpty=()=>({m:Array(12).fill(0),e:Array(12).fill(0),h:Array(24).fill(0),w:Array(7).fill(0),d:{},a:{},b:{},f:{},c:{}});
-const rcR=x=>Math.round(x*10)/10;
+const rcMk=()=>({t:0,e:0,h:Array(24).fill(0),w:Array(7).fill(0),d:{},a:{},b:{},f:{},c:{}});
+const rcR=x=>Math.round(x*10)/10,rcYM=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 function rcUid(){const u=ACC.libUid||'';if(u!==RC.uid){rcSave(true);RC.uid=u;RC.d=null}return RC_VIEW?'':u}
 function rcLoad(){if(RC.d)return RC.d;let d=null;try{d=JSON.parse(lsGet('sb-rc:'+RC.uid)||'null')}catch(e){}
-  if(!d||typeof d!=='object'||!d.y||typeof d.y!=='object')d={v:1,s:Date.now(),y:{}};if(!(d.s>0))d.s=Date.now();RC.d=d;return d}
-function rcYOf(y,make){const d=rcLoad(),k=String(y);if(!d.y[k]){if(!make)return rcEmpty();d.y[k]=rcEmpty()}const Y=d.y[k];
-  for(const [q,n] of [['m',12],['e',12],['h',24],['w',7]])if(!Array.isArray(Y[q])||Y[q].length!==n)Y[q]=Array(n).fill(0);
-  for(const q of ['d','a','b','f','c'])if(!Y[q]||typeof Y[q]!=='object'||Array.isArray(Y[q]))Y[q]={};return Y}
-const rcY=()=>rcYOf(new Date().getFullYear(),true);
+  if(!d||typeof d!=='object'||!d.m||typeof d.m!=='object'||Array.isArray(d.m))d={v:2,s:Date.now(),m:{}};if(!(d.s>0))d.s=Date.now();
+  const t=new Date(),old=rcYM(t.getFullYear()-2,t.getMonth());for(const k of Object.keys(d.m))if(k<=old)delete d.m[k]; // 24 months
+  RC.d=d;return d}
+function rcMo(y,m,make){const d=rcLoad(),k=rcYM(y,m);let B=d.m[k];if(!B){if(!make)return rcMk();B=d.m[k]=rcMk()}
+  if(!(B.t>=0))B.t=0;if(!(B.e>=0))B.e=0;for(const [q,n] of [['h',24],['w',7]])if(!Array.isArray(B[q])||B[q].length!==n)B[q]=Array(n).fill(0);
+  for(const q of ['d','a','b','f','c'])if(!B[q]||typeof B[q]!=='object'||Array.isArray(B[q]))B[q]={};return B}
+const rcB=()=>{const t=new Date();return rcMo(t.getFullYear(),t.getMonth(),true)};
 function rcSave(now){clearTimeout(RC.t);const f=()=>{if(RC.uid&&RC.d)lsSet('sb-rc:'+RC.uid,JSON.stringify(RC.d))};if(now)f();else RC.t=setTimeout(f,2000)}
-function rcUse(k,n){if(!rcUid())return;const f=rcY().f;f[k]=(f[k]||0)+n;rcSave()}
-const rcBk=(Y,id)=>{const k=String(id),B=Y.b[k]||(Y.b[k]={t:0,s:0,p:{}});if(!B.p||typeof B.p!=='object')B.p={};return B};
+function rcUse(k,n){if(!rcUid())return;const f=rcB().f;f[k]=(f[k]||0)+n;rcSave()}
+const rcBk=(B,id)=>{const k=String(id),K=B.b[k]||(B.b[k]={t:0,s:0,p:{}});if(!K.p||typeof K.p!=='object')K.p={};return K};
 function rcMark(stroke){ // a page was worked on (a stroke: with its colour)
-  if(!rcUid()||!cur||cur._view||pi<0)return;const Y=rcY(),B=rcBk(Y,cur.id);B.p[pi]=1;
-  if(stroke){B.s=(B.s||0)+1;const c=String(color||'').toLowerCase();if(tool!=='eraser'&&/^#[0-9a-f]{6}$/.test(c))Y.c[c]=(Y.c[c]||0)+1}
+  if(!rcUid()||!cur||cur._view||pi<0)return;const B=rcB(),K=rcBk(B,cur.id);K.p[pi]=1;
+  if(stroke){K.s=(K.s||0)+1;const c=String(color||'').toLowerCase();if(tool!=='eraser'&&/^#[0-9a-f]{6}$/.test(c))B.c[c]=(B.c[c]||0)+1}
   rcSave();
 }
 function rcTick(){ // every 30 s (with statsTick): the app on screen today; a notebook open and touched in the last 90 s → its time
   if(!rcUid()||document.visibilityState!=='visible')return;
-  const t=new Date(),Y=rcY(),day=dayNo(+t);Y.a[day]=1;
+  const t=new Date(),B=rcB(),day=dayNo(+t);B.a[day]=1;
   const ed=!$('#ed').classList.contains('hidden'),bv=!$('#bv').classList.contains('hidden');
   if(Date.now()-STATS.act>9e4||!cur||!(ed||bv)||cur._view){rcSave();return}
-  const mo=t.getMonth(),h=t.getHours(),w=t.getDay();
-  Y.m[mo]=rcR(Y.m[mo]+.5);if(ed)Y.e[mo]=rcR(Y.e[mo]+.5);Y.h[h]=rcR(Y.h[h]+.5);Y.w[w]=rcR(Y.w[w]+.5);Y.d[day]=rcR((Y.d[day]||0)+.5);
-  const B=rcBk(Y,cur.id);B.t=rcR((B.t||0)+.5);rcSave();
+  const h=t.getHours(),w=t.getDay();
+  B.t=rcR(B.t+.5);if(ed)B.e=rcR(B.e+.5);B.h[h]=rcR(B.h[h]+.5);B.w[w]=rcR(B.w[w]+.5);B.d[day]=rcR((B.d[day]||0)+.5);
+  const K=rcBk(B,cur.id);K.t=rcR((K.t||0)+.5);rcSave();
 }
 setInterval(rcTick,3e4);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')rcSave(true)});
-// the recap's season: 15 December – 15 January (in January it looks back at the year before)
-function rcYear(t=new Date()){const m=t.getMonth(),d=t.getDate();return m===11&&d>=15?t.getFullYear():m===0&&d<=15?t.getFullYear()-1:0}
+// the seasons: the year's recap from 15 December to 5 January (in January it looks back at the year before); last month's on the 1st–7th
+function rcYear(t=new Date()){const m=t.getMonth(),d=t.getDate();return m===11&&d>=15?t.getFullYear():m===0&&d<=5?t.getFullYear()-1:0}
+function rcMonthNow(t=new Date()){if(t.getDate()>7||t.getMonth()===0)return null;return {y:t.getFullYear(),m:t.getMonth()-1}}
+const rcP=p=>typeof p==='number'?{y:p}:p&&typeof p==='object'&&p.y?{y:p.y,m:p.m==null?undefined:p.m}:{y:new Date().getFullYear()};
+const rcKey=p=>p.m==null?String(p.y):rcYM(p.y,p.m),rcName=p=>p.m==null?String(p.y):RC_MON[p.m];
+const rcPrev=p=>p.m==null?{y:p.y-1}:p.m?{y:p.y,m:p.m-1}:{y:p.y-1,m:11};
+function rcSpan(p){const t0=p.m==null?+new Date(p.y,0,1):+new Date(p.y,p.m,1),t1=p.m==null?+new Date(p.y+1,0,1):+new Date(p.y,p.m+1,1);
+  return {t0,t1,D0:dayNo(t0),D1:dayNo(t1),ms:p.m==null?[...Array(12)].map((_,i)=>[p.y,i]):[[p.y,p.m]]}}
+function rcSum(p){ // the counters of a period, added up (S.mt: minutes month by month)
+  const S=rcMk();S.mt=[];
+  for(const [y,m] of rcSpan(p).ms){const B=rcMo(y,m,false);S.mt.push(+B.t||0);S.t+=+B.t||0;S.e+=+B.e||0;B.h.forEach((v,i)=>S.h[i]+=+v||0);B.w.forEach((v,i)=>S.w[i]+=+v||0);
+    for(const k in B.d)S.d[k]=(S.d[k]||0)+(+B.d[k]||0);for(const k in B.a)S.a[k]=1;
+    for(const k in B.b){const q=B.b[k]||{},s=S.b[k]||(S.b[k]={t:0,s:0,p:{}});s.t+=+q.t||0;s.s+=+q.s||0;Object.assign(s.p,q.p&&typeof q.p==='object'?q.p:{})}
+    for(const k in B.f)S.f[k]=(S.f[k]||0)+(+B.f[k]||0);for(const k in B.c)S.c[k]=(S.c[k]||0)+(+B.c[k]||0)}
+  return S;
+}
 const rcBorn=b=>{const t=Number(b&&b.id);return isFinite(t)&&t>1e12?t:0};
-async function rcBack(y0,until){ // before the counters began: the timelapse history – each recorded change has its time
-  const o={m:Array(12).fill(0),h:Array(24).fill(0),w:Array(7).fill(0),d:{},b:{},ch:0,n:0};if(until<=y0)return o;
+async function rcBack(t0,until){ // before the counters began: the timelapse history – each recorded change has its time
+  const o={m:Array(12).fill(0),h:Array(24).fill(0),w:Array(7).fill(0),d:{},b:{},ch:0,n:0};if(until<=t0)return o;
   const ev=[];
   for(const b of data.slice()){let L=[];try{L=await tlIdx(b.id)}catch(e){}
-    for(const e of L||[]){if(!e||!e.id||!e.n||(e.u&&e.u<y0))continue;let fr=[];try{fr=await tlFrames(e)}catch(x){}
-      for(const f of fr)if(f&&typeof f.t==='number'&&f.t>=y0&&f.t<until){ev.push([f.t,String(b.id)]);o.ch+=f.c>0?f.c:1}}}
+    for(const e of L||[]){if(!e||!e.id||!e.n||(e.u&&e.u<t0))continue;let fr=[];try{fr=await tlFrames(e)}catch(x){}
+      for(const f of fr)if(f&&typeof f.t==='number'&&f.t>=t0&&f.t<until){ev.push([f.t,String(b.id)]);o.ch+=f.c>0?f.c:1}}}
   ev.sort((a,b)=>a[0]-b[0]);o.n=ev.length;
   for(let i=0;i<ev.length;i++){const [t,id]=ev[i],g=i?t-ev[i-1][0]:Infinity,mn=(g<=3e5?g:3e4)/6e4,d=new Date(t),k=dayNo(t); // a gap over 5 min starts a new sitting
     o.m[d.getMonth()]+=mn;o.h[d.getHours()]+=mn;o.w[d.getDay()]+=mn;o.d[k]=(o.d[k]||0)+mn;o.b[id]=(o.b[id]||0)+mn}
@@ -5955,54 +6027,73 @@ const RC_TOOLS=[['pen','Pen'],['pencil','Pencil'],['brush','Brush'],['marker','M
 const RC_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const RC_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const rcDate=n=>{const d=new Date(n*864e5);return d.getUTCDate()+' '+RC_MON[d.getUTCMonth()]}; // a day number → “14 November”
-async function rcData(y){ // everything the recap shows, for year y
-  rcUid();const d=rcLoad(),Y=rcYOf(y,false),y0=+new Date(y,0,1),y1=+new Date(y+1,0,1),D0=Math.round(Date.UTC(y,0,1)/864e5),D1=Math.round(Date.UTC(y+1,0,1)/864e5);
-  const R={y,y0,y1};
-  // notebooks started this year, and what's in them
-  const own=data.filter(b=>!b.welcome&&!isMem(b)&&!b._guest&&!b._imp);R.shelf=own.length;
-  const nb=own.filter(b=>{const t=rcBorn(b);return t>=y0&&t<y1}).sort((a,b)=>rcBorn(a)-rcBorn(b));R.books=nb;
+const rcOwn=()=>data.filter(b=>!b.welcome&&!isMem(b)&&!b._guest&&!b._imp);
+const rcLines=f=>RC_TOOLS.reduce((a,[k])=>a+(+f['d_'+k]||0),0);
+function rcVs(p,d,own){ // the period before, for “▲ 40% vs 2025” – time, lines and days only if the counters covered all of it
+  const q=rcPrev(p),{t0,t1}=rcSpan(q),S=rcSum(q),ok=d.s<=t0+3*864e5,nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1});
+  return {name:rcName(q),books:nb.length,pages:nb.reduce((a,b)=>a+(b.pages||[]).length,0),min:ok?S.t:null,lines:ok?rcLines(S.f):null,days:ok?Object.keys(S.a).length:null};
+}
+function rcPick(S,nb,bt,max){ // the pages for the collage: the ones worked on in the period and the drawn pages of the new notebooks, a few from each notebook in turn
+  const has=(b,i)=>i>=0&&i<(b.pages||[]).length&&(b.pages[i]||(b.pv&&b.pv[i])||(b.objs&&b.objs[i]&&b.objs[i].length));
+  const ok=b=>b&&!b.welcome&&!b.lock&&!isMem(b)&&!b._guest,per=new Map();
+  for(const k in S.b){const b=data.find(x=>String(x.id)===k);if(!ok(b))continue;for(const i of Object.keys(S.b[k].p||{}).map(Number))if(has(b,i)){if(!per.has(b))per.set(b,new Set());per.get(b).add(i)}}
+  for(const b of nb){if(!ok(b))continue;for(let i=0;i<b.pages.length;i++)if(has(b,i)){if(!per.has(b))per.set(b,new Set());per.get(b).add(i)}}
+  const spread=a=>{const o=[],seen=new Set();for(let d=1;o.length<a.length;d*=2)for(let k=0;k<d;k++){const j=Math.floor((k+.5)*a.length/d);if(!seen.has(j)){seen.add(j);o.push(a[j])}}return o}; // first, middle, quarters… – the whole notebook, not just its first pages
+  const L=[...per.entries()].map(([b,s])=>[b,spread([...s].sort((a,c)=>a-c))]).sort((a,c)=>(bt[String(c[0].id)]||0)-(bt[String(a[0].id)]||0)||c[1].length-a[1].length);
+  const out=[];let n=0;L.forEach(x=>n+=x[1].length);
+  for(let r=0;out.length<max&&L.some(x=>x[1].length>r);r++)for(const [b,ps] of L){if(out.length>=max)break;if(ps.length>r)out.push({b,i:ps[r]})}
+  return {pages:out,n};
+}
+async function rcData(p){ // everything the recap shows, for a year {y} or a month {y, m}
+  p=rcP(p);rcUid();const d=rcLoad(),{t0,t1,D0,D1}=rcSpan(p),S=rcSum(p),mon=p.m!=null;
+  const R={p,y:p.y,m:p.m,mon,t0,t1,name:rcName(p)};
+  // notebooks started in the period, and what's in them
+  const own=rcOwn();R.shelf=own.length;
+  const nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1}).sort((a,b)=>rcBorn(a)-rcBorn(b));R.books=nb;
   let pages=0,drawn=0,pdf=0,tpl=0,pics=0,notes=0,texts=0,words=0;
   for(const b of nb){const P=(b.pages||[]).length;pages+=P;
     for(let i=0;i<P;i++){const os=(b.objs&&b.objs[i])||[],st=b.ps&&b.ps[i],ly=b.lay&&b.lay[i];
       if(st&&st.p==='tpl')tpl++;else if(b.bg&&b.bg[i])pdf++;
       if(b.pages[i]||os.length||(ly&&Array.isArray(ly.L)&&ly.L.some(l=>l&&l.s)))drawn++;
       for(const o of os){if(!o)continue;if(o.k==='img'&&!o.lb)pics++;else if(o.k==='note'){if(o.c==='transparent')texts++;else notes++;const w=String(o.t||'').trim();if(w)words+=w.split(/\s+/).length}}}}
-  const F0=Y.f;pics=Math.max(pics,(+F0.photo||0)+(+F0.sticker||0)+(+F0.emoji||0));notes=Math.max(notes,+F0.note||0); // in your new notebooks, or what this device counted – the bigger
+  const F0=S.f;pics=Math.max(pics,(+F0.photo||0)+(+F0.sticker||0)+(+F0.emoji||0));notes=Math.max(notes,+F0.note||0); // in your new notebooks, or what this device counted – the bigger
   Object.assign(R,{pages,drawn,pdf,tpl,pics,notes,texts,words});
   // time: the counters, and before they began the drawing history
-  R.since=d.s;R.part=d.s>y0+14*864e5&&d.s<y1;
-  const bk=R.part?await rcBack(y0,Math.min(d.s,y1)):null;R.back=!!(bk&&bk.n);
-  const add=(a,b)=>a.map((x,i)=>x+(b?b[i]:0));
-  R.m=add(Y.m,bk&&bk.m);R.h=add(Y.h,bk&&bk.h);R.w=add(Y.w,bk&&bk.w);R.min=R.m.reduce((a,b)=>a+b,0);R.ed=Y.e.reduce((a,b)=>a+b,0);
-  const dm={};for(const k in Y.d)dm[k]=(dm[k]||0)+(+Y.d[k]||0);if(bk)for(const k in bk.d)dm[k]=(dm[k]||0)+bk.d[k];
-  const bt={};for(const k in Y.b)bt[k]=(bt[k]||0)+(+Y.b[k].t||0);if(bk)for(const k in bk.b)bt[k]=(bt[k]||0)+bk.b[k];
-  R.mo=R.min>0?R.m.indexOf(Math.max(...R.m)):-1;
+  R.since=d.s;R.part=d.s>t0+(mon?3:14)*864e5&&d.s<t1;
+  const bk=R.part?await rcBack(t0,Math.min(d.s,t1)):null;R.back=!!(bk&&bk.n);
+  R.series=mon?[...Array(D1-D0)].map((_,i)=>(+S.d[D0+i]||0)+(bk&&bk.d[D0+i]||0)):S.mt.map((v,i)=>v+(bk?bk.m[i]:0));
+  R.min=R.series.reduce((a,b)=>a+b,0);R.peak=R.min>0?R.series.indexOf(Math.max(...R.series)):-1;
+  R.h=S.h.map((v,i)=>v+(bk?bk.h[i]:0));R.w=S.w.map((v,i)=>v+(bk?bk.w[i]:0));R.ed=S.e;
+  const dm={};for(const k in S.d)dm[k]=(dm[k]||0)+(+S.d[k]||0);if(bk)for(const k in bk.d)dm[k]=(dm[k]||0)+bk.d[k];
+  const bt={};for(const k in S.b)bt[k]=(bt[k]||0)+(+S.b[k].t||0);if(bk)for(const k in bk.b)bt[k]=(bt[k]||0)+bk.b[k];R.bt=bt;
   const dk=Object.keys(dm).filter(k=>dm[k]>0&&+k>=D0&&+k<D1);R.day=dk.length?dk.reduce((a,b)=>dm[b]>dm[a]?b:a):null;R.dayMin=R.day?dm[R.day]:0;
   const hs=R.h.reduce((a,b)=>a+b,0);R.hrs=hs;
   if(hs>=10){const seg=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=R.h[i%24];return s};
-    const p=[['bird',seg(5,11)],['day',seg(11,17)],['eve',seg(17,22)],['owl',seg(22,29)]];R.rh=p.reduce((a,b)=>b[1]>a[1]?b:a)[0];
+    const q=[['bird',seg(5,11)],['day',seg(11,17)],['eve',seg(17,22)],['owl',seg(22,29)]];R.rh=q.reduce((a,b)=>b[1]>a[1]?b:a)[0];
     R.wd=R.w.indexOf(Math.max(...R.w))}
-  // the notebook you spent most time with (or, without time, the new one with most pages)
-  const byT=Object.keys(bt).filter(k=>bt[k]>=1).sort((a,b)=>bt[b]-bt[a]);
-  let fav=null;for(const k of byT){const b=data.find(x=>String(x.id)===k&&!x._guest);if(b){fav={b,min:bt[k]};break}}
-  if(!fav&&nb.length){const b=nb.reduce((a,b)=>b.pages.length>a.pages.length?b:a);if(b.pages.length>2)fav={b,min:0}}
-  R.fav=fav;
+  // your top notebooks (by time; without time, the new one with most pages)
+  const top=[];for(const k of Object.keys(bt).filter(k=>bt[k]>=1).sort((a,b)=>bt[b]-bt[a])){const b=data.find(x=>String(x.id)===k&&!x._guest);
+    if(b)top.push({b,min:bt[k],s:(S.b[k]&&S.b[k].s)||0,pp:Object.keys((S.b[k]&&S.b[k].p)||{}).length});if(top.length>=5)break}
+  if(!top.length&&nb.length){const b=nb.reduce((a,c)=>c.pages.length>a.pages.length?c:a);if(b.pages.length>2)top.push({b,min:0,s:0,pp:0})}
+  R.top=top;R.fav=top[0]||null;
   // lines, tools and colours
-  const tc=RC_TOOLS.map(([k,n])=>[k,n,+Y.f['d_'+k]||0]).filter(t=>t[2]>0).sort((a,b)=>b[2]-a[2]),tracked=tc.reduce((a,t)=>a+t[2],0);
+  const tc=RC_TOOLS.map(([k,n])=>[k,n,+S.f['d_'+k]||0]).filter(t=>t[2]>0).sort((a,b)=>b[2]-a[2]),tracked=tc.reduce((a,t)=>a+t[2],0);
   R.tools=tracked>=20?tc:[];R.lines=tracked+(bk?bk.ch:0);R.about=!!(bk&&bk.ch);
-  const cs=Object.entries(Y.c).filter(([c,n])=>/^#[0-9a-f]{6}$/.test(c)&&n>0).sort((a,b)=>b[1]-a[1]),ct=cs.reduce((a,c)=>a+c[1],0);
+  const cs=Object.entries(S.c).filter(([c,n])=>/^#[0-9a-f]{6}$/.test(c)&&n>0).sort((a,b)=>b[1]-a[1]),ct=cs.reduce((a,c)=>a+c[1],0);
   R.cols=ct>=20?cs.slice(0,5).map(([c,n])=>[c,n/ct]):[];
-  R.f=Y.f;
+  R.f=S.f;
   // the days you were here: the app open, time in a notebook, drawing history, the streak
-  const days=new Set();for(const k in Y.a)days.add(+k);dk.forEach(k=>days.add(+k));
+  const days=new Set();for(const k in S.a)days.add(+k);dk.forEach(k=>days.add(+k));
   const st=typeof stkNow==='function'?stkNow():null,fz=new Set(st&&Array.isArray(st.fz)?st.fz:[]);
   if(st){const run=(a,b)=>{if(!(a>0&&b>=a))return;for(let x=Math.max(a,D0);x<=Math.min(b,D1-1);x++)if(!fz.has(x))days.add(x)};run(st.s,st.d);run(st.ps,st.pd)}
-  const inY=[...days].filter(x=>x>=D0&&x<D1);R.days=inY.length;
+  R.days=[...days].filter(x=>x>=D0&&x<D1).length;
   let best=0,cnt=0;for(let x=D0;x<D1;x++){if(days.has(x))cnt++;else if(fz.has(x)&&cnt){}else cnt=0;best=Math.max(best,cnt)}R.best=best;
   R.fzn=[...fz].filter(x=>x>=D0&&x<D1).length;
   // your Foliet style: what you did most, and when
-  const f=Y.f,sc={sketch:(R.lines||0)-(+f.d_hl||0),write:words*2+texts*20,read:pdf*15+(+f.d_hl||0),scrap:pics*25+notes*20+((+f.sticker||0)+(+f.emoji||0))*20,plan:tpl*15};
+  const f=S.f,sc={sketch:(R.lines||0)-(+f.d_hl||0),write:words*2+texts*20,read:pdf*15+(+f.d_hl||0),scrap:pics*25+notes*20+((+f.sticker||0)+(+f.emoji||0))*20,plan:tpl*15};
   R.type=Object.entries(sc).reduce((a,b)=>b[1]>a[1]?b:a,['sketch',0])[0];
+  // vs the period before, and the pages for the collage
+  R.vs=rcVs(p,d,own);R.col=rcPick(S,nb,bt,mon?12:24);
   R.empty=!nb.length&&R.min<5&&!R.lines&&R.days<2;
   return R;
 }
@@ -6014,94 +6105,144 @@ const rcStyle=R=>'The '+(R.rh?RC_RH[R.rh][2]+' ':'')+RC_TYPE[R.type][0];
 function rcFmt(min){min=Math.round(min);if(min<60)return min+' min';const h=Math.floor(min/60),m=min%60;return h>=10?h+' hours':h+' h'+(m?' '+m+' min':'')}
 const rcNum=n=>n%1?(+n).toFixed(1):Math.round(n).toLocaleString('en-US');
 function rcBig(min){return min<60?[Math.round(min),Math.round(min)===1?'minute':'minutes']:[min<600?Math.round(min/6)/10:Math.round(min/60),'hours']}
-// the strip above the shelf and the menu item, while the season lasts
+function rcVsChip(a,b,name){ // ▲ 40% vs 2025 – only when there's something to compare with
+  if(b==null||!(b>0)||!(a>0))return null;const pc=Math.round((a-b)/b*100),c=el('span','rc-vs '+(pc>0?'up':pc<0?'down':''));
+  c.textContent=pc>0?'▲ '+pc+'% vs '+name:pc<0?'▼ '+(-pc)+'% vs '+name:'Same as '+name;return c}
+// what the strip and the menu offer now: the year's recap in its season, else last month's (if there's something in it)
+function rcHas(q){const {t0,t1}=rcSpan(q),B=rcMo(q.y,q.m,false);return B.t>=10||rcLines(B.f)>=20||rcOwn().some(b=>{const t=rcBorn(b);return t>=t0&&t<t1})}
+function rcCur(){const y=rcYear();if(y)return {y};const q=rcMonthNow();return q&&rcUid()&&rcHas(q)?q:null}
 function rcShelf(){
-  const y=rcYear(),uid=ACC.libUid,on=!!(y&&uid&&!RC_VIEW&&ACC.user),bar=$('#rcbar'),mi=$('#mrc');if(!bar||!mi)return;
-  mi.classList.toggle('hidden',!on);if(on)mi.querySelector('span').textContent='Your '+y+' in Foliet';
-  const show=on&&lsGet('sb-rcbar:'+uid)!==String(y)&&$('#storehd').classList.contains('hidden');bar.classList.toggle('hidden',!show);
-  if(show)bar.querySelector('.rcb-t').textContent='Your '+y+' in Foliet is ready';
+  const uid=ACC.libUid,p=uid&&!RC_VIEW&&ACC.user?rcCur():null,bar=$('#rcbar'),mi=$('#mrc');if(!bar||!mi)return;
+  mi.classList.toggle('hidden',!p);if(p)mi.querySelector('span').textContent='Your '+rcName(p)+' in Foliet';
+  const show=!!p&&lsGet('sb-rcbar:'+uid)!==rcKey(p)&&$('#storehd').classList.contains('hidden');bar.classList.toggle('hidden',!show);
+  if(show)bar.querySelector('.rcb-t').textContent='Your '+rcName(p)+' in Foliet is ready';
 }
-function rcAuto(){ // once a season, on the shelf, when nothing else is open – for an account that has been around a few days
+function rcAuto(){ // the year's recap, once a season, on the shelf, when nothing else is open – for an account that has been around a few days
   const y=rcYear(),u=ACC.user;if(!y||!u||RC_VIEW||ACC.gate||!ACC.libUid)return;const uid=ACC.libUid;rcShelf();
   if(lsGet('sb-rcseen:'+uid)===String(y))return;
   const made=Date.parse(u.metadata&&u.metadata.creationTime)||0;if(made&&Date.now()-made<3*864e5)return;
-  const Y=rcYOf(y,false),y0=+new Date(y,0,1),any=data.some(b=>!b.welcome&&rcBorn(b)>=y0)||Y.m.reduce((a,b)=>a+b,0)>=20;if(!any)return;
-  whenFree(()=>{if(ACC.libUid===uid&&lsGet('sb-rcseen:'+uid)!==String(y)&&!$('#recap'))openRecap(y)});
+  const y0=+new Date(y,0,1),any=data.some(b=>!b.welcome&&rcBorn(b)>=y0)||rcSum({y}).t>=20;if(!any)return;
+  whenFree(()=>{if(ACC.libUid===uid&&lsGet('sb-rcseen:'+uid)!==String(y)&&!$('#recap'))openRecap({y})});
 }
-function openRecap(y=rcYear()||new Date().getFullYear()){
-  if($('#recap'))return;use('recap');rcUid();rcSave(true);if(ACC.libUid)lsSet('sb-rcseen:'+ACC.libUid,String(y));
+function rcBurst(host){ // confetti (not with “reduce motion”)
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cs=['#ffd27a','#ff8fb8','#7be08a','#4da3ff','#fff','#f2c14e'];
+  for(let i=0;i<34;i++){const s=el('i','rc-cf');s.style.left=(4+Math.random()*92)+'%';s.style.background=cs[i%cs.length];s.style.setProperty('--d',(Math.random()*.5).toFixed(2)+'s');
+    s.style.setProperty('--x',(Math.random()*120-60).toFixed(0)+'px');s.style.setProperty('--r',(Math.random()*720-360).toFixed(0)+'deg');host.append(s);setTimeout(()=>s.remove(),2600)}
+}
+function openRecap(p0){
+  if($('#recap'))return;const p=rcP(p0||rcCur()||{y:new Date().getFullYear()}),mon=p.m!=null,nm=rcName(p),kp=rcKey(p);
+  use(mon?'recap_month':'recap');rcUid();rcSave(true);if(ACC.libUid&&!mon)lsSet('sb-rcseen:'+ACC.libUid,String(p.y));
   const back=document.activeElement,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const ov=el('div','');ov.id='recap';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your '+y+' in Foliet');if(red)ov.classList.add('still');
+  const ov=el('div','');ov.id='recap';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Your '+nm+' in Foliet');if(red)ov.classList.add('still');
   const card=el('div','rc-card');card.tabIndex=-1;const prog=el('div','rc-prog');prog.setAttribute('aria-hidden','true');
   const x=el('button','rc-x','✕');x.setAttribute('aria-label','Close');x.title='Close';
   const sls=el('div','rc-sls');card.append(sls,prog,x);
   const pv=el('button','rc-nav rc-pv'),nx=el('button','rc-nav rc-nx');pv.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';nx.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';pv.setAttribute('aria-label','Back');nx.setAttribute('aria-label','Next');
   const live=el('div','rc-sr');live.setAttribute('aria-live','polite');ov.append(card,pv,nx,live);document.body.append(ov);
-  let S=[],at=0,R=null,shot=null,url='';
+  let S=[],at=0,R=null;const urls=[];
   const mkS=(cls,bg)=>{const s=el('section','rc-sl '+cls);s.style.setProperty('--bg',bg);s.setAttribute('aria-roledescription','slide');return s};
   const add=(s,...k)=>{k.forEach((e,i)=>{if(e){e.classList.add('rc-in');e.style.setProperty('--i',i)}});s.append(...k.filter(Boolean));return s};
   const T=(c,t)=>el('div',c,t),big=(n,unit,pre)=>{const b=el('div','rc-big');const v=el('span','rc-n',pre||'');v.dataset.n=n;v.dataset.pre=pre||'';v.textContent=(pre||'')+rcNum(n);b.append(v);if(unit)b.append(el('span','rc-u',unit));return b};
-  const close=()=>{ov.remove();if(url)URL.revokeObjectURL(url);document.removeEventListener('keydown',key,true);try{back&&back.focus&&back.focus({preventScroll:true})}catch(e){}rcShelf()};
+  const close=()=>{ov.remove();urls.forEach(u=>URL.revokeObjectURL(u));document.removeEventListener('keydown',key,true);try{back&&back.focus&&back.focus({preventScroll:true})}catch(e){}rcShelf()};
   const go=i=>{if(!S.length)return;at=Math.max(0,Math.min(S.length-1,i));
     S.forEach((s,j)=>{s.classList.toggle('on',j===at);s.setAttribute('aria-hidden',String(j!==at));s.inert=j!==at});
     prog.innerHTML='';S.forEach((s,j)=>prog.append(el('i',j<at?'done':j===at?'on':'')));
     pv.disabled=at===0;nx.disabled=at===S.length-1;
     const s=S[at];live.textContent=(at+1)+' of '+S.length+': '+(s.getAttribute('aria-label')||'');
-    s.querySelectorAll('[data-n]').forEach(v=>{const n=+v.dataset.n,p=v.dataset.pre;if(red||n<2){v.textContent=p+rcNum(n);return}const t0=performance.now(),dec=n%1?1:0;
-      const f=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3),q=n*e;v.textContent=p+(dec?q.toFixed(1):Math.round(q).toLocaleString('en-US'));if(k<1&&ov.isConnected&&s.classList.contains('on'))requestAnimationFrame(f);else v.textContent=p+(dec?n.toFixed(1):rcNum(n))};requestAnimationFrame(f)});
+    s.querySelectorAll('[data-n]').forEach(v=>{const n=+v.dataset.n,q=v.dataset.pre;if(red||n<2){v.textContent=q+rcNum(n);return}const t0=performance.now(),dec=n%1?1:0;
+      const f=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3),z=n*e;v.textContent=q+(dec?z.toFixed(1):Math.round(z).toLocaleString('en-US'));if(k<1&&ov.isConnected&&s.classList.contains('on'))requestAnimationFrame(f);else v.textContent=q+(dec?n.toFixed(1):rcNum(n))};requestAnimationFrame(f)});
     if(s._on)s._on()};
   function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowRight'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}}
   document.addEventListener('keydown',key,true);
   x.onclick=close;pv.onclick=e=>{e.stopPropagation();go(at-1)};nx.onclick=e=>{e.stopPropagation();go(at+1)};
   ov.addEventListener('click',e=>{if(e.target===ov)close()});
-  let p0=null,swp=false; // tap the right side (or swipe left) = next, the left third (or swipe right) = back
-  card.addEventListener('pointerdown',e=>{p0=[e.clientX,e.clientY];swp=false});
-  card.addEventListener('pointerup',e=>{if(!p0)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];p0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){swp=true;go(at+(dx<0?1:-1))}});
-  card.addEventListener('click',e=>{if(swp){swp=false;return}if(e.target.closest('button,a,input'))return;const r=card.getBoundingClientRect();go(at+(e.clientX-r.left<r.width*.3?-1:1))});
+  let p1=null,swp=false; // tap the right side (or swipe left) = next, the left third (or swipe right) = back; what you can tap (.rc-tap) and the scrolling row of notebooks keep their own
+  card.addEventListener('pointerdown',e=>{p1=e.target.closest('.rc-row,.rc-tap')?null:[e.clientX,e.clientY];swp=false});
+  card.addEventListener('pointerup',e=>{if(!p1)return;const dx=e.clientX-p1[0],dy=e.clientY-p1[1];p1=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){swp=true;go(at+(dx<0?1:-1))}});
+  card.addEventListener('click',e=>{if(swp){swp=false;return}if(e.target.closest('button,a,input,.rc-tap,.rc-row'))return;const r=card.getBoundingClientRect();go(at+(e.clientX-r.left<r.width*.3?-1:1))});
   // 1 – the start (shown while the year is put together)
   const first=(ACC.user&&ACC.user.displayName||'').trim().split(/\s+/)[0]||'';
   const s0=mkS('rc-s0','radial-gradient(circle at 82% 12%,#ff8fb8aa,transparent 46%),radial-gradient(circle at 10% 92%,#4da3ffaa,transparent 50%),linear-gradient(160deg,#1b1f4b,#4b2a80 55%,#7a2f6e)');
-  s0.setAttribute('aria-label','Your '+y+' in Foliet');
+  s0.setAttribute('aria-label','Your '+nm+' in Foliet');
   const art=el('div','rc-art');art.setAttribute('aria-hidden','true');art.innerHTML='<i></i><i></i><i></i><b></b>';
-  const hint=T('rc-hint','Getting your year ready…');
-  add(s0,T('rc-k','Foliet Sketchbook'),art,T('rc-year',String(y)),T('rc-t',first?first+', here’s your year in Foliet':'Your year in Foliet'),T('rc-p','A look back at everything you made.'),hint);
+  const hint=T('rc-hint',mon?'Getting your month ready…':'Getting your year ready…');
+  add(s0,T('rc-k',mon?'Foliet Sketchbook · '+p.y:'Foliet Sketchbook'),art,T('rc-year'+(mon?' mon':''),nm),
+    T('rc-t',mon?(first?first+', here’s your '+nm:'Your '+nm+' in Foliet'):(first?first+', here’s your year in Foliet':'Your year in Foliet')),T('rc-p',mon?'A look back at your month.':'A look back at everything you made.'),hint);
+  s0._on=()=>{if(!s0._b){s0._b=1;setTimeout(()=>rcBurst(s0),350)}};
   sls.append(s0);S=[s0];go(0);setTimeout(()=>card.focus({preventScroll:true}),50);
-  rcData(y).then(r=>{if(!ov.isConnected)return;R=r;build();hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click or press → to start';go(at)}).catch(e=>{console.warn('recap',e);hint.textContent='Your year couldn’t be put together right now.'});
-  function cover(b,cls){const w=el('div','rc-cov '+(cls||''));if(b)w.append(makeBook(b));return w}
+  rcData(p).then(r=>{if(!ov.isConnected)return;R=r;build();hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click or press → to start';go(at)}).catch(e=>{console.warn('recap',e);hint.textContent='Your '+(mon?'month':'year')+' couldn’t be put together right now.'});
+  const cover=(b,cls)=>{const w=el('div','rc-cov '+(cls||''));if(b)w.append(makeBook(b));return w};
+  const nmOf=b=>hideName(b)?'A locked notebook':bkName(b);
+  // a chart you can tap: each bar tells its value
+  function chart(cls,vals,lab,full,top){
+    const wrap=el('div','rc-chart '+cls),tip=el('div','rc-tip'),row=el('div',(cls==='rc-hours'?'rc-hours':'rc-bars')+(vals.length>12?' many':'')),mx=Math.max(...vals,1);
+    vals.forEach((v,i)=>{const b=el('button','rc-bar rc-tap'+(i===top?' top':''));b.type='button';const q=el('i');q.style.height=Math.max(v>0?4:1.5,v/mx*(cls==='rc-hours'?100:84))+'%';q.style.setProperty('--j',i);
+      b.setAttribute('aria-label',full(i)+': '+rcFmt(v));b.append(q);if(cls!=='rc-hours')b.append(el('span','',lab(i)));
+      b.onclick=e=>{e.stopPropagation();row.querySelectorAll('.sel').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');tip.textContent=full(i)+' · '+(v>0?rcFmt(v):'nothing');tip.classList.add('on')};row.append(b)});
+    tip.textContent=top>=0?full(top)+' · '+rcFmt(vals[top]):'';if(top>=0)tip.classList.add('on');
+    wrap.append(tip,row);return wrap;
+  }
+  function picSlide(cls,bg,label,kick,title,mk,file,btn,saved){ // a picture made on the device: shown, and Save / Share
+    const e=mkS(cls,bg);e.setAttribute('aria-label',label);const pic=el('div','rc-pic '+cls+'-p');const im=new Image();im.alt=label;pic.append(im);
+    const acts=el('div','rc-acts');const sv=el('button','rc-btn',btn),sh=el('button','rc-btn ghost','Share');sh.classList.add('hidden');acts.append(sv,sh);
+    let blob=null;e._mk=async()=>{if(blob)return;blob=await mk().catch(()=>null);if(!blob||!ov.isConnected)return;const u=URL.createObjectURL(blob);urls.push(u);im.src=u;
+      const f=new File([blob],file,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))sh.classList.remove('hidden');
+      sv.onclick=async ev=>{ev.stopPropagation();use(mon?'recap_month_save':'recap_save');if(await saveFile(file,blob))toast(saved)};
+      sh.onclick=async ev=>{ev.stopPropagation();use(mon?'recap_month_share':'recap_share');try{await navigator.share({files:[f],title:'My '+nm+' in Foliet',text:'My '+nm+' in Foliet Sketchbook'})}catch(z){if(z&&z.name!=='AbortError')toast('Couldn’t share it. Save the picture instead.')}}};
+    return {e,pic,acts,kick,title};
+  }
   function build(){
-    const s=[];
-    if(R.empty){const e=mkS('rc-se','linear-gradient(160deg,#16324f,#2a6f97 60%,#61a5c2)');e.setAttribute('aria-label','Your story is just beginning');
-      add(e,T('rc-emo','✏️'),T('rc-t','Your story is just beginning'),T('rc-p','Start a notebook, fill a few pages – and next December your year will be waiting here.'));
+    const s=[],vs=R.vs,M=mon?'this month':'this year';
+    if(R.empty){const e=mkS('rc-se','linear-gradient(160deg,#16324f,#2a6f97 60%,#61a5c2)');e.setAttribute('aria-label',mon?'A quiet month':'Your story is just beginning');
+      add(e,T('rc-emo','✏️'),T('rc-t',mon?'A quiet month':'Your story is just beginning'),T('rc-p',mon?'Open a notebook and fill a few pages – next month’s recap will have more to show.':'Start a notebook, fill a few pages – and next December your year will be waiting here.'));
       const ok=el('button','rc-btn','Let’s go');ok.onclick=close;add(e,ok);s.push(e)}
     else{
+      // every new notebook: tap one to see it
       if(R.books.length){const n=R.books.length,e=mkS('rc-s1','radial-gradient(circle at 85% 85%,#f2c14e99,transparent 45%),linear-gradient(160deg,#0f3d3e,#1f6f68 60%,#2d8a73)');
-        e.setAttribute('aria-label',n+' new notebooks');const fan=el('div','rc-fan'),fb=R.books.slice(-5);fb.forEach((b,i)=>{const c=cover(b),o=i-(fb.length-1)/2;c.style.setProperty('--o',o);c.style.zIndex=String(10-Math.round(Math.abs(o)*2));fan.append(c)});
-        const b0=R.books[0];add(e,T('rc-k','This year you started'),big(n,n===1?'new notebook':'new notebooks'),fan,
-          T('rc-p','The first: '+(hideName(b0)?'a locked notebook':'“'+bkName(b0)+'”')+', on '+rcDate(dayNo(rcBorn(b0)))+'.'),R.shelf>n?T('rc-s',R.shelf+' notebooks on your shelf now.'):null);s.push(e)}
+        e.setAttribute('aria-label',n+' new notebooks');const row=el('div','rc-row'),info=el('div','rc-binfo');info.setAttribute('aria-live','polite');
+        const pick=j=>{const b=R.books[j],t=R.bt[String(b.id)]||0;[...row.children].forEach((c,k)=>{c.classList.toggle('on',k===j);c.setAttribute('aria-pressed',String(k===j))});
+          info.innerHTML='';info.append(el('b','',nmOf(b)),el('span','','Started on '+rcDate(dayNo(rcBorn(b)))+' · '+b.pages.length+(b.pages.length===1?' page':' pages')+(t>=1?' · '+rcFmt(t):'')));
+          const c=row.children[j];if(c&&c.scrollIntoView&&row.scrollWidth>row.clientWidth)c.scrollIntoView({behavior:red?'auto':'smooth',block:'nearest',inline:'center'})};
+        R.books.forEach((b,j)=>{const c=el('button','rc-bk rc-tap');c.type='button';c.setAttribute('aria-label',nmOf(b));c.append(cover(b));c.onclick=ev=>{ev.stopPropagation();pick(j)};row.append(c)});
+        pick(0);
+        add(e,T('rc-k',mon?'In '+nm+' you started':'This year you started'),big(n,n===1?'new notebook':'new notebooks'),rcVsChip(n,vs.books,vs.name),row,info,
+          n>1?T('rc-s','Tap a notebook to see it.'+(R.shelf>n?' '+R.shelf+' notebooks on your shelf now.':'')):R.shelf>n?T('rc-s',R.shelf+' notebooks on your shelf now.'):null);s.push(e)}
       if(R.pages){const e=mkS('rc-s2','radial-gradient(circle at 15% 10%,#f08a5d88,transparent 45%),linear-gradient(160deg,#3b1d5a,#6b3592 60%,#8c3f86)');e.setAttribute('aria-label',R.pages+' pages');
         const ch=el('div','rc-chips');[[R.drawn,'✏️','drawn or written on'],[R.pdf,'📄','from PDFs'],[R.tpl,'🗓️','from templates']].forEach(([n,i,t])=>{if(n)ch.append(el('span','rc-chip',i+' '+rcNum(n)+' '+t))});
-        add(e,T('rc-k','In your new notebooks'),big(R.pages,R.pages===1?'page':'pages'),ch.childNodes.length?ch:null,T('rc-p',R.pages>=40?'Page after page – that’s a lot of paper you didn’t have to carry.':'Every page is a little piece of your year.'));s.push(e)}
+        add(e,T('rc-k','In your new notebooks'),big(R.pages,R.pages===1?'page':'pages'),rcVsChip(R.pages,vs.pages,vs.name),ch.childNodes.length?ch:null,T('rc-p',R.pages>=40?'Page after page – that’s a lot of paper you didn’t have to carry.':'Every page is a little piece of your '+(mon?'month':'year')+'.'));s.push(e)}
+      // time: by month (the year) or by day (the month) – tap a bar
       if(R.min>=5){const e=mkS('rc-s3','radial-gradient(circle at 85% 10%,#8da9c488,transparent 45%),linear-gradient(170deg,#0b2545,#13315c 55%,#1d4e89)');
         const [n,u]=rcBig(R.min);e.setAttribute('aria-label',rcFmt(R.min)+' in your notebooks');
-        const bars=el('div','rc-bars');const mx=Math.max(...R.m,1);R.m.forEach((v,i)=>{const b=el('div','rc-bar'+(i===R.mo?' top':''));const q=el('i');q.style.height=Math.max(v>0?4:1.5,v/mx*84)+'%';q.style.setProperty('--j',i);b.title=RC_MON[i]+': '+rcFmt(v);b.append(q,el('span','',RC_MON[i][0]));bars.append(b)});
-        bars.setAttribute('role','img');bars.setAttribute('aria-label','Time each month: '+R.m.map((v,i)=>RC_MON[i].slice(0,3)+' '+rcFmt(v)).join(', '));
-        add(e,T('rc-k','Time in your notebooks'),big(n,u),bars,R.mo>=0?T('rc-p','Your busiest month: '+RC_MON[R.mo]+' – '+rcFmt(R.m[R.mo])+'.'):null,
-          T('rc-s','On this device'+(R.part?'. Foliet began counting on '+rcDate(dayNo(R.since))+(R.back?'; before that, the time comes from your drawing history.':'.'):'.')));s.push(e)}
-      if(R.fav){const b=R.fav.b,e=mkS('rc-s4','radial-gradient(circle at 50% 38%,#e9b44c66,transparent 50%),linear-gradient(170deg,#2d1b14,#5a2e17 60%,#7a3e1d)');
-        const nm=hideName(b)?'A locked notebook':bkName(b);e.setAttribute('aria-label','Your notebook of the year: '+nm);
-        add(e,T('rc-k','Your notebook of the year'),cover(b,'big'),T('rc-t',nm),T('rc-p',[R.fav.min>=1?rcFmt(R.fav.min)+' together':'',b.pages.length+' pages'].filter(Boolean).join(' · ')));s.push(e)}
+        const dn=i=>R.mon?(i+1)+' '+RC_MON[R.m]:RC_MON[i],ch=chart('rc-mo',R.series,i=>R.mon?((i===0||(i+1)%7===1)?String(i+1):''):RC_MON[i][0],dn,R.peak);
+        add(e,T('rc-k','Time in your notebooks'),big(n,u),rcVsChip(R.min,vs.min,vs.name),ch,R.peak>=0?T('rc-p',(R.mon?'Your biggest day: ':'Your busiest month: ')+dn(R.peak)+' – '+rcFmt(R.series[R.peak])+'.'):null,
+          T('rc-s','Tap a bar to see it. On this device'+(R.part?'. Foliet began counting on '+rcDate(dayNo(R.since))+(R.back?'; before that, the time comes from your drawing history.':'.'):'.')));s.push(e)}
+      // your top notebooks: tap one to put it in front
+      if(R.top.length){const e=mkS('rc-s4','radial-gradient(circle at 30% 22%,#e9b44c66,transparent 45%),linear-gradient(170deg,#2d1b14,#5a2e17 60%,#7a3e1d)');
+        e.setAttribute('aria-label',(R.top.length>1?'Your top notebooks: ':'Your notebook of the '+(mon?'month':'year')+': ')+R.top.map(t=>nmOf(t.b)).join(', '));
+        const feat=el('div','rc-feat'),list=el('div','rc-rank'),mx=R.top[0].min||1;
+        const show=j=>{const t=R.top[j],b=t.b;feat.innerHTML='';const cv=cover(b,'big');cv.append(el('span','rc-medal',j===0?'👑':'#'+(j+1)));
+          const tx=el('div','rc-ftx');tx.append(el('div','rc-fn',(j===0?'Nº 1 · ':'Nº '+(j+1)+' · ')+(t.min>=1?rcFmt(t.min):'')),el('div','rc-t',nmOf(b)),el('div','rc-s',[b.pages.length+' pages',t.s?rcNum(t.s)+' lines':'',t.pp?t.pp+(t.pp===1?' page worked on':' pages worked on'):''].filter(Boolean).join(' · ')));
+          feat.append(cv,tx);list.querySelectorAll('.rc-ri').forEach((r,k)=>{r.classList.toggle('on',k===j);r.setAttribute('aria-pressed',String(k===j))});
+          if(!red){cv.animate([{transform:'translateY(10px) scale(.94)',opacity:.4},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'})}};
+        R.top.forEach((t,j)=>{const r=el('button','rc-ri rc-tap');r.type='button';const bar=el('i','rc-rb');bar.style.setProperty('--v',Math.max(.06,t.min/mx).toFixed(3));
+          r.append(el('b','rc-rn',String(j+1)),cover(t.b,'mini'),el('span','rc-rt',nmOf(t.b)),el('small','',t.min>=1?rcFmt(t.min):t.b.pages.length+' pages'),bar);r.onclick=ev=>{ev.stopPropagation();show(j)};list.append(r)});
+        show(0);
+        add(e,T('rc-k',R.top.length>1?'Your top notebooks':'Your notebook of the '+(mon?'month':'year')),feat,R.top.length>1?list:null,R.top.length>1?T('rc-s','Tap a notebook to put it in front.'):null);s.push(e)}
       if(R.rh){const r=RC_RH[R.rh],pal={bird:'radial-gradient(circle at 50% 100%,#fda085cc,transparent 60%),linear-gradient(180deg,#2c3e74,#c2547a)',day:'radial-gradient(circle at 80% 10%,#ffe08acc,transparent 45%),linear-gradient(170deg,#1d5fa3,#3e8ed0 60%,#5aa9e6)',
           eve:'radial-gradient(circle at 20% 90%,#ff9a8b99,transparent 50%),linear-gradient(170deg,#2b1e4a,#5b3a7a 60%,#8e4a7e)',owl:'radial-gradient(circle at 78% 14%,#f6f1c9aa,transparent 9%),radial-gradient(circle at 78% 14%,#f6f1c933,transparent 40%),linear-gradient(170deg,#070a1f,#14183d 55%,#2b2d6e)'}[R.rh];
-        const e=mkS('rc-s5',pal);e.setAttribute('aria-label',r[1]);const hb=el('div','rc-hours');const mx=Math.max(...R.h,1);
-        R.h.forEach((v,i)=>{const q=el('i');q.style.height=Math.max(2,v/mx*100)+'%';q.style.setProperty('--j',i);q.title=i+':00 – '+rcFmt(v);hb.append(q)});hb.setAttribute('role','img');hb.setAttribute('aria-label','Time by hour of the day');
+        const e=mkS('rc-s5',pal);e.setAttribute('aria-label',r[1]);const top=R.h.indexOf(Math.max(...R.h));
+        const hb=chart('rc-hours',R.h,()=>'',i=>String(i).padStart(2,'0')+':00–'+String((i+1)%24).padStart(2,'0')+':00',top);
         const lb=el('div','rc-hl');['00','06','12','18','24'].forEach(t=>lb.append(el('span','',t)));
-        add(e,T('rc-k','When you create'),T('rc-emo',r[0]),T('rc-t',r[1]),hb,lb,T('rc-p','Your favourite day: '+RC_DAY[R.wd]+'s.'),R.day&&R.dayMin>=10?T('rc-s','Your biggest day: '+rcDate(+R.day)+' – '+rcFmt(R.dayMin)+'.'):null);s.push(e)}
+        add(e,T('rc-k','When you create'),T('rc-emo',r[0]),T('rc-t',r[1]),hb,lb,T('rc-p','Your favourite day: '+RC_DAY[R.wd]+'s.'),R.day&&R.dayMin>=10&&!R.mon?T('rc-s','Your biggest day: '+rcDate(+R.day)+' – '+rcFmt(R.dayMin)+'.'):null);s.push(e)}
       if(R.lines){const e=mkS('rc-s6','radial-gradient(circle at 12% 88%,#99ddcc88,transparent 46%),linear-gradient(165deg,#0f2a3f,#165a72 60%,#1f7f8b)');e.setAttribute('aria-label',rcNum(R.lines)+' lines drawn');
-        let tool=null;if(R.tools.length){const [k,nm,n]=R.tools[0],tot=R.tools.reduce((a,t)=>a+t[2],0);tool=el('div','rc-tool');const ic=document.querySelector('#tools [data-t="'+k+'"] svg');
-          const i=el('span','rc-ti');if(ic)i.append(ic.cloneNode(true));tool.append(i,el('span','',''));tool.lastChild.append(el('b','','Your go-to tool: '+nm),el('small','',Math.round(n/tot*100)+'% of your lines'))}
-        const then=R.tools.slice(1,4).map(([k,nm,n])=>nm+' '+Math.max(1,Math.round(n/R.tools.reduce((a,t)=>a+t[2],0)*100))+'%').join(' · ');
-        let cols=null;if(R.cols.length){cols=el('div','rc-cols');cols.append(el('div','rc-s','Your colours of the year'));const row=el('div','rc-sw');R.cols.forEach(([c,p])=>{const w=el('span','');const d=el('i');d.style.background=c;w.append(d,el('small','',Math.max(1,Math.round(p*100))+'%'));row.append(w)});cols.append(row)}
-        add(e,T('rc-k','With your pen'),big(R.lines,R.lines===1?'line drawn':'lines drawn',R.about?'~':''),tool,R.tools.length>1?T('rc-s','Then: '+then):null,cols);s.push(e)}
+        const tot=R.tools.reduce((a,t)=>a+t[2],0);let tool=null;
+        if(R.tools.length){tool=el('div','rc-tools');R.tools.slice(0,4).forEach(([k,nm2,n],j)=>{const r=el('div','rc-tl'+(j?'':' top'));const ic=document.querySelector('#dtypes [data-k="'+k+'"] svg')||document.querySelector('#tools [data-t="'+k+'"] svg');
+          const i=el('span','rc-ti');if(ic)i.append(ic.cloneNode(true));const bar=el('i','rc-rb');bar.style.setProperty('--v',(n/R.tools[0][2]).toFixed(3));
+          r.append(i,el('span','rc-rt',j?nm2:'Your go-to tool: '+nm2),el('small','',Math.max(1,Math.round(n/tot*100))+'%'),bar);tool.append(r)})}
+        let cols=null;if(R.cols.length){cols=el('div','rc-cols');const tip=el('div','rc-s','Your colours of the '+(mon?'month':'year')+' – tap one');cols.append(tip);const row=el('div','rc-sw');
+          R.cols.forEach(([c,q])=>{const w=el('button','rc-tap');w.type='button';const d=el('i');d.style.background=c;w.setAttribute('aria-label',c+', '+Math.max(1,Math.round(q*100))+'% of your lines');
+            w.append(d,el('small','',Math.max(1,Math.round(q*100))+'%'));w.onclick=ev=>{ev.stopPropagation();row.querySelectorAll('.on').forEach(z=>z.classList.remove('on'));w.classList.add('on');tip.textContent=c.toUpperCase()+' · '+Math.max(1,Math.round(q*100))+'% of your lines'};row.append(w)});cols.append(row)}
+        add(e,T('rc-k','With your pen'),big(R.lines,R.lines===1?'line drawn':'lines drawn',R.about?'~':''),rcVsChip(R.lines,vs.lines,vs.name),tool,cols);s.push(e)}
       const f=R.f,tl=[[R.pics,'🖼️','photos & stickers'],[R.notes,'🗒️','sticky notes'],[R.words,'✍️','words written'],[+f.pdf||0,'📄','PDFs imported'],[+f.timelapse||0,'🎬','timelapse videos'],
         [(+f.share_live||0)+(+f.share_team||0),'🔗','notebooks shared'],[+f.page_style||0,'🎨','page styles changed'],[+f.undo||0,'↩️','times you pressed Undo']].filter(t=>t[0]>0).slice(0,6);
       if(tl.length>=2){const e=mkS('rc-s7','radial-gradient(circle at 85% 15%,#f39c6b88,transparent 45%),linear-gradient(165deg,#3d1538,#6e2a5c 60%,#8e3a6b)');e.setAttribute('aria-label','And there’s more');
@@ -6109,20 +6250,45 @@ function openRecap(y=rcYear()||new Date().getFullYear()){
         add(e,T('rc-k','And there’s more'),T('rc-t','Little things that add up'),g);s.push(e)}
       if(R.days>=2){const e=mkS('rc-s8','radial-gradient(circle at 50% 30%,#ffb34788,transparent 45%),linear-gradient(170deg,#2b0f0e,#6e2408 60%,#a23e00)');e.setAttribute('aria-label',R.days+' days in Foliet');
         const fl=el('div','stk-flame rc-flame');fl.setAttribute('aria-hidden','true');fl.innerHTML=FLAME;
-        add(e,T('rc-k','You showed up'),fl,big(R.days,'days in Foliet'),R.best>=2?T('rc-p','Your longest streak this year: '+R.best+' days.'):null,R.fzn?T('rc-s','Streak freezes saved you '+(R.fzn===1?'once':R.fzn+' times')+'.'):null);s.push(e)}
-      // last: your style, and a picture of your year to keep or share
-      const e=mkS('rc-s9','radial-gradient(circle at 85% 8%,#f2c14e66,transparent 40%),radial-gradient(circle at 8% 95%,#4da3ff55,transparent 45%),linear-gradient(170deg,#12122a,#2c2a4a 60%,#3d3a6b)');
-      e.setAttribute('aria-label',rcStyle(R));const pic=el('div','rc-pic');const im=new Image();im.alt='A picture of your '+y+' in Foliet';pic.append(im);
-      const acts=el('div','rc-acts');const sv=el('button','rc-btn','Save the picture'),sh=el('button','rc-btn ghost','Share');sh.classList.add('hidden');acts.append(sv,sh);
-      add(e,T('rc-k','Your Foliet style'),T('rc-style',rcStyle(R)),T('rc-p',RC_TYPE[R.type][1]),pic,acts,T('rc-s','Made on your device – nothing here is sent anywhere.'));
-      e._on=async()=>{if(shot)return;shot=await rcShot(R).catch(()=>null);if(!shot||!ov.isConnected)return;url=URL.createObjectURL(shot);im.src=url;
-        const file=new File([shot],'foliet-'+y+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))sh.classList.remove('hidden');
-        sv.onclick=async()=>{use('recap_save');if(await saveFile('foliet-'+y+'-in-foliet.png',shot))toast('Saved – your '+y+' in Foliet.')};
-        sh.onclick=async()=>{use('recap_share');try{await navigator.share({files:[file],title:'My '+y+' in Foliet',text:'My '+y+' in Foliet Sketchbook'})}catch(x){if(x&&x.name!=='AbortError')toast('Couldn’t share it. Save the picture instead.')}}};
-      s.push(e);
+        add(e,T('rc-k','You showed up'),fl,big(R.days,'days in Foliet'),rcVsChip(R.days,vs.days,vs.name),R.best>=2?T('rc-p','Your longest streak '+M+': '+R.best+' days.'):null,R.fzn?T('rc-s','Streak freezes saved you '+(R.fzn===1?'once':R.fzn+' times')+'.'):null);s.push(e)}
+      // the collage: the pages you drew, on one picture
+      if(R.col.pages.length>=(mon?3:4)){const q=picSlide('rc-sc','radial-gradient(circle at 85% 10%,#ffd27a55,transparent 40%),linear-gradient(170deg,#1d1a2e,#33243f 60%,#4a2b4a)',
+          'Your '+nm+' in pages',null,null,()=>rcCollage(R),'foliet-'+kp+'-pages.png','Save the collage','Saved – your '+nm+' in pages.');
+        add(q.e,T('rc-k','Your '+(mon?'month':'year')+' in pages'),T('rc-t',R.col.n+(R.col.n===1?' page':' pages')+' you drew or wrote on'),q.pic,q.acts,T('rc-s',R.col.pages.length<R.col.n?'A few from each notebook. Locked notebooks stay out.':'Locked notebooks stay out.'));
+        q.e._on=q.e._mk;s.push(q.e)}
+      // last: tap to reveal your style – and a picture of your year to keep or share
+      const q=picSlide('rc-s9','radial-gradient(circle at 85% 8%,#f2c14e66,transparent 40%),radial-gradient(circle at 8% 95%,#4da3ff55,transparent 45%),linear-gradient(170deg,#12122a,#2c2a4a 60%,#3d3a6b)',
+        rcStyle(R),null,null,()=>rcShot(R),'foliet-'+kp+'-in-foliet.png','Save the picture','Saved – your '+nm+' in Foliet.');
+      const rv=el('button','rc-reveal rc-tap');rv.type='button';rv.setAttribute('aria-pressed','false');
+      const fr=el('span','rc-rv-f'),bk=el('span','rc-rv-b');fr.append(el('span','rc-rv-q','✨'),el('span','','Tap to reveal your Foliet style'));bk.append(el('span','rc-style',rcStyle(R)),el('span','rc-p',RC_TYPE[R.type][1]));rv.append(fr,bk);
+      const after=el('div','rc-after');after.append(q.pic,q.acts,T('rc-s','Made on your device – nothing here is sent anywhere.'));
+      rv.onclick=ev=>{ev.stopPropagation();if(rv.classList.contains('on'))return;rv.classList.add('on');rv.setAttribute('aria-pressed','true');rv.setAttribute('aria-label',rcStyle(R));q.e.classList.add('shown');rcBurst(q.e);q.e._mk()};
+      add(q.e,T('rc-k','Your Foliet style'),rv,after);s.push(q.e);
     }
-    s.forEach(q=>sls.append(q));S=[s0,...s];
+    s.forEach(z=>sls.append(z));S=[s0,...s];
   }
+}
+async function rcPageImg(b,i,w,h){ // a page of any notebook, small: its paper, its picture (a PDF page, a template's lines), the ink and what's on it
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),st=b.ps&&b.ps[i];
+  x.fillStyle=(st&&st.c)||PAPER;x.fillRect(0,0,w,h);
+  const pdf=typeof isPdfPg==='function'&&isPdfPg(b,i),pv=b.pv&&b.pv[i],srcs=pv&&!pdf?[pv]:[b.bg&&b.bg[i],pv||b.pages[i]].filter(Boolean);
+  for(const s of srcs){const m=await imgOf(s);if(m)x.drawImage(m,0,0,w,h)}
+  return c;
+}
+async function rcCollage(R){ // the pages you drew, scattered like photos on a table: 1080 × 1350 (a post)
+  const W0=1080,H0=1350,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d'),F='"Bricolage Grotesque",system-ui,sans-serif';
+  try{await Promise.all(['700 90px "Caveat"','500 30px "Bricolage Grotesque"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const g=x.createLinearGradient(0,0,W0*.3,H0);g.addColorStop(0,'#1d1a2e');g.addColorStop(1,'#4a2b4a');x.fillStyle=g;x.fillRect(0,0,W0,H0);
+  const q=x.createRadialGradient(920,90,0,920,90,520);q.addColorStop(0,'rgba(255,210,122,.3)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,W0,H0);
+  x.fillStyle='#f2c14e';x.font='700 92px "Caveat",cursive';x.fillText('My '+(R.mon?RC_MON[R.m]+' '+R.y:R.y)+' in pages',64,128);
+  x.fillStyle='rgba(255,255,255,.75)';x.font='500 30px '+F;x.fillText(R.col.n+(R.col.n===1?' page':' pages')+' · Foliet Sketchbook',68,178);
+  const L=R.col.pages,n=L.length,cols=n<=1?1:n<=4?2:n<=9?3:4,rows=Math.ceil(n/cols),ax=56,ay=226,aw=W0-112,ah=H0-ay-48,cw=aw/cols,ch=ah/rows;
+  for(let k=0;k<n;k++){const {b,i}=L[k],ar=b.o==='l'?4/3:3/4,mw=cw-30,mh=ch-30;let w=mw,h=w/ar;if(h>mh){h=mh;w=h*ar}
+    const cx=ax+(k%cols)*cw+cw/2,cy=ay+Math.floor(k/cols)*ch+ch/2,rot=(((k*37)%7)-3)*1.2*Math.PI/180,pad=Math.max(6,w*.04);
+    let pg=null;try{pg=await rcPageImg(b,i,Math.round(w*1.5),Math.round(h*1.5))}catch(e){}
+    x.save();x.translate(cx,cy);x.rotate(rot);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=22;x.shadowOffsetY=8;x.fillStyle='#fffdf7';x.fillRect(-w/2-pad,-h/2-pad,w+2*pad,h+2*pad);
+    x.shadowColor='transparent';if(pg)x.drawImage(pg,-w/2,-h/2,w,h);x.restore()}
+  return await new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function rcShot(R){ // the picture: 1080 × 1920, numbers only (no notebook names) – for a story on Instagram or TikTok
   const W0=1080,H0=1920,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');
@@ -6133,7 +6299,8 @@ async function rcShot(R){ // the picture: 1080 × 1920, numbers only (no noteboo
   x.textBaseline='alphabetic';x.textAlign='left';const F='"Bricolage Grotesque",system-ui,sans-serif';
   try{const lg=new Image();lg.src='favicon.svg';await lg.decode();x.drawImage(lg,90,96,84,84)}catch(e){}
   x.fillStyle='#fff';x.font='700 44px '+F;x.fillText('Foliet',196,152);const fw=x.measureText('Foliet ').width;x.font='500 30px '+F;x.globalAlpha=.75;x.fillText('Sketchbook',196+fw,152);x.globalAlpha=1;
-  x.font='700 210px '+F;x.fillText(String(R.y),84,470);x.font='600 64px '+F;x.fillText('My year in Foliet',92,560);
+  const bigT=R.mon?RC_MON[R.m]:String(R.y);let bz=210;x.font='700 210px '+F;while(bz>110&&x.measureText(bigT).width>900){bz-=10;x.font='700 '+bz+'px '+F}
+  x.fillText(bigT,84,470);x.font='600 64px '+F;x.fillText(R.mon?'My month in Foliet · '+R.y:'My year in Foliet',92,560);
   x.fillStyle='#f2c14e';x.font='700 84px "Caveat",cursive';x.fillText(rcStyle(R),92,680);
   const st=[[R.books.length,R.books.length===1?'notebook started':'notebooks started'],[R.pages,'pages'],R.min>=5?[rcBig(R.min)[0],rcBig(R.min)[1]+' in my notebooks']:null,
     R.lines?[R.lines,'lines drawn',R.about?'~':'']:null,R.days>=2?[R.days,'days in Foliet']:null,R.best>=2?[R.best,'day streak']:null,R.words?[R.words,'words written']:null,R.pics?[R.pics,'photos & stickers']:null]
@@ -6143,7 +6310,7 @@ async function rcShot(R){ // the picture: 1080 × 1920, numbers only (no noteboo
     x.fillStyle='rgba(255,255,255,.1)';x.beginPath();if(x.roundRect)x.roundRect(tx,ty,tw,th,34);else x.rect(tx,ty,tw,th);x.fill();x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();
     x.fillStyle='#fff';x.font='700 104px '+F;x.fillText((p||'')+(n%1?n.toFixed(1):rcNum(n)),tx+40,ty+130);x.globalAlpha=.8;let fz=36;x.font='500 36px '+F;while(fz>24&&x.measureText(l).width>tw-80){fz-=2;x.font='500 '+fz+'px '+F}x.fillText(l,tx+42,ty+190);x.globalAlpha=1});
   let yy=760+Math.ceil(st.length/2)*(th+36)+30;
-  if(R.cols.length&&yy<1600){x.globalAlpha=.8;x.fillStyle='#fff';x.font='500 36px '+F;x.fillText('My colours of the year',92,yy+30);x.globalAlpha=1;
+  if(R.cols.length&&yy<1600){x.globalAlpha=.8;x.fillStyle='#fff';x.font='500 36px '+F;x.fillText(R.mon?'My colours of the month':'My colours of the year',92,yy+30);x.globalAlpha=1;
     R.cols.forEach(([col],i)=>{x.beginPath();x.arc(140+i*130,yy+110,48,0,7);x.fillStyle=col;x.fill();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=6;x.stroke()});yy+=200}
   x.fillStyle='rgba(255,255,255,.7)';x.font='500 34px '+F;x.textAlign='center';x.fillText('Made with Foliet Sketchbook',W0/2,H0-110);
   return await new Promise(r=>c.toBlob(r,'image/png'));
@@ -7109,7 +7276,7 @@ function adminRender(){
       tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
       photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
       undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom',invite:'Open Invite friends',invite_link:'Make an invite link',invite_send:'Copy or send the invite link',
-      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”',recap:'Open “Your year in Foliet”',recap_save:'Save the recap picture',recap_share:'Share the recap picture'};
+      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”',recap:'Open “Your year in Foliet”',recap_save:'Save the recap picture',recap_share:'Share the recap picture',recap_month:'Open “Your month in Foliet”',recap_month_save:'Save the month’s picture',recap_month_share:'Share the month’s picture'};
    const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
    const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
       books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
@@ -7725,7 +7892,7 @@ function initMenu(){
   document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
   document.querySelectorAll('#mtheme button').forEach(b=>b.onclick=e=>{e.stopPropagation();setTheme(b.dataset.v)});
-  $('#mupd').onclick=openUpd;$('#mrc').onclick=()=>openRecap();$('#rcb-go').onclick=()=>openRecap();$('#rcb-x').onclick=()=>{const y=rcYear();if(ACC.libUid&&y)lsSet('sb-rcbar:'+ACC.libUid,String(y));rcShelf()};$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
+  $('#mupd').onclick=openUpd;$('#mrc').onclick=()=>openRecap();$('#rcb-go').onclick=()=>openRecap();$('#rcb-x').onclick=()=>{const q=rcCur();if(ACC.libUid&&q)lsSet('sb-rcbar:'+ACC.libUid,rcKey(q));rcShelf()};$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
   $('#themeb').onclick=toggleTheme;$('#acc-theme').onclick=toggleTheme;
   syncThemeBtns();
 }
@@ -9421,7 +9588,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Your year in Foliet','From 15 December to 15 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year – and a picture to save or share. It’s made on your device.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages – and a picture to save or share. In the first days of a month, your month. It’s made on your device.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;
