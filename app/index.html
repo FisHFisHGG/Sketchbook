@@ -266,6 +266,10 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .eg.nt button{height:64px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 #paper{container-type:inline-size}
 #ol{position:absolute;inset:0;pointer-events:none}
+#slots{position:absolute;inset:0;z-index:2;pointer-events:none} /* “+ Photo” on the empty frames of a photo template (Update 43) */
+.slotadd{position:absolute;translate:-50% -50%;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 15px 8px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#23407a;font:600 14px/1 "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 6px 18px rgba(20,30,60,.22);cursor:pointer;pointer-events:auto}
+.slotadd .ic{width:18px;height:18px}.slotadd:hover{background:#fff}.slotadd:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#ed.ts #slots{visibility:hidden}
 #ed.vm #ol,#ed.tm #ol{pointer-events:auto}
 #obar{display:none}
 #ed.vm #obar,#ed.tm #obar{display:flex}
@@ -1206,7 +1210,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="ib i" data-t="fill" aria-pressed="false" aria-label="Fill" title="Fill an area with color"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l6-7 8 8-7 7z"/><path d="M20 17c1 1.4 1.8 2.4 1.8 3.2a1.8 1.8 0 01-3.6 0c0-.8.8-1.8 1.8-3.2z"/></svg></button>
       <button class="ib i" data-t="sel" aria-pressed="false" aria-label="Select" title="Select, move and copy an area"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.5"/><path d="M12 9v6M9 12h6"/></svg></button>
       <button class="ib i" data-t="text" aria-pressed="false" aria-label="Text" title="Text"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
-    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib i" id="eye" aria-pressed="false" aria-label="View and arrange" title="View and arrange: move stickers, notes and photos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button><input type="file" id="file" accept="image/*" hidden></div></div>
+    </div><i class="dsep" aria-hidden="true"></i><button class="ib i" id="plus" aria-label="Add photos, stickers, emoji, notes and labels" title="Add: photo, stickers, emoji, notes, labels"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib i" id="eye" aria-pressed="false" aria-label="View and arrange" title="View and arrange: move stickers, notes and photos"><svg class="ic" viewBox="0 0 24 24"><path d="M4 3h9l4 4v4"/><path d="M4 3v18h7"/><path d="M11 17c1.4-2.2 3.2-3.5 6-3.5s4.6 1.3 6 3.5c-1.4 2.2-3.2 3.5-6 3.5s-4.6-1.3-6-3.5z"/><circle cx="17" cy="17" r="1.6"/></svg></button><input type="file" id="file" accept="image/*" multiple hidden></div></div>
     <div class="row hidden" id="sbar">
       <span class="hint2" id="sbh">Drag the box to move it</span>
       <button class="ib" id="s-copy">Copy</button><button class="ib" id="s-del">Delete</button><button class="ib conf2" id="s-done">Done</button>
@@ -2673,7 +2677,10 @@ function pushHist(){histAdd();ctx.globalCompositeOperation='source-over';ctx.glo
 let photoCover=false;
 const coverPhotoPro=()=>{if(plan==='pro')return true;upsell('A photo on the cover is part of Pro. You can still draw on the cover and add a label, stickers and notes.');return false};
 $('#photo').onclick=()=>{closeSheet();if(pi<0&&!coverPhotoPro())return;photoCover=pi<0;$('#file').click()};
-$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>photoCover&&pi<0?setCoverPhoto(im):placePhoto(im);im.src=r.result};r.readAsDataURL(f)};
+$('#file').onchange=async e=>{const fs=[...e.target.files].slice(0,12);e.target.value='';if(!fs.length)return; // one photo or several at once (up to 12)
+  const ims=(await Promise.all(fs.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)})))).filter(Boolean);
+  if(!ims.length){toast('That file isn’t a photo Foliet can open.');return}
+  if(photoCover&&pi<0)setCoverPhoto(ims[0]);else placePhotos(ims)};
 function coverFill(im){ // the photo cropped to fill the cover
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
   x.drawImage(im,(W-w)/2,(H-h)/2,w,h);return c.toDataURL('image/webp',.8);
@@ -2721,7 +2728,7 @@ function mkObj(o){
 function renderObjs(){
   const ol=$('#ol');ol.innerHTML='';selO=null;
   objList().forEach(o=>ol.append(mkObj(o)));
-  syncBar();
+  syncBar();slotBtns();
 }
 function elOf(o){return [...$('#ol').children].find(c=>c._o===o)}
 function selectObj(d){
@@ -2783,11 +2790,39 @@ function shrink(im,max){ // a photo for a page: at most `max` px, WebP 80 % (loo
   c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/webp',.8);
 }
-function placePhoto(im,fr){use(!fr?'photo':fr<.29?'emoji':'sticker');
+function placePhoto(im,fr,n){use(!fr?'photo':fr<.29?'emoji':'sticker');
   const q=im.naturalHeight/im.naturalWidth,full=!fr;
-  let w=W*(fr||.6),h=w*q,x=(W-w)/2,y=H*.3;
+  let w=W*(fr||.6),h=w*q,x=(W-w)/2+(n||0)*36,y=H*.3+(n||0)*36; // n: the n-th of several photos, a little apart
   if(pi<0&&full){const qq=1/q;w=Math.max(W,H*qq);h=w/qq;x=(W-w)/2;y=(H-h)/2}
   addObj({k:'img',src:full?shrink(im,1280):im.src,x,y,w,h,r:0});
+}
+/* Photo frames in the editor (Update 43): on a page of a photo template, + → Photo (one or several at once) fills the empty
+   frames in order – each photo cropped to its frame, put exactly in it (o.slot = the frame) –, the rest go freely on the page;
+   a “+ Photo” on every empty frame (#slots, slotBtns()) picks photos starting with that frame. */
+const pgSlots=()=>{if(!cur||pi<0)return [];const st=cur.ps&&cur.ps[pi];return isTplPg(st)?tplSlots(st.t,st.k,cur.o):[]};
+const slotFree=S=>{const used=new Set(objList().filter(o=>o&&o.k==='img'&&o.slot!=null).map(o=>o.slot));return S.map((s,j)=>j).filter(j=>!used.has(j))};
+function slotCrop(im,s){ // the photo cropped to the frame's shape (it fills the frame), at most 1280 px, WebP 80 %
+  const ar=s.w/s.h,iw=im.naturalWidth,ih=im.naturalHeight;let sw=iw,sh=iw/ar;if(sh>ih){sh=ih;sw=ih*ar}
+  const k=Math.min(1,1280/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+  c.getContext('2d').drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/webp',.8);
+}
+let slotAt=null; // the frame whose “+ Photo” was tapped
+async function placePhotos(ims){
+  const S=pgSlots(),free=slotFree(S);let order=free;if(slotAt!=null&&free.includes(slotAt))order=[slotAt,...free.filter(j=>j>slotAt),...free.filter(j=>j<slotAt)];slotAt=null;
+  const rest=[];let last=null,nf=0;
+  for(const im of ims){const j=order.shift();if(j==null){rest.push(im);continue}const s=S[j];use('photo');
+    const o={k:'img',src:slotCrop(im,s),x:s.x,y:s.y,w:s.w,h:s.h,r:s.r||0,slot:j};if(!nf)commitText();objList().push(o);last=o;nf++}
+  if(nf){rcMark(false);renderObjs();setView(true);const d=last&&elOf(last);if(d)selectObj(d);await savePage()}
+  rest.forEach((im,k)=>placePhoto(im,null,k));
+  if(nf&&rest.length)toast((nf===1?'1 photo went into its frame':nf+' photos went into the frames')+(rest.length===1?' – 1 more is on the page.':' – '+rest.length+' more are on the page.'));
+  else if(nf>1)toast(nf+' photos went into the frames.');
+}
+function slotBtns(){ // a “+ Photo” on every empty frame of the open page
+  let box=$('#slots');if(!box){box=el('div','');box.id='slots';$('#paper').append(box)}box.innerHTML='';
+  if(!cur||pi<0||cur._view)return;const S=pgSlots();if(!S.length)return;
+  for(const j of slotFree(S)){const s=S[j],b=el('button','slotadd');b.type='button';b.setAttribute('aria-label','Add a photo to this frame');b.title='Add a photo to this frame';
+    b.style.left=(s.x+s.w/2)/W*100+'%';b.style.top=(s.y+s.h/2)/H*100+'%';b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Photo</span>';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();slotAt=j;photoCover=false;closeSheet();$('#file').click()};box.append(b)}
 }
 function newText(e){use('text');
   const r=$('#paper').getBoundingClientRect(),u=r.width/W,f=size*4+30,w=W*.5,h=f*1.3+w*.12;
@@ -4151,7 +4186,7 @@ async function setPS(patch){use('page_style');
   }
   if(kept)toast(all?'Pages from a PDF keep their PDF.':'This page comes from a PDF, so it keeps the PDF.');
   const bgS=b.bg[idx];$('#bgimg').classList.toggle('on',!!bgS);if(bgS)$('#bgimg').src=bgS;
-  applyPS();
+  applyPS();slotBtns();
   if(patch.c&&lumOf(patch.c)<.35&&color==='#1d1d1b'){color='#ffffff';cmem.i=color;buildCols()} // dark paper: white ink
   else if(patch.c&&lumOf(patch.c)>=.35&&color==='#ffffff'){color='#1d1d1b';cmem.i=color;buildCols()} // and back to black ink on light paper
   await savePage();
@@ -7992,6 +8027,7 @@ const TPL=[ // p: price in cents (0 = free) · g: shelf group · des: cover desi
   {id:'journal',g:'life',n:'Journal',d:'A date, a mood row and gentle prompts.',o:'p',c:'#7a3f66',tex:'leather',pages:6,p:0},
   {id:'story',g:'create',n:'Storyboard',d:'Six frames with captions, in landscape.',o:'l',c:'#2c2c2e',tex:'',pages:6,p:0},
   {id:'music',g:'create',n:'Sheet music',d:'Empty staves for songs and melodies.',o:'p',c:'#5a3e85',tex:'',des:'stars',pages:8,p:0},
+  {id:'photos',g:'create',n:'Photo memories',d:'Trips and memories: pages with one to six photo frames. Add photos and they go straight into the frames.',o:'p',c:'#a8574f',tex:'linen',des:'hearts',pages:10,p:0},
   {id:'habit',g:'plan',n:'Habit tracker',d:'Fourteen habits, every day of the month, in landscape.',o:'l',c:'#3f7f5f',tex:'linen',des:'geo',pages:12,p:ITEM_P},
   {id:'budget',g:'life',n:'Monthly budget',d:'Income, a savings goal and a planned-vs-actual expenses table.',o:'p',c:'#2f6b4f',tex:'',des:'classic',pages:12,p:ITEM_P},
   {id:'meal',g:'life',n:'Meal planner',d:'Breakfast, lunch and dinner for the week, plus a shopping list.',o:'p',c:'#6b8e3a',tex:'',des:'plaid',pages:8,p:ITEM_P},
@@ -8008,6 +8044,24 @@ const TPL=[ // p: price in cents (0 = free) · g: shelf group · des: cover desi
 ];
 const TF='"Bricolage Grotesque",system-ui,sans-serif',HF='Caveat,"Bricolage Grotesque",cursive';
 function rr(x,a,b,w,h,r){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)}
+/* Photo frames (Update 43, asked by the owner: “a template with photos for trips or memories – some pages with more photos,
+   some with fewer – and the photo goes straight into its place, so you don't have to arrange it”): where a template's photos go,
+   in page coordinates (900×1200, or 1200×900 in landscape) – drawn by tplPage(), filled by placePhotos(). */
+const PH_N=[1,2,3,4,6],PH_T=['Memories','Two moments','Three pictures','Four snapshots','Little moments'];
+function tplSlots(id,k,o){
+  const L=o==='l',w=L?1200:900,h=L?900:1200,m=60;k=k||0;
+  if(id==='travel'){const top=m+150,pw2=(w-2*m-30)/2,ph2=pw2*.75;return [0,1].map(j=>({x:m+j*(pw2+30)+14,y:top+(j?40:0)+14,w:pw2-28,h:ph2-28,r:j?2.5:-2}))}
+  if(id==='recipe')return [{x:w-m-294,y:m+16,w:288,h:178,r:0}];
+  if(id!=='photos')return [];
+  const top=m+150,aw=w-2*m,ah=h-m-top,g=34,cap=44,n=PH_N[k%5],out=[];
+  const fr=(x,y,fw,fh,r)=>out.push({x:x+12,y:y+12,w:fw-24,h:fh-24-cap,r:r||0}); // a frame fw × fh: the photo, a white border and a line for a caption under it
+  if(n===1){const fh=Math.min(ah*.72,(aw-24)*(L?.62:.75)+24+cap);fr(m+(L?aw*.1:0),top,L?aw*.8:aw,fh,-1.2)}
+  else if(n===2){if(L){const fw=(aw-g)/2;fr(m,top,fw,ah*.86,-1.5);fr(m+fw+g,top+16,fw,ah*.86,1.5)}else{const fh=(ah-g)/2;fr(m,top,aw*.86,fh,-1.2);fr(m+aw*.14,top+fh+g,aw*.86,fh,1.2)}}
+  else if(n===3){if(L){const fw=aw*.56,sw=aw-fw-g,sh=(ah-g)/2;fr(m,top,fw,ah);fr(m+fw+g,top,sw,sh);fr(m+fw+g,top+sh+g,sw,sh)}else{const fh=ah*.5,sw=(aw-g)/2,sh=ah-fh-g;fr(m,top,aw,fh);fr(m,top+fh+g,sw,sh);fr(m+sw+g,top+fh+g,sw,sh)}}
+  else if(n===4){const fw=(aw-g)/2,fh=(ah-g)/2;for(let j=0;j<4;j++)fr(m+(j%2)*(fw+g),top+Math.floor(j/2)*(fh+g),fw,fh)}
+  else{const c=L?3:2,rw=L?2:3,fw=(aw-g*(c-1))/c,fh=(ah-g*(rw-1))/rw;for(let j=0;j<6;j++)fr(m+(j%c)*(fw+g),top+Math.floor(j/c)*(fh+g),fw,fh)}
+  return out;
+}
 function tplPage(t,i,clear){ // clear: no paper, only the lines (used on notebook pages so the paper color shows)
   const w=t.o==='l'?1200:900,h=t.o==='l'?900:1200,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   if(!clear){x.fillStyle='#fdfdfa';x.fillRect(0,0,w,h)}
@@ -8168,6 +8222,20 @@ function tplPage(t,i,clear){ // clear: no paper, only the lines (used on noteboo
     x.fillStyle='#1d2b4a';x.font='700 30px '+HF;x.fillText('Ingredients',m+16,top+110);x.fillText('Steps',m+lw+40,top+110);
     x.strokeStyle='rgba(60,90,140,.2)';x.lineWidth=1.5;for(let y=top+160,k=1;y<h-m-14;y+=44,k++){x.beginPath();x.moveTo(m+14,y);x.lineTo(m+lw-14,y);x.moveTo(m+lw+70,y);x.lineTo(w-m-14,y);x.stroke();
       if(k<=12){x.fillStyle='rgba(40,60,90,.5)';x.font='600 20px '+TF;x.fillText(k+'.',m+lw+40,y-8)}}
+  }else if(t.id==='photos'){ // Photo memories: 1, 2, 3, 4 or 6 frames, page after page – white borders, washi tape, a line for a caption
+    title(PH_T[i%5],'Place  ______________   Date  ____________');
+    const S=tplSlots('photos',i,t.o),tapes=['rgba(255,184,208,.78)','rgba(160,216,239,.78)','rgba(255,224,138,.85)','rgba(180,230,190,.8)'];
+    S.forEach((s,j)=>{x.save();x.translate(s.x+s.w/2,s.y+s.h/2);x.rotate((s.r||0)*Math.PI/180);
+      x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=16;x.shadowOffsetY=4;x.fillStyle='#fff';x.fillRect(-s.w/2-12,-s.h/2-12,s.w+24,s.h+24+44);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+      x.fillStyle='rgba(60,90,140,.07)';x.fillRect(-s.w/2,-s.h/2,s.w,s.h);
+      x.setLineDash([10,8]);x.strokeStyle='rgba(60,90,140,.32)';x.lineWidth=2;x.strokeRect(-s.w/2+8,-s.h/2+8,s.w-16,s.h-16);x.setLineDash([]);
+      const cs=Math.max(26,Math.min(s.w,s.h)*.16);x.strokeStyle='rgba(60,90,140,.42)';x.lineWidth=3;rr(x,-cs*.8,-cs*.5,cs*1.6,cs,8);x.stroke(); // a little camera
+      x.beginPath();x.arc(0,0,cs*.28,0,Math.PI*2);x.stroke();x.fillStyle='rgba(60,90,140,.42)';x.fillRect(-cs*.35,-cs*.68,cs*.5,cs*.18);
+      x.strokeStyle='rgba(60,90,140,.25)';x.lineWidth=1.5;x.beginPath();x.moveTo(-s.w/2+6,s.h/2+34);x.lineTo(s.w/2-6,s.h/2+34);x.stroke();
+      x.save();x.translate((j%2?1:-1)*s.w*.22,-s.h/2-20);x.rotate((j%2?-4:3)*Math.PI/180);x.fillStyle=tapes[(i+j)%4];x.fillRect(-46,-12,92,24);x.restore();
+      x.restore()});
+    if(PH_N[i%5]===1){const s=S[0],ly=s.y+s.h+44+76;x.fillStyle='#1d2b4a';x.font='700 30px '+HF;x.fillText('The story',m,ly);
+      x.strokeStyle='rgba(60,90,140,.22)';x.lineWidth=1.5;for(let y=ly+44;y<h-m;y+=44){x.beginPath();x.moveTo(m,y);x.lineTo(w-m,y);x.stroke()}}
   }else if(t.id==='travel'){
     title('Travel journal','Place  ______________   Date  __________');
     const top=m+150,pw2=(w-2*m-30)/2,ph2=pw2*.75;
@@ -9588,7 +9656,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages – and a picture to save or share. In the first days of a month, your month. It’s made on your device.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages – and a picture to save or share. In the first days of a month, your month. It’s made on your device.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;
