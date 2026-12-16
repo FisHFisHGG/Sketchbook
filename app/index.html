@@ -1095,6 +1095,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #recap .rc-se .rc-btn{align-self:center}
 #recap.still *{animation:none!important;transition:none!important}
 @media (max-width:640px),(max-height:520px){#recap{background:#0b0b1a}#recap .rc-card{width:100vw;height:100dvh;border-radius:0}#recap .rc-nav{display:none}}
+/* Update 44: the year's gift – a sticker you peel off a sheet – and the time from all your devices (Pro) */
+#recap .rc-sg{align-items:center;text-align:center}
+#recap .rc-gsheet{position:relative;flex:none;width:min(62cqw,34cqh,250px);aspect-ratio:1;border-radius:16px;background:#fffdf7 repeating-linear-gradient(0deg,transparent 0 23px,rgba(70,90,140,.09) 23px 24px);box-shadow:0 18px 44px rgba(0,0,0,.42);display:grid;place-items:center}
+#recap .rc-gsheet::before{content:'';position:absolute;inset:19% 5% 15%;border:2px dashed rgba(60,40,80,.2);border-radius:20px;transform:rotate(-7deg)}
+#recap .rc-gift{position:relative;width:94%;padding:0;border:0;background:none;cursor:pointer;transform-origin:30% 85%;transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .55s;filter:drop-shadow(0 1px 1px rgba(0,0,0,.22));animation:rcwig 2.6s ease-in-out 1s infinite}
+#recap .rc-gift img{display:block;width:100%;height:auto;pointer-events:none}
+#recap .rc-gift.lift{animation:none;transform:perspective(520px) rotateX(20deg) rotate(-4deg) translateY(-7%);filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
+#recap .rc-gift.got{animation:none;transform:translateY(-9%) rotate(-9deg) scale(1.1);filter:drop-shadow(0 18px 18px rgba(0,0,0,.42))}
+#recap .rc-gift:focus-visible{outline:3px solid #ffd27a;outline-offset:4px;border-radius:12px}
+@keyframes rcwig{0%,76%,100%{transform:none}83%{transform:rotate(-3.5deg) scale(1.03)}90%{transform:rotate(2.5deg) scale(1.03)}}
+#recap .rc-devs{display:flex;flex-wrap:wrap;gap:6px}
+#recap .rc-pro{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:6px 13px 6px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#recap .rc-pro .soon{margin:0 4px 0 0;background:#ffd27a;color:#2a1a00}
 /* Update 43: what you can tap – the new notebooks, your top notebooks, the bars, the colours, your style – and the collage */
 .rc-vs{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.16);font-size:min(3.5cqw,2cqh,14px);font-weight:600}
 .rc-vs.up{background:rgba(123,224,138,.22);color:#d4ffdc}.rc-vs.down{background:rgba(255,200,150,.16);color:#ffe4cc}
@@ -4813,6 +4826,18 @@ const medalURL=d=>MEDAL_URL[d]||(MEDAL_URL[d]=SU((t=>{const fs=t.length>4?13:t.l
     +"<text x='50' y='"+f1(65+fs*.36)+"' font-size='"+fs+"' text-anchor='middle' font-family='Georgia,serif' font-weight='700' fill='#6b4400'>"+t+"</text>"
     +"<text x='50' y='84' font-size='7' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='1' fill='#6b4400'>DAYS</text>"})(String(d))));
 const myMedals=()=>[...ACC.owned].filter(x=>/^med-\d+$/.test(x)).map(x=>+x.slice(4)).sort((a,b)=>a-b);
+// the recap's gift (“Your year in Foliet”, 15 December – 5 January): a sticker with the year – owned as yr-2026, yr-2027 …, a new colour each year
+const YR_PAL=[['#ff7eb3','#ff9a3d','#b8336a'],['#5c9dff','#8a66d6','#2b3f8f'],['#3ccf91','#1fa2c4','#136b6b'],['#ffb020','#ff5d6c','#a8321e'],['#a585ef','#ff7bd5','#5b2a86'],['#4fc3a1','#c4e538','#2e7d5b']],YR_URL={};
+const yearURL=y=>YR_URL[y]||(YR_URL[y]=SU((([a,b,d],t)=>{const T=(x,yy,f)=>"<text x='"+x+"' y='"+yy+"' font-size='29' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' textLength='64' lengthAdjust='spacingAndGlyphs' fill='"+f+"'>"+t+"</text>";
+  return "<defs><linearGradient id='yg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+a+"'/><stop offset='1' stop-color='"+b+"'/></linearGradient></defs>"
+    +"<g transform='rotate(-7 50 52)'><rect x='7' y='22' width='86' height='60' rx='17' fill='#fff' "+OL+"/><rect x='13' y='28' width='74' height='48' rx='12' fill='url(#yg)'/>"
+    +"<path d='M18 34Q40 29 70 31' fill='none' stroke='#fff' stroke-width='3' stroke-linecap='round' opacity='.35'/>"
+    +"<text x='50' y='41.5' font-size='7.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='2.2' fill='#fff' opacity='.95'>MY YEAR</text>"
+    +T(51.6,70.4,d)+T(50,68.8,'#fff')+"</g>"
+    +"<path d='M83 6l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z' fill='#ffd23f' stroke='#3b2f2f' stroke-width='2.4' stroke-linejoin='round'/>"
+    +"<path d='M15 80l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z' fill='#fff' stroke='#3b2f2f' stroke-width='1.8' stroke-linejoin='round'/>"
+    +"<circle cx='9' cy='16' r='3' fill='"+a+"' stroke='#3b2f2f' stroke-width='1.6'/><circle cx='90' cy='86' r='3.4' fill='"+b+"' stroke='#3b2f2f' stroke-width='1.6'/><rect x='70' y='88' width='6' height='6' rx='1.2' transform='rotate(25 73 91)' fill='#ffd23f' stroke='#3b2f2f' stroke-width='1.4'/>"})(YR_PAL[(((y-2026)%6)+6)%6],String(y))));
+const myYears=()=>[...ACC.owned].filter(x=>/^yr-\d{4}$/.test(x)).map(x=>+x.slice(3)).sort((a,b)=>a-b);
 const STPK=[
   ...[['stk-basics','Basics',[0,1,19,16,5,10,21]],['stk-marks','Notes & marks',[2,3,4,17,22,20,25]],['stk-tags','Tags & tape',[8,18,23,24,9,26,27]],['stk-days','Days out',[6,11,12,13,14,7,15]]]
     .map(([id,n,ix])=>({id,n,p:0,items:ix.map(i=>STK[i])})),
@@ -4892,6 +4917,7 @@ const STPK=[
       +"<text x='50' y='52' font-size='22' text-anchor='middle' font-family='Georgia,serif' font-weight='700' fill='#7a4d00'>1</text><text x='50' y='64' font-size='8' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' letter-spacing='1' fill='#7a4d00'>YEAR</text>"
   ].map(SU)},
   {id:'stk-medals',n:'Streak medals',p:0,sk:MEDAL0,d:'A gold medal with your number at 1,500 days in a row, then every 500 days – for as long as you keep going.',get items(){const m=myMedals();return (m.length?m:[1500,2000,2500]).map(medalURL)}},
+  {id:'stk-years',n:'Your years',p:0,yr:1,d:'A sticker with the year – a gift from “Your year in Foliet”, a new one every December.',get items(){const y=myYears();return (y.length?y:[rcYear()||new Date().getFullYear()]).map(yearURL)}}, // never sold: only from the recap
   {id:'stk-animals',n:'Cute animals',p:ITEM_P,d:'A cat, a dog, a bunny, a bear, a fox, a penguin and a frog.',items:[
     "<path d='M22 40L18 12L40 28Q50 25 60 28L82 12L78 40Q88 54 80 68Q70 88 50 88Q30 88 20 68Q12 54 22 40Z' fill='#ffcf99' "+OL+"/><path d='M24 22L26 34L35 29Z' fill='#ff9fb2'/><path d='M76 22L74 34L65 29Z' fill='#ff9fb2'/>"+EYES(37,63,56)+BLUSH(27,73,66)+"<path d='M47 63H53L50 66Z' fill='#ff7a8a'/>"+SMILE(67)+"<path d='M6 58L22 61M6 66L22 65M94 58L78 61M94 66L78 65' stroke='#3b2f2f' stroke-width='2' stroke-linecap='round'/>",
     "<ellipse cx='20' cy='46' rx='11' ry='22' transform='rotate(18 20 46)' fill='#8b5a3c' "+OL+"/><ellipse cx='80' cy='46' rx='11' ry='22' transform='rotate(-18 80 46)' fill='#8b5a3c' "+OL+"/><circle cx='50' cy='56' r='32' fill='#e8b98a' "+OL+"/><ellipse cx='50' cy='70' rx='16' ry='12' fill='#fff3e3'/>"+EYES(38,62,52)+BLUSH(27,73,64)+"<ellipse cx='50' cy='64' rx='6' ry='4' fill='#3b2f2f'/><path d='M46 74Q50 80 54 74' fill='#ff7a8a' stroke='#3b2f2f' stroke-width='2'/>",
@@ -5153,7 +5179,7 @@ function setPro(){
   if(ACC.user&&ACC.proSrv&&(ACC.tokOk||ACC.pro)){const end=ACC.docPro?proUntil(ACC.proDoc):null;lsSet('sb-pro:'+ACC.user.uid,JSON.stringify(ACC.pro?{p:1,u:ACC.claimPro||!end?0:+end}:{p:0}))}
   plan=ACC.pro?'pro':demoPlan;setPlanBtn();offerDone();
   try{if(LIBST.ready)renderCats()}catch(e){} // the "+" for categories shows or hides its Pro badge
-  if(ACC.pro&&!was)syncStart();
+  if(ACC.pro&&!was){syncStart();setTimeout(()=>{if(ACC.pro&&(rcYear()||rcMonthNow()))rcPull(false).then(ok=>{if(ok)rcShelf()})},3000)} // the recap: your other devices' time
   if(LIBST.ready)shareListenAll();
   if(ACC.user&&ACC.proSrv&&ACC.tokOk)dirTouch();
   if(!ACC.pro&&was)syncStop();
@@ -5998,16 +6024,19 @@ function setFont(v){SET.font=v==='hand'?'hand':'default';saveSet();applySet();if
    - from your streak (the days you opened Foliet).
    The year's recap: from 15 December to 5 January (rcYear()) – once on its own on the shelf (rcAuto()), then from the menu
    (☰ → Your 2026 in Foliet) and the strip above the shelf. Last month's recap: on the 1st–7th of a month (rcMonthNow(); not
-   December's – the year's covers it), from the strip and the menu. Story slides (openRecap()); the last one a picture to keep. */
-const RC={uid:'',d:null,t:0},RC_VIEW=/[?&]view=/.test(location.search); // a live link's viewer: no account, nothing kept
+   December's – the year's covers it), from the strip and the menu. Story slides (openRecap()); the last one a picture to keep.
+   Update 44: the year's recap ends with a gift – a sticker with the year (yr-2026 → + → Stickers → Your years, rcGift());
+   with Pro, each device's months also go to the cloud (users/{uid}/rc/…, rcPush()) and the recap adds up the others' (rcPull()). */
+const RC={uid:'',d:null,t:0,x:{},xu:'',xa:0,pa:0},RC_VIEW=/[?&]view=/.test(location.search); // a live link's viewer: no account, nothing kept
 const rcMk=()=>({t:0,e:0,h:Array(24).fill(0),w:Array(7).fill(0),d:{},a:{},b:{},f:{},c:{}});
 const rcR=x=>Math.round(x*10)/10,rcYM=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
-function rcUid(){const u=ACC.libUid||'';if(u!==RC.uid){rcSave(true);RC.uid=u;RC.d=null}return RC_VIEW?'':u}
+function rcUid(){const u=ACC.libUid||'';if(u!==RC.uid){rcSave(true);RC.uid=u;RC.d=null;RC.x={};RC.xu='';RC.xa=0;RC.pa=0}return RC_VIEW?'':u}
 function rcLoad(){if(RC.d)return RC.d;let d=null;try{d=JSON.parse(lsGet('sb-rc:'+RC.uid)||'null')}catch(e){}
   if(!d||typeof d!=='object'||!d.m||typeof d.m!=='object'||Array.isArray(d.m))d={v:2,s:Date.now(),m:{}};if(!(d.s>0))d.s=Date.now();
   const t=new Date(),old=rcYM(t.getFullYear()-2,t.getMonth());for(const k of Object.keys(d.m))if(k<=old)delete d.m[k]; // 24 months
   RC.d=d;return d}
-function rcMo(y,m,make){const d=rcLoad(),k=rcYM(y,m);let B=d.m[k];if(!B){if(!make)return rcMk();B=d.m[k]=rcMk()}
+function rcMo(y,m,make){const d=rcLoad(),k=rcYM(y,m);let B=d.m[k];if(!B){if(!make)return rcMk();B=d.m[k]=rcMk()}return rcFix(B)}
+function rcFix(B){ // a month's counters, made whole (also the ones that come from your other devices)
   if(!(B.t>=0))B.t=0;if(!(B.e>=0))B.e=0;for(const [q,n] of [['h',24],['w',7]])if(!Array.isArray(B[q])||B[q].length!==n)B[q]=Array(n).fill(0);
   for(const q of ['d','a','b','f','c'])if(!B[q]||typeof B[q]!=='object'||Array.isArray(B[q]))B[q]={};return B}
 const rcB=()=>{const t=new Date();return rcMo(t.getFullYear(),t.getMonth(),true)};
@@ -6028,8 +6057,50 @@ function rcTick(){ // every 30 s (with statsTick): the app on screen today; a no
   B.t=rcR(B.t+.5);if(ed)B.e=rcR(B.e+.5);B.h[h]=rcR(B.h[h]+.5);B.w[w]=rcR(B.w[w]+.5);B.d[day]=rcR((B.d[day]||0)+.5);
   const K=rcBk(B,cur.id);K.t=rcR((K.t||0)+.5);rcSave();
 }
-setInterval(rcTick,3e4);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')rcSave(true)});
+setInterval(()=>{rcTick();if(ACC.pro&&Date.now()-RC.pa>15*6e4)rcPush()},3e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){rcSave(true);if(ACC.pro&&Date.now()-RC.pa>6e4)rcPush()}});
+/* Pro: the time from all your devices. Each device keeps its months in your cloud copy too – users/{uid}/rc/{YYYY-MM}_{device}
+   (rcPush(): only the months that changed, at most every 15 min and when you leave) – and the recap adds up the others' (RC.x,
+   from rcPull(); kept on the device in IDB rcx:<uid>, for offline). Free: the counters stay on the device. */
+const rcDev=()=>{let d=lsGet('sb-dev');if(!/^[a-z0-9]{10}$/.test(d)){const A='abcdefghijklmnopqrstuvwxyz0123456789';d=[...crypto.getRandomValues(new Uint8Array(10))].map(v=>A[v%36]).join('');lsSet('sb-dev',d)}return d};
+function rcPush(){ // this device's months → the cloud (only with Pro – the rules check it); one at a time, again if asked meanwhile
+  if(RC.run){RC.again=true;return RC.run}
+  RC.run=(async()=>{try{do{RC.again=false;await rcPush1()}while(RC.again)}finally{RC.run=null}})();return RC.run;
+}
+async function rcPush1(){
+  const F=ACC.F,u=ACC.user,uid=rcUid();if(!F||!u||u.uid!==uid||!ACC.pro||RC.no===uid)return;
+  rcSave(true);const d=rcLoad(),dev=rcDev(),key='sb-rcp:'+uid;let P=null;try{P=JSON.parse(lsGet(key)||'null')}catch(e){}
+  if(!P||P.dev!==dev||!P.h||typeof P.h!=='object')P={dev,h:{}};
+  const todo=Object.keys(d.m).sort().filter(k=>P.h[k]!==cyrb(JSON.stringify(d.m[k])));RC.pa=Date.now();if(!todo.length)return;
+  try{for(const k of todo){const B=JSON.parse(JSON.stringify(rcFix(d.m[k]))),h=cyrb(JSON.stringify(d.m[k]));
+      await F.setDoc(F.doc(ACC.db,'users',uid,'rc',k+'_'+dev),{ym:k,dev,k:devKind(),s:d.s,m:B,v:2,at:F.serverTimestamp()});
+      if(RC.uid!==uid)break;P.h[k]=h;lsSet(key,JSON.stringify(P))}}
+  catch(e){if(e&&e.code==='permission-denied')RC.no=uid;else console.warn('recap push',e)}
+}
+async function rcXLoad(){const uid=rcUid();if(!uid||RC.xu===uid)return;RC.xu=uid;RC.x={};RC.xa=0;
+  try{const v=await idbGet('rcx:'+uid);if(v&&v.x&&typeof v.x==='object'&&RC.xu===uid){RC.x=v.x;RC.xa=+v.at||0}}catch(e){}}
+async function rcPull(force){ // your other devices' months (what's there stays readable after Pro ends); older than 24 months → deleted
+  const F=ACC.F,u=ACC.user,uid=rcUid();if(!F||!u||u.uid!==uid)return false;await rcXLoad();if(!force&&Date.now()-RC.xa<6*36e5)return false;
+  try{const q=await F.getDocs(F.collection(ACC.db,'users',uid,'rc')),me=rcDev(),x={},t=new Date(),old=rcYM(t.getFullYear()-2,t.getMonth());
+    if(q.metadata&&q.metadata.fromCache)return false; // offline: keep what was kept
+    for(const z of q.docs){const v=z.data()||{},[ym,dev]=z.id.split('_');if(!ym||!dev)continue;
+      if(ym<=old){F.deleteDoc(z.ref).catch(()=>{});continue}
+      if(dev===me||!v.m||typeof v.m!=='object')continue;
+      const X=x[dev]||(x[dev]={k:['phone','tablet','computer'].includes(v.k)?v.k:'computer',s:0,m:{}});X.m[ym]=v.m;if(+v.s>0)X.s=+v.s}
+    if(RC.uid!==uid)return false;RC.x=x;RC.xu=uid;RC.xa=Date.now();idbSet('rcx:'+uid,{at:RC.xa,x}).catch(()=>{});return true}
+  catch(e){console.warn('recap pull',e);return false}
+}
+// the recap's gift: the year's sticker → owned/{uid} (the rules allow only this season's year); offline, it waits (sb-rcgift:<uid>)
+async function rcGift(y){
+  const F=ACC.F,u=ACC.user,id='yr-'+y;if(ACC.owned.has(id))return '';if(!F||!u||!navigator.onLine){if(u)lsSet('sb-rcgift:'+u.uid,String(y));return 'net'}
+  try{await F.runTransaction(ACC.db,async tx=>{const r=F.doc(ACC.db,'owned',u.uid),z=await tx.get(r),t=z.exists()?(z.data().t||[]):[];if(!t.includes(id))tx.set(r,{t:[...t,id],last:'recap'})});
+    ACC.owned.add(id);setOwned([...ACC.owned]);lsSet('sb-rcgift:'+u.uid,'');use('recap_gift');return ''}
+  catch(e){if(e&&e.code==='permission-denied'){lsSet('sb-rcgift:'+u.uid,'');return 'season'}lsSet('sb-rcgift:'+u.uid,String(y));return 'net'}
+}
+function rcGiftLater(){const u=ACC.user;if(!u||!ACC.F)return;const y=+lsGet('sb-rcgift:'+u.uid);if(!y)return;
+  if(rcYear()!==y||ACC.owned.has('yr-'+y)){lsSet('sb-rcgift:'+u.uid,'');return}
+  rcGift(y).then(r=>{if(!r)toast('🎁 Your '+y+' sticker is in your stickers: + → Stickers.')})}
+addEventListener('online',()=>setTimeout(rcGiftLater,1500));
 // the seasons: the year's recap from 15 December to 5 January (in January it looks back at the year before); last month's on the 1st–7th
 function rcYear(t=new Date()){const m=t.getMonth(),d=t.getDate();return m===11&&d>=15?t.getFullYear():m===0&&d<=5?t.getFullYear()-1:0}
 function rcMonthNow(t=new Date()){if(t.getDate()>7||t.getMonth()===0)return null;return {y:t.getFullYear(),m:t.getMonth()-1}}
@@ -6038,13 +6109,16 @@ const rcKey=p=>p.m==null?String(p.y):rcYM(p.y,p.m),rcName=p=>p.m==null?String(p.
 const rcPrev=p=>p.m==null?{y:p.y-1}:p.m?{y:p.y,m:p.m-1}:{y:p.y-1,m:11};
 function rcSpan(p){const t0=p.m==null?+new Date(p.y,0,1):+new Date(p.y,p.m,1),t1=p.m==null?+new Date(p.y+1,0,1):+new Date(p.y,p.m+1,1);
   return {t0,t1,D0:dayNo(t0),D1:dayNo(t1),ms:p.m==null?[...Array(12)].map((_,i)=>[p.y,i]):[[p.y,p.m]]}}
-function rcSum(p){ // the counters of a period, added up (S.mt: minutes month by month)
-  const S=rcMk();S.mt=[];
-  for(const [y,m] of rcSpan(p).ms){const B=rcMo(y,m,false);S.mt.push(+B.t||0);S.t+=+B.t||0;S.e+=+B.e||0;B.h.forEach((v,i)=>S.h[i]+=+v||0);B.w.forEach((v,i)=>S.w[i]+=+v||0);
+function rcSum(p){ // the counters of a period, added up – this device's and (Pro) your other devices' (S.mt: minutes month by month; S.dv: by kind of device)
+  const S=rcMk();S.mt=[];S.dv={};const me=devKind(),xs=Object.values(RC.x||{}),src=new Set();
+  for(const [y,m] of rcSpan(p).ms){const k=rcYM(y,m);let mt=0;
+    for(const [B0,kind,who] of [[rcMo(y,m,false),me,-1],...xs.map((X,i)=>[X&&X.m&&X.m[k],X&&X.k||'computer',i])]){if(!B0||typeof B0!=='object')continue;const B=rcFix(B0);
+    mt+=+B.t||0;if(+B.t>0){S.dv[kind]=(S.dv[kind]||0)+(+B.t);src.add(who)}S.t+=+B.t||0;S.e+=+B.e||0;B.h.forEach((v,i)=>S.h[i]+=+v||0);B.w.forEach((v,i)=>S.w[i]+=+v||0);
     for(const k in B.d)S.d[k]=(S.d[k]||0)+(+B.d[k]||0);for(const k in B.a)S.a[k]=1;
     for(const k in B.b){const q=B.b[k]||{},s=S.b[k]||(S.b[k]={t:0,s:0,p:{}});s.t+=+q.t||0;s.s+=+q.s||0;Object.assign(s.p,q.p&&typeof q.p==='object'?q.p:{})}
     for(const k in B.f)S.f[k]=(S.f[k]||0)+(+B.f[k]||0);for(const k in B.c)S.c[k]=(S.c[k]||0)+(+B.c[k]||0)}
-  return S;
+    S.mt.push(mt)}
+  S.nd=src.size;return S;
 }
 const rcBorn=b=>{const t=Number(b&&b.id);return isFinite(t)&&t>1e12?t:0};
 async function rcBack(t0,until){ // before the counters began: the timelapse history – each recorded change has its time
@@ -6065,7 +6139,9 @@ const rcDate=n=>{const d=new Date(n*864e5);return d.getUTCDate()+' '+RC_MON[d.ge
 const rcOwn=()=>data.filter(b=>!b.welcome&&!isMem(b)&&!b._guest&&!b._imp);
 const rcLines=f=>RC_TOOLS.reduce((a,[k])=>a+(+f['d_'+k]||0),0);
 function rcVs(p,d,own){ // the period before, for “▲ 40% vs 2025” – time, lines and days only if the counters covered all of it
-  const q=rcPrev(p),{t0,t1}=rcSpan(q),S=rcSum(q),ok=d.s<=t0+3*864e5,nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1});
+  const q=rcPrev(p),{t0,t1}=rcSpan(q),S=rcSum(q),ks=rcSpan(p).ms.map(([y,m])=>rcYM(y,m));let s0=d.s;
+  for(const X of Object.values(RC.x||{}))if(X&&X.m&&ks.some(k=>X.m[k]))s0=Math.max(s0,X.s>0?X.s:Infinity); // all of them must have counted the period before
+  const ok=s0<=t0+3*864e5,nb=own.filter(b=>{const t=rcBorn(b);return t>=t0&&t<t1});
   return {name:rcName(q),books:nb.length,pages:nb.reduce((a,b)=>a+(b.pages||[]).length,0),min:ok?S.t:null,lines:ok?rcLines(S.f):null,days:ok?Object.keys(S.a).length:null};
 }
 function rcPick(S,nb,bt,max){ // the pages for the collage: the ones worked on in the period and the drawn pages of the new notebooks, a few from each notebook in turn
@@ -6097,7 +6173,7 @@ async function rcData(p){ // everything the recap shows, for a year {y} or a mon
   R.since=d.s;R.part=d.s>t0+(mon?3:14)*864e5&&d.s<t1;
   const bk=R.part?await rcBack(t0,Math.min(d.s,t1)):null;R.back=!!(bk&&bk.n);
   R.series=mon?[...Array(D1-D0)].map((_,i)=>(+S.d[D0+i]||0)+(bk&&bk.d[D0+i]||0)):S.mt.map((v,i)=>v+(bk?bk.m[i]:0));
-  R.min=R.series.reduce((a,b)=>a+b,0);R.peak=R.min>0?R.series.indexOf(Math.max(...R.series)):-1;
+  R.min=R.series.reduce((a,b)=>a+b,0);R.dv={...S.dv};R.nd=S.nd;const xb=R.min-S.t;if(xb>=1)R.dv[devKind()]=(R.dv[devKind()]||0)+xb;R.peak=R.min>0?R.series.indexOf(Math.max(...R.series)):-1;
   R.h=S.h.map((v,i)=>v+(bk?bk.h[i]:0));R.w=S.w.map((v,i)=>v+(bk?bk.w[i]:0));R.ed=S.e;
   const dm={};for(const k in S.d)dm[k]=(dm[k]||0)+(+S.d[k]||0);if(bk)for(const k in bk.d)dm[k]=(dm[k]||0)+bk.d[k];
   const bt={};for(const k in S.b)bt[k]=(bt[k]||0)+(+S.b[k].t||0);if(bk)for(const k in bk.b)bt[k]=(bt[k]||0)+bk.b[k];R.bt=bt;
@@ -6144,7 +6220,7 @@ function rcVsChip(a,b,name){ // ▲ 40% vs 2025 – only when there's something 
   if(b==null||!(b>0)||!(a>0))return null;const pc=Math.round((a-b)/b*100),c=el('span','rc-vs '+(pc>0?'up':pc<0?'down':''));
   c.textContent=pc>0?'▲ '+pc+'% vs '+name:pc<0?'▼ '+(-pc)+'% vs '+name:'Same as '+name;return c}
 // what the strip and the menu offer now: the year's recap in its season, else last month's (if there's something in it)
-function rcHas(q){const {t0,t1}=rcSpan(q),B=rcMo(q.y,q.m,false);return B.t>=10||rcLines(B.f)>=20||rcOwn().some(b=>{const t=rcBorn(b);return t>=t0&&t<t1})}
+function rcHas(q){const {t0,t1}=rcSpan(q),B=rcSum(q);return B.t>=10||rcLines(B.f)>=20||rcOwn().some(b=>{const t=rcBorn(b);return t>=t0&&t<t1})}
 function rcCur(){const y=rcYear();if(y)return {y};const q=rcMonthNow();return q&&rcUid()&&rcHas(q)?q:null}
 function rcShelf(){
   const uid=ACC.libUid,p=uid&&!RC_VIEW&&ACC.user?rcCur():null,bar=$('#rcbar'),mi=$('#mrc');if(!bar||!mi)return;
@@ -6152,8 +6228,11 @@ function rcShelf(){
   const show=!!p&&lsGet('sb-rcbar:'+uid)!==rcKey(p)&&$('#storehd').classList.contains('hidden');bar.classList.toggle('hidden',!show);
   if(show)bar.querySelector('.rcb-t').textContent='Your '+rcName(p)+' in Foliet is ready';
 }
-function rcAuto(){ // the year's recap, once a season, on the shelf, when nothing else is open – for an account that has been around a few days
-  const y=rcYear(),u=ACC.user;if(!y||!u||RC_VIEW||ACC.gate||!ACC.libUid)return;const uid=ACC.libUid;rcShelf();
+async function rcAuto(){ // the year's recap, once a season, on the shelf, when nothing else is open – for an account that has been around a few days
+  if(!ACC.libUid||RC_VIEW)return;await rcXLoad();rcShelf();
+  if(ACC.pro&&(rcYear()||rcMonthNow())&&await rcPull(false))rcShelf(); // Pro: your other devices' time, in the seasons (every 6 hours at most)
+  rcGiftLater();
+  const y=rcYear(),u=ACC.user;if(!y||!u||ACC.gate||!ACC.libUid)return;const uid=ACC.libUid;
   if(lsGet('sb-rcseen:'+uid)===String(y))return;
   const made=Date.parse(u.metadata&&u.metadata.creationTime)||0;if(made&&Date.now()-made<3*864e5)return;
   const y0=+new Date(y,0,1),any=data.some(b=>!b.welcome&&rcBorn(b)>=y0)||rcSum({y}).t>=20;if(!any)return;
@@ -6205,7 +6284,7 @@ function openRecap(p0){
     T('rc-t',mon?(first?first+', here’s your '+nm:'Your '+nm+' in Foliet'):(first?first+', here’s your year in Foliet':'Your year in Foliet')),T('rc-p',mon?'A look back at your month.':'A look back at everything you made.'),hint);
   s0._on=()=>{if(!s0._b){s0._b=1;setTimeout(()=>rcBurst(s0),350)}};
   sls.append(s0);S=[s0];go(0);setTimeout(()=>card.focus({preventScroll:true}),50);
-  rcData(p).then(r=>{if(!ov.isConnected)return;R=r;build();hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click or press → to start';go(at)}).catch(e=>{console.warn('recap',e);hint.textContent='Your '+(mon?'month':'year')+' couldn’t be put together right now.'});
+  rcPush();Promise.race([rcPull(true),new Promise(r=>setTimeout(r,4000))]).then(()=>rcData(p)).then(r=>{if(!ov.isConnected)return;R=r;build();hint.textContent=matchMedia('(pointer:coarse)').matches?'Tap to start':'Click or press → to start';go(at)}).catch(e=>{console.warn('recap',e);hint.textContent='Your '+(mon?'month':'year')+' couldn’t be put together right now.'});
   const cover=(b,cls)=>{const w=el('div','rc-cov '+(cls||''));if(b)w.append(makeBook(b));return w};
   const nmOf=b=>hideName(b)?'A locked notebook':bkName(b);
   // a chart you can tap: each bar tells its value
@@ -6226,11 +6305,27 @@ function openRecap(p0){
       sh.onclick=async ev=>{ev.stopPropagation();use(mon?'recap_month_share':'recap_share');try{await navigator.share({files:[f],title:'My '+nm+' in Foliet',text:'My '+nm+' in Foliet Sketchbook'})}catch(z){if(z&&z.name!=='AbortError')toast('Couldn’t share it. Save the picture instead.')}}};
     return {e,pic,acts,kick,title};
   }
+  // the year's gift: a sticker with the year – peel it off, it's yours (+ → Stickers → Your years)
+  const gid='yr-'+p.y,gift=!mon&&!RC_VIEW&&!!ACC.user&&!!ACC.F&&(ACC.owned.has(gid)||rcYear()===p.y);
+  function giftSlide(){
+    const e=mkS('rc-sg','radial-gradient(circle at 50% 34%,#ffd27a66,transparent 48%),radial-gradient(circle at 12% 92%,#ff8fb855,transparent 45%),linear-gradient(170deg,#24103a,#561f63 55%,#93356a)');
+    e.setAttribute('aria-label','A gift for your '+p.y);
+    const sheet=el('div','rc-gsheet'),st=el('button','rc-gift rc-tap'),im=new Image();st.type='button';im.alt='';im.src=yearURL(p.y);st.append(im);sheet.append(st);
+    const msg=T('rc-p','');msg.setAttribute('aria-live','polite');const btn=el('button','rc-btn');
+    const done=first=>{st.classList.add('got');st.setAttribute('aria-pressed','true');st.setAttribute('aria-label','Your '+p.y+' sticker – it’s yours');
+      msg.textContent='It’s yours! Put it on any page: + → Stickers → Your years.';btn.textContent='Done';btn.onclick=ev=>{ev.stopPropagation();close()};if(first)rcBurst(e)};
+    const take=async ev=>{ev&&ev.stopPropagation();if(st.classList.contains('got')||st.disabled)return;st.disabled=btn.disabled=true;st.classList.add('lift');msg.textContent='Peeling it off…';
+      const r=await rcGift(p.y);st.disabled=btn.disabled=false;st.classList.remove('lift');if(!ov.isConnected)return;
+      if(!r)done(true);else msg.textContent=r==='season'?'This gift can only be collected from 15 December to 5 January.':'No connection – your sticker waits for you. It arrives on its own when you’re online.'};
+    st.onclick=take;btn.onclick=take;
+    if(ACC.owned.has(gid))done(false);else{st.setAttribute('aria-label','Your '+p.y+' sticker – tap to collect it');msg.textContent='Tap the sticker to peel it off – it’s yours to keep.';btn.textContent='Collect my sticker'}
+    add(e,T('rc-k','One more thing'),T('rc-t','A gift for your '+p.y),sheet,msg,btn);return e;
+  }
   function build(){
     const s=[],vs=R.vs,M=mon?'this month':'this year';
     if(R.empty){const e=mkS('rc-se','linear-gradient(160deg,#16324f,#2a6f97 60%,#61a5c2)');e.setAttribute('aria-label',mon?'A quiet month':'Your story is just beginning');
       add(e,T('rc-emo','✏️'),T('rc-t',mon?'A quiet month':'Your story is just beginning'),T('rc-p',mon?'Open a notebook and fill a few pages – next month’s recap will have more to show.':'Start a notebook, fill a few pages – and next December your year will be waiting here.'));
-      const ok=el('button','rc-btn','Let’s go');ok.onclick=close;add(e,ok);s.push(e)}
+      const ok=el('button','rc-btn',gift?'One more thing →':'Let’s go');ok.onclick=ev=>{ev.stopPropagation();if(gift)go(at+1);else close()};add(e,ok);s.push(e)}
     else{
       // every new notebook: tap one to see it
       if(R.books.length){const n=R.books.length,e=mkS('rc-s1','radial-gradient(circle at 85% 85%,#f2c14e99,transparent 45%),linear-gradient(160deg,#0f3d3e,#1f6f68 60%,#2d8a73)');
@@ -6249,8 +6344,13 @@ function openRecap(p0){
       if(R.min>=5){const e=mkS('rc-s3','radial-gradient(circle at 85% 10%,#8da9c488,transparent 45%),linear-gradient(170deg,#0b2545,#13315c 55%,#1d4e89)');
         const [n,u]=rcBig(R.min);e.setAttribute('aria-label',rcFmt(R.min)+' in your notebooks');
         const dn=i=>R.mon?(i+1)+' '+RC_MON[R.m]:RC_MON[i],ch=chart('rc-mo',R.series,i=>R.mon?((i===0||(i+1)%7===1)?String(i+1):''):RC_MON[i][0],dn,R.peak);
-        add(e,T('rc-k','Time in your notebooks'),big(n,u),rcVsChip(R.min,vs.min,vs.name),ch,R.peak>=0?T('rc-p',(R.mon?'Your biggest day: ':'Your busiest month: ')+dn(R.peak)+' – '+rcFmt(R.series[R.peak])+'.'):null,
-          T('rc-s','Tap a bar to see it. On this device'+(R.part?'. Foliet began counting on '+rcDate(dayNo(R.since))+(R.back?'; before that, the time comes from your drawing history.':'.'):'.')));s.push(e)}
+        const part=R.part?' Foliet began counting on '+rcDate(dayNo(R.since))+(R.back?'; before that, the time comes from your drawing history.':'.'):'';
+        let dv=null,note;if(R.nd>=2){dv=el('div','rc-devs');[['phone','📱','Phone'],['tablet','📱','Tablet'],['computer','💻','Computer']].forEach(([k,i,n2])=>{if(R.dv[k]>=1)dv.append(el('span','rc-chip',i+' '+n2+' · '+rcFmt(R.dv[k])))});
+            note=T('rc-s','Tap a bar to see it. From all your devices, added up.'+part)}
+          else if(ACC.pro)note=T('rc-s','Tap a bar to see it. On this device – your other devices add their time when they open Foliet.'+part);
+          else{note=T('rc-s','Tap a bar to see it. On this device.'+part);const pb=el('button','rc-pro rc-tap');pb.type='button';pb.append(el('span','soon','Pro'),' Add up the time from all your devices');
+            pb.onclick=ev=>{ev.stopPropagation();close();upsell('Adding up the time from all your devices – phone, tablet and computer – is part of Pro.')};note.append(el('br'),pb)}
+        add(e,T('rc-k','Time in your notebooks'),big(n,u),rcVsChip(R.min,vs.min,vs.name),ch,dv,R.peak>=0?T('rc-p',(R.mon?'Your biggest day: ':'Your busiest month: ')+dn(R.peak)+' – '+rcFmt(R.series[R.peak])+'.'):null,note);s.push(e)}
       // your top notebooks: tap one to put it in front
       if(R.top.length){const e=mkS('rc-s4','radial-gradient(circle at 30% 22%,#e9b44c66,transparent 45%),linear-gradient(170deg,#2d1b14,#5a2e17 60%,#7a3e1d)');
         e.setAttribute('aria-label',(R.top.length>1?'Your top notebooks: ':'Your notebook of the '+(mon?'month':'year')+': ')+R.top.map(t=>nmOf(t.b)).join(', '));
@@ -6300,6 +6400,7 @@ function openRecap(p0){
       rv.onclick=ev=>{ev.stopPropagation();if(rv.classList.contains('on'))return;rv.classList.add('on');rv.setAttribute('aria-pressed','true');rv.setAttribute('aria-label',rcStyle(R));q.e.classList.add('shown');rcBurst(q.e);q.e._mk()};
       add(q.e,T('rc-k','Your Foliet style'),rv,after);s.push(q.e);
     }
+    if(gift)s.push(giftSlide());
     s.forEach(z=>sls.append(z));S=[s0,...s];
   }
 }
@@ -6906,7 +7007,9 @@ async function downloadMyData(){
   const out={app:'foliet',kind:'my-data',exported:new Date().toISOString(),
     account:{id:u.uid,email:u.email||'',name:u.displayName||'',signInWith:u.providerData.map(p=>p.providerId),created:u.metadata&&u.metadata.creationTime,lastSignIn:u.metadata&&u.metadata.lastSignInTime},
     ...(await myRecords()),categories:cats().map(c=>c.n),
-    yearInReview:{kept:'only on this device, never sent – the counters behind “Your year in Foliet”',counters:(()=>{rcSave(true);try{return JSON.parse(lsGet('sb-rc:'+u.uid)||'null')}catch(e){return null}})()},
+    yearInReview:{kept:'the counters behind “Your year in Foliet”: on this device; with Pro, each device’s months are also in your cloud copy, so the recap adds up all your devices',
+      counters:(()=>{rcSave(true);try{return JSON.parse(lsGet('sb-rc:'+u.uid)||'null')}catch(e){return null}})(),
+      cloud:await (async()=>{try{return (await ACC.F.getDocs(ACC.F.collection(ACC.db,'users',u.uid,'rc'))).docs.map(d=>{const {m,...o}=d.data();return {...o,counters:m}})}catch(e){return []}})()},
     notebooks:data};
   await saveFile('foliet-my-data-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out,tsJSON,1)],{type:'application/json'}));
 }
@@ -6914,9 +7017,9 @@ async function wipeLocal(uid){
   await tlDropAll();
   const db=await idb(),pre=P2;
   await new Promise((res,rej)=>{const t=db.transaction('kv','readwrite'),s=t.objectStore('kv');
-    s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+    s.delete(IDBKeyRange.bound(pre,pre+'￿'));s.delete('sync:'+uid);s.delete('rcx:'+uid);t.oncomplete=res;t.onerror=()=>rej(t.error)});
   try{localStorage.removeItem(lsKey())}catch(e){}
-  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:','sb-trem:','sb-rc:','sb-rcseen:','sb-rcbar:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
+  ['sb-seen:','sb-act:','sb-src:','sb-bio:','sb-bioon:','sb-stk:','sb-ref:','sb-trem:','sb-rc:','sb-rcseen:','sb-rcbar:','sb-rcp:','sb-rcgift:'].forEach(k=>{try{localStorage.removeItem(k+uid);localStorage.removeItem(k+uid+':p')}catch(e){}});
   if(lsGet('sb-owner')===uid)lsSet('sb-owner','');
 }
 function deleteAccount(){
@@ -6941,8 +7044,8 @@ function deleteAccount(){
       try{
         err.textContent='Deleting…';syncStop();
         const dbi=ACC.db,uid=u.uid;
-        const rs=await F.getDocs(F.collection(dbi,'users',uid,'r'));
-        for(let i=0;i<rs.docs.length;i+=400){const b=F.writeBatch(dbi);rs.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+        const rs=[...(await F.getDocs(F.collection(dbi,'users',uid,'r'))).docs,...(await F.getDocs(F.collection(dbi,'users',uid,'rc'))).docs]; // the notebooks, and the recap's counters of each device
+        for(let i=0;i<rs.length;i+=400){const b=F.writeBatch(dbi);rs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
         const b2=F.writeBatch(dbi);
         b2.delete(F.doc(dbi,'users',uid));
         for(const c2 of ['act','feedback','use']){const q=await F.getDocs(F.query(F.collection(dbi,c2),F.where('uid','==',uid)));q.docs.forEach(d=>b2.delete(d.ref))}
@@ -7311,7 +7414,7 @@ function adminRender(){
       tags:'Tags',search:'Search',sort:'Sort the shelf',reorder:'Drag to reorder',feedback:'Send feedback',theme:'Change the theme',font:'Change the font',
       photo:'Add a photo',emoji:'Add an emoji',sticker:'Add a sticker',text:'Add text',note:'Add a note',label:'Add a label',page_style:'Page style',layers:'Layers',
       undo:'Undo',cover_style:'Cover style',all_pages:'All pages',zoom:'Zoom',invite:'Open Invite friends',invite_link:'Make an invite link',invite_send:'Copy or send the invite link',
-      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”',recap:'Open “Your year in Foliet”',recap_save:'Save the recap picture',recap_share:'Share the recap picture',recap_month:'Open “Your month in Foliet”',recap_month_save:'Save the month’s picture',recap_month_share:'Share the month’s picture'};
+      ref_join:'Join from a friend’s invite',ref_win:'See “You were invited by …”',ref_reward:'Get a reward for inviting friends',trial_remind:'See “Your free week ends soon”',recap:'Open “Your year in Foliet”',recap_save:'Save the recap picture',recap_share:'Share the recap picture',recap_month:'Open “Your month in Foliet”',recap_month_save:'Save the month’s picture',recap_month_share:'Share the month’s picture',recap_gift:'Collect the year’s sticker (recap)'};
    const UT={d_pen:'Pen',d_pencil:'Pencil',d_brush:'Brush',d_marker:'Marker',d_hl:'Highlighter',d_eraser:'Eraser',d_shape:'Shapes',d_fill:'Fill'};
    const UP={button:'The Pro button',pdf:'Import PDF',live:'Live link',team:'Shared notebooks',cat:'Categories',export:'Export',cover:'Cover photo',layers:'More layers',
       books:'More notebooks',pages:'More pages',disc:'A discount',other:'Something else'};
@@ -8307,9 +8410,9 @@ const SKINDS=[['tpl','Templates'],['cov','Covers'],['lbl','Labels'],['stk','Stic
 const KLIST={tpl:()=>TPL,cov:()=>COVERS,lbl:()=>LABELS,stk:()=>STPK,sk:()=>[]};
 const itemById=id=>TPL.find(t=>t.id===id)||COVERS.find(c=>c.id===id)||LABELS.find(l=>l.id===id)||STPK.find(x=>x.id===id);
 const itemKind=it=>TPL.includes(it)?'tpl':COVERS.includes(it)?'cov':LABELS.includes(it)?'lbl':'stk';
-const itemName=id=>id==='all'?'Everything in the store':/^med-\d+$/.test(id)?'Medal · '+(+id.slice(4)).toLocaleString('en')+' days':(itemById(id)||{n:id}).n;
+const itemName=id=>id==='all'?'Everything in the store':/^med-\d+$/.test(id)?'Medal · '+(+id.slice(4)).toLocaleString('en')+' days':/^yr-\d{4}$/.test(id)?'Sticker · '+id.slice(3):(itemById(id)||{n:id}).n;
 const tplName=itemName;
-const ownsItem=it=>!!it&&(it.sk?ACC.owned.has(it.id)||(it.id==='stk-medals'&&myMedals().length>0):((!it.p&&!it.adm)||ACC.owned.has(it.id)||ACC.owned.has('all'))); // the streak's items (sk = days): only by reaching them
+const ownsItem=it=>!!it&&(it.yr?myYears().length>0:it.sk?ACC.owned.has(it.id)||(it.id==='stk-medals'&&myMedals().length>0):((!it.p&&!it.adm)||ACC.owned.has(it.id)||ACC.owned.has('all'))); // the streak's items (sk = days): only by reaching them; the year stickers (yr): from the recap
 const ownsTpl=ownsItem;
 const myBooks=()=>data.filter(b=>!b.welcome).sort((a,b)=>(b.u||0)-(a.u||0));
 function bookSelect(books){const sel=el('select','lk-in');sel.id='t-book';sel.setAttribute('aria-label','Notebook');
@@ -8331,7 +8434,7 @@ async function renderTpl(force){
   (SKIND==='tpl'?TCAT:[['all','All'],['free','Free'],['paid','Paid']]).forEach(([k,n])=>{const b=el('button','',n);b.setAttribute('aria-pressed',TFILT===k);b.onclick=()=>{TFILT=k;renderTpl(true)};chips.append(b)});
   if(SKIND==='sk'){head.append(kinds);box.append(head);const w=el('div','stk-store');stkView(w,null);box.append(w);return} // your streak, its freezes and rewards
   head.append(kinds,chips);const bn=storeBanner();if(bn)box.append(bn);box.append(head);
-  KLIST[SKIND]().filter(it=>!it.sk&&shopVis(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND))); // the streak's rewards: only in 🔥 Streak
+  KLIST[SKIND]().filter(it=>!it.sk&&!it.yr&&shopVis(it)).filter(it=>TFILT==='all'||(TFILT==='free'?!it.p:TFILT==='paid'?!!it.p:it.g===TFILT)).forEach(it=>box.append(storeCard(it,SKIND))); // the streak's rewards: only in 🔥 Streak
 }
 /* ----- Things you add to the store from the admin panel: banners, sticker packs and covers -----
    shop/{id} = {kind:'banner'|'stk'|'cov', n, d, p (price in cents, 0 = free), pv (1 = p is the admin's own price; older items
@@ -9656,7 +9759,7 @@ const SHORT=[
   ['View',[['+  −','Zoom in / out'],['0','Reset zoom'],['←  →','Turn the page (book)'],['Esc','Back to the shelf (book)']]],
   ['Shelf',[['/','Search notebooks'],['Ctrl/⌘ K','Search notebooks'],['N','New notebook'],['?','This help']]]
 ];
-const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages – and a picture to save or share. In the first days of a month, your month. It’s made on your device.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
+const GEST=[['Tap a tool','Its menu opens next to it: color, size and more. The first tool holds the pen, pencil, brush and marker. Tap it again, or draw, to close the menu.'],['Hide the tools','Tap the small bar next to the tools: they slide away into the edge and the page gets bigger. Tap it again to bring them back.'],['Tools on the side','On a computer, or a tablet or phone held sideways, the tools stand on the left side, so the page gets the whole height.'],['Photo frames','Store → Templates → Photo memories: pages with one to six photo frames. Tap “+ Photo” on a frame, or + → Photo – pick several photos at once and they go straight into the frames.'],['Your year in Foliet','From 15 December to 5 January, ☰ → Your year in Foliet: your notebooks, time, tools and colours of the year, a collage of your pages, a picture to save or share – and, at the end, a sticker with the year to keep. In the first days of a month, your month. It’s made on your device; with Pro, the time from all your devices adds up.'],['Two fingers','Pinch to zoom, drag to move around the page. Double-tap the zoom button to reset.'],['Hold at the end of a stroke','Straightens a line and tidies circles, rectangles and triangles.'],['Apple Pencil and stylus','Pressure changes line width – switch it off in the pen’s menu. Palm touches are ignored while you draw with a pen.'],['Page corner','Drag the corner of a page in the book to turn it by hand.'],['Timelapse video','Foliet records how you draw each page, on your device only. Tap the film button above the page, or Share → Timelapse video: your notebook opens and the drawing comes back – one page, two, or the whole notebook – as a short vertical video to post.']];
 function initHelp(){
   const d=$('#hd'),b=$('#hb');
   const coarse=matchMedia('(pointer:coarse)').matches;

@@ -3,6 +3,8 @@
 // things, the days you showed up, your Foliet style and a picture to save or share. Made on the device, never sent.
 // Update 43: until 5 January; every new notebook and the top notebooks, tap them; bars and colours you can tap; tap to
 // reveal your style; “vs last year”; a collage of your pages; last month's recap on the 1st–7th of a month.
+// Update 44: the year's recap ends with a gift – a sticker with the year (yr-2026 → + → Stickers → Your years); with Pro,
+// each device's months go to the cloud (users/{uid}/rc/…) and the recap adds up the time from all your devices.
 // How to run (from this folder, with Java installed):
 //   npm i --no-save playwright firebase-tools
 //   npx firebase emulators:exec --only auth,firestore --project sketchbook-b1de1 "node recap-test.js"
@@ -12,6 +14,10 @@ const mime={'.html':'text/html','.js':'text/javascript','.png':'image/png','.svg
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.screenshot({path:path.join(SHOTS,n+'.png')})}};
 const DEC18=new Date(2026,11,18,20,0);
+const DB='http://127.0.0.1:8080/v1/projects/sketchbook-b1de1/databases/(default)/documents';
+const admin=(p,body,method='PATCH')=>fetch(DB+'/'+p,{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+// the server's clock is the real one: the gift can be collected only while the real date is in the season
+const NOW=new Date(),SY=NOW.getUTCMonth()===11&&NOW.getUTCDate()>=14?NOW.getUTCFullYear():NOW.getUTCMonth()===0&&NOW.getUTCDate()<=6?NOW.getUTCFullYear()-1:0;
 (async()=>{
   require('http').createServer((q,res)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);f=path.join(SITE,f);if(f.endsWith(path.sep))f=path.join(f,'index.html');
     if(f.startsWith(SITE)&&fs.existsSync(f)&&fs.statSync(f).isFile()){res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(fs.readFileSync(f))}else{res.writeHead(404);res.end('nf')}}).listen(5244,'127.0.0.1');
@@ -103,6 +109,8 @@ const DEC18=new Date(2026,11,18,20,0);
   ok(/This year you started\s*5\s*new notebooks/i.test(txt)&&/▲ 400% vs 2025/.test(txt)&&/Biology\s*Started on 3 February · 10 pages/.test(txt),'… “This year you started 5 new notebooks” (▲ 400% vs 2025), the first one shown: “Biology”, 3 February, 10 pages');
   ok(/48\s*pages/.test(txt)&&/24 drawn or written on/.test(txt)&&/4 from PDFs/.test(txt)&&/4 from templates/.test(txt),'… 48 pages, with what they are');
   ok(/Time in your notebooks/i.test(txt)&&/busiest month: November/.test(txt)&&/drawing history/.test(txt)&&/On this device/.test(txt),'… the time in your notebooks by month (busiest: November), counted on this device, the earlier months from the drawing history');
+  ok(/Pro\s*Add up the time from all your devices/.test(txt),'… Free: a Pro button – add up the time from all your devices');
+  ok(/One more thing/.test(txt)&&/A gift for your 2026/.test(txt)&&/Tap the sticker to peel it off/.test(txt),'… and at the very end, one more thing: a gift for your 2026 – a sticker to peel off');
   const tt=seen.find(z=>/Your top notebooks/i.test(z.t));ok(tt&&/Nº 1 · 11 hours\s*Sketches/.test(tt.t)&&/2\s*Biology/.test(tt.t),'… your top notebooks: Nº 1 Sketches (11 hours), then Biology… '+(tt?tt.t.slice(0,160):''));
   ok(/night owl/.test(txt)&&/favourite day: Saturdays/.test(txt)&&/biggest day: 15 November/.test(txt),'… when you create: a night owl, Saturdays, the biggest day');
   ok(/~1,023\s*lines drawn/.test(txt)&&/go-to tool: Pen/.test(txt)&&/colours of the year/i.test(txt),'… ~1,023 lines, your go-to tool, your colours');
@@ -113,6 +121,7 @@ const DEC18=new Date(2026,11,18,20,0);
   ok(!/Journal/.test(txt),'… a locked notebook with its name hidden is never named');
   // the picture
   await A.waitForFunction(()=>{const im=$('#recap .rc-sc img');return im&&im.naturalWidth>0},null,{timeout:20000});
+  await A.keyboard.press('ArrowLeft');await A.waitForTimeout(400); // from the gift back to your style
   ok(await A.evaluate(()=>{const im=$('#recap .rc-sc img');return im.naturalWidth===1080&&im.naturalHeight===1350}),'the collage: a picture of your pages, 1080 × 1350 (a post)');
   const rv0=await A.evaluate(()=>({after:getComputedStyle($('#recap .rc-s9 .rc-after')).display,on:$('#recap .rc-s9 .rc-reveal').classList.contains('on')}));
   await A.click('#recap .rc-s9 .rc-reveal');await A.waitForTimeout(500);
@@ -126,13 +135,49 @@ const DEC18=new Date(2026,11,18,20,0);
   ok(dl.suggestedFilename()==='foliet-2026-in-foliet.png','… “Save the picture” saves foliet-2026-in-foliet.png');
   // back and forth: arrows, clicks on the sides, Escape
   await A.keyboard.press('ArrowLeft');let at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));
-  ok(at===r0.n-2,'← goes back');
+  ok(at===r0.n-3,'← goes back');
   const cb=await A.evaluate(()=>{const r=$('#recap .rc-card').getBoundingClientRect();return [r.left,r.top,r.width,r.height]});
   await A.mouse.click(cb[0]+cb[2]*.1,cb[1]+cb[3]*.5);await A.waitForTimeout(150);
-  at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));ok(at===r0.n-3,'… a click on the left side goes back');
+  at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));ok(at===r0.n-4,'… a click on the left side goes back');
   await A.mouse.click(cb[0]+cb[2]*.8,cb[1]+cb[3]*.5);await A.waitForTimeout(150);
-  at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));ok(at===r0.n-2,'… on the right side, forward');
+  at=await A.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].findIndex(s=>s.classList.contains('on')));ok(at===r0.n-3,'… on the right side, forward');
   await A.keyboard.press('Escape');await A.waitForTimeout(200);ok(!(await A.$('#recap')),'Escape closes it');
+  // ----- the gift: a sticker with the year, peeled off the last slide -----
+  const toEnd=P=>P.evaluate(()=>{const n=document.querySelectorAll('#recap .rc-sl').length;for(let k=0;k<n;k++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))});
+  await A.evaluate(()=>openRecap(2026));await A.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>3,null,{timeout:15000});await toEnd(A);await A.waitForTimeout(700);
+  const g0=await A.evaluate(()=>({on:$('#recap .rc-sl.on').classList.contains('rc-sg'),t:$('#recap .rc-sg').textContent,btn:$('#recap .rc-sg .rc-btn').textContent,img:$('#recap .rc-gift img').src.startsWith('data:image/svg+xml'),
+    own:ACC.owned.has('yr-2026'),pk:STPK.filter(ownsItem).some(p=>p.id==='stk-years')}));
+  ok(g0.on&&/One more thing/.test(g0.t)&&/A gift for your 2026/.test(g0.t)&&g0.btn==='Collect my sticker'&&g0.img&&!g0.own&&!g0.pk,'the last slide: “A gift for your 2026” – the year’s sticker on a sheet, not yours yet '+JSON.stringify(g0));
+  await shot(A,'recap-gift');
+  await A.click('#recap .rc-gift');
+  await A.waitForFunction(()=>{const g=$('#recap .rc-gift');return g&&!g.disabled&&!g.classList.contains('lift')},null,{timeout:20000});await A.waitForTimeout(700);
+  const g1=await A.evaluate(async()=>({got:$('#recap .rc-gift').classList.contains('got'),msg:$('#recap .rc-sg .rc-p').textContent,btn:$('#recap .rc-sg .rc-btn').textContent,on:$('#recap .rc-sl.on').classList.contains('rc-sg'),
+    own:ACC.owned.has('yr-2026'),srv:await(async()=>{const z=await ACC.F.getDoc(ACC.F.doc(ACC.db,'owned',ACC.user.uid));return z.exists()?z.data():null})()}));
+  if(SY===2026){
+    ok(g1.got&&g1.on&&/It’s yours/.test(g1.msg)&&/Stickers → Your years/.test(g1.msg)&&g1.btn==='Done'&&g1.own&&g1.srv&&g1.srv.t.includes('yr-2026')&&g1.srv.last==='recap','tap the sticker: it peels off – “It’s yours”, kept on the account (owned: yr-2026, from the recap) '+JSON.stringify(g1.srv));
+    await shot(A,'recap-gift-got');
+    const pk=await A.evaluate(()=>{const p=STPK.find(x=>x.id==='stk-years');return {own:ownsItem(p),n:p.items.length,first:p.items[0]===yearURL(2026),name:itemName('yr-2026')}});
+    ok(pk.own&&pk.n===1&&pk.first&&pk.name==='Sticker · 2026','… the sticker pack “Your years” is yours, with the 2026 sticker '+JSON.stringify(pk));
+    await A.click('#recap .rc-sg .rc-btn');await A.waitForTimeout(200);ok(!(await A.$('#recap')),'… Done closes the recap');
+    await A.evaluate(()=>openRecap(2026));await A.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>3,null,{timeout:15000});await toEnd(A);await A.waitForTimeout(500);
+    ok(await A.evaluate(()=>$('#recap .rc-gift').classList.contains('got')&&/It’s yours/.test($('#recap .rc-sg').textContent)&&$('#recap .rc-sg .rc-btn').textContent==='Done'),'… open the recap again: the sticker is already yours');
+    await A.keyboard.press('Escape');
+    // in a page: + → Stickers → Your years
+    await A.evaluate(()=>{const b=data.find(x=>x.title==='Sketches');showBrowse(b);showEditor(1)});await A.waitForTimeout(800);
+    await A.evaluate(()=>pane('stick'));
+    const sp=await A.evaluate(()=>{const g=document.querySelector('#spane .eg.st[data-pk="stk-years"]');return g?{n:g.querySelectorAll('button').length,h:g.previousElementSibling.textContent}:null});
+    ok(sp&&sp.n===1&&sp.h==='Your years','in a page: + → Stickers → “Your years”, with the sticker '+JSON.stringify(sp));
+    const n0=await A.evaluate(()=>(cur.objs[pi]||[]).length);await A.evaluate(()=>document.querySelector('#spane .eg.st[data-pk="stk-years"] button').click());await A.waitForTimeout(700);
+    ok(await A.evaluate(n=>(cur.objs[pi]||[]).length===n+1,n0),'… tap it: it goes on the page');
+    await A.evaluate(()=>{$('#back').click()});await A.waitForTimeout(500);await A.evaluate(()=>closeBook());await A.waitForTimeout(500);
+    await A.evaluate(()=>{showStore(true);SKIND='stk';renderTpl(true)});await A.waitForTimeout(300);
+    ok(await A.evaluate(()=>!!document.querySelector('#tpl [data-t="stk-animals"]')&&!document.querySelector('#tpl [data-t="stk-years"]')),'… it isn’t sold: not in the Store');
+    await A.evaluate(()=>showStore(false));
+  }else ok(/only be collected from 15 December/.test(g1.msg),'(the real date is out of the season, so the server keeps the gift: “'+g1.msg+'”)');
+  // the rules: only this season's year, once, alone
+  const rr=await A.evaluate(async()=>{const F=ACC.F,r=F.doc(ACC.db,'owned',ACC.user.uid),z=await F.getDoc(r),t=z.exists()?z.data().t:[];const tr=async d=>{try{await F.setDoc(r,d);return 'ok'}catch(e){return e.code}};
+    return {y2025:await tr({t:[...t,'yr-2025'],last:'recap'}),y2027:await tr({t:[...t,'yr-2027'],last:'recap'}),twice:await tr({t:[...t,'yr-2026'],last:'recap'}),withPack:await tr({t:[...t,'stk-animals'],last:'recap'}),two:await tr({t:[...t,'yr-2026','stk-animals'],last:'recap'})}});
+  ok(SY===2026?Object.values(rr).every(v=>v==='permission-denied'):rr.y2025==='permission-denied','the rules: no other year’s sticker (2025, 2027), not twice, nothing else with it '+JSON.stringify(rr));
   // tap things: a new notebook, a top notebook, a month, a colour – the slide stays
   await A.evaluate(()=>openRecap(2026));await A.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>3,null,{timeout:15000});
   const goTo=cls=>A.evaluate(c=>{const all=[...document.querySelectorAll('#recap .rc-sl')],j=all.findIndex(s=>s.classList.contains(c));for(let k=0;k<j;k++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));return j},cls);
@@ -205,13 +250,70 @@ const DEC18=new Date(2026,11,18,20,0);
   }
   await A.setViewportSize({width:1280,height:800});
 
+  // ----- Pro: the time from all your devices -----
+  const uidA=await A.evaluate(()=>ACC.user.uid);
+  const fr=await A.evaluate(async()=>{const F=ACC.F;try{await F.setDoc(F.doc(ACC.db,'users',ACC.user.uid,'rc','2026-12_'+rcDev()),{ym:'2026-12',dev:rcDev(),k:'computer',s:1,m:{t:1},v:2,at:F.serverTimestamp()});return 'ok'}catch(e){return e.code}});
+  ok(fr==='permission-denied','Free: the recap’s counters stay on the device – the cloud refuses them');
+  const R0=await A.evaluate(async()=>{const r=await rcData(2026);return {min:Math.round(r.min),lines:r.lines,nd:r.nd}});
+  await admin('pro/'+uidA,{fields:{by:{stringValue:'admin'},since:{timestampValue:new Date().toISOString()},days:{integerValue:'0'}}});await A.waitForFunction(()=>ACC.pro,null,{timeout:15000});
+  await A.evaluate(async()=>{RC.pa=0;await rcPush()});
+  const devA=await A.evaluate(()=>rcDev());
+  const lst=await (await admin('users/'+uidA+'/rc',null,'GET')).json(),docs=(lst.documents||[]).map(d=>({id:d.name.split('/').pop(),f:d.fields}));
+  const d12=docs.find(d=>d.id==='2026-12_'+devA),d11=docs.find(d=>d.id==='2026-11_'+devA);
+  ok(/^[a-z0-9]{10}$/.test(devA)&&d12&&d11&&d12.f.k.stringValue==='computer'&&d12.f.ym.stringValue==='2026-12'&&+(d11.f.m.mapValue.fields.t.integerValue??d11.f.m.mapValue.fields.t.doubleValue)>=600&&d12.f.at&&+d12.f.v.integerValue===2,
+    'Pro: this computer’s months go to the cloud – users/{uid}/rc/2026-11_'+devA+' and 2026-12_… ('+docs.length+' records)');
+  // a phone signs in to the same account and uses Foliet for 2 hours
+  const ctxB=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await ctxB.addInitScript(()=>{try{localStorage.setItem('sb-tour','99')}catch(e){}});await ctxB.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
+  const B=await ctxB.newPage();B.errs=[];B.on('pageerror',e=>B.errs.push('phone: '+e.message));all.push(B);await B.clock.install({time:DEC18});await B.goto(URL0);
+  await B.waitForSelector('#a-em',{timeout:15000});await B.fill('#a-em','recap42@example.com');await B.fill('#a-pw','secret123');await B.click('#acc-body button[type=submit]');
+  await B.waitForFunction(()=>ACC.libUid&&!ACC.gate&&ACC.pro,null,{timeout:25000});await B.waitForTimeout(800);
+  const pb=await B.evaluate(async()=>{rcUid();const D=rcB(),day=dayNo(Date.now());D.t+=120;D.e+=90;D.h[8]+=120;D.w[5]+=120;D.d[day]=(D.d[day]||0)+120;D.a[day]=1;D.f.d_pen=(D.f.d_pen||0)+50;D.c['#2e7d5b']=50;
+    rcSave(true);RC.pa=0;await rcPush();return {k:devKind(),dev:rcDev(),no:RC.no||''}});
+  const lst2=await (await admin('users/'+uidA+'/rc',null,'GET')).json();pb.cloud=(lst2.documents||[]).map(d=>d.name.split('/').pop());
+  ok(pb.k==='phone'&&pb.dev!==devA&&pb.cloud.includes('2026-12_'+pb.dev),'a phone on the same account (its own device id) keeps its 2 hours in the cloud too '+JSON.stringify(pb));
+  await A.evaluate(()=>rcPull(true));
+  const R1=await A.evaluate(async()=>{const r=await rcData(2026);return {min:Math.round(r.min),lines:r.lines,nd:r.nd,dv:r.dv,cols:r.cols.map(c=>c[0]),kept:!!(await idbGet('rcx:'+ACC.libUid))}});
+  ok(R1.min===R0.min+120&&R1.lines===R0.lines+50&&R1.nd===2&&Math.round(R1.dv.phone)===120&&R1.dv.computer>=600&&R1.cols.includes('#2e7d5b'),'the computer’s recap adds up the phone: +2 hours, +50 lines, its green; 2 devices '+JSON.stringify([R0,R1]));
+  ok(R1.kept,'… the other devices’ months are kept on this device too (for offline)');
+  await A.evaluate(()=>openRecap(2026));await A.waitForFunction(()=>document.querySelector('#recap .rc-s3'),null,{timeout:15000});
+  const ts=await A.evaluate(()=>$('#recap .rc-s3').textContent);
+  ok(/From all your devices, added up/.test(ts)&&/📱 Phone · 2 h/.test(ts)&&/💻 Computer · \d+ hours/.test(ts)&&!/Add up the time/.test(ts),'the time slide: “From all your devices, added up” – 📱 Phone · 2 h, 💻 Computer · … '+ts.slice(0,200));
+  await A.evaluate(()=>{const all=[...document.querySelectorAll('#recap .rc-sl')],j=all.findIndex(s=>s.classList.contains('rc-s3'));for(let k=0;k<j;k++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))});await A.waitForTimeout(600);
+  await shot(A,'recap-devices');await A.keyboard.press('Escape');
+  const RB=await B.evaluate(async()=>{await rcPull(true);const r=await rcData(2026);return {nd:r.nd,dv:r.dv,min:Math.round(r.min)}});
+  ok(RB.nd===2&&RB.dv.computer>=600&&Math.round(RB.dv.phone)===120,'… and the phone’s recap adds up the computer '+JSON.stringify(RB));
+  // the rules: only your own, only the counters, with the server's time
+  const bad=await A.evaluate(async()=>{const F=ACC.F,u=ACC.user.uid,dev=rcDev(),tr=async(id,d)=>{try{await F.setDoc(F.doc(ACC.db,'users',u,'rc',id),d);return 'ok'}catch(e){return e.code}},ok={ym:'2026-12',dev,k:'computer',s:1,m:{t:1},v:2,at:F.serverTimestamp()};
+    return {good:await tr('2026-12_'+dev,{...ok,m:rcLoad().m['2026-12']}),id:await tr('2026-12_AB',ok),extra:await tr('2026-12_'+dev,{...ok,x:1}),mx:await tr('2026-12_'+dev,{...ok,m:{t:1,email:'x'}}),
+      time:await tr('2026-12_'+dev,{...ok,at:new Date()}),ym:await tr('2026-11_'+dev,ok),kind:await tr('2026-12_'+dev,{...ok,k:'tv'})}});
+  ok(bad.good==='ok'&&['id','extra','mx','time','ym','kind'].every(k=>bad[k]==='permission-denied'),'the rules: the right record is fine; a wrong id, extra fields, the server’s time, another month, another kind of device – refused '+JSON.stringify(bad));
+  // older than 24 months: deleted
+  await admin('users/'+uidA+'/rc/2024-01_zzzzzzzzzz',{fields:{ym:{stringValue:'2024-01'},dev:{stringValue:'zzzzzzzzzz'},k:{stringValue:'phone'},s:{integerValue:'1'},v:{integerValue:'2'},m:{mapValue:{fields:{t:{integerValue:'5'}}}}}});
+  await A.evaluate(()=>rcPull(true));await A.waitForTimeout(800);
+  ok((await admin('users/'+uidA+'/rc/2024-01_zzzzzzzzzz',null,'GET')).status===404,'… months older than 2 years are deleted from the cloud');
+  const [dd2]=await Promise.all([A.waitForEvent('download',{timeout:15000}),A.evaluate(()=>downloadMyData())]);
+  const my2=JSON.parse(fs.readFileSync(await dd2.path(),'utf8')).yearInReview;
+  ok(Array.isArray(my2.cloud)&&my2.cloud.some(c=>c.k==='phone'&&c.counters&&c.counters.t>=120)&&my2.cloud.some(c=>c.k==='computer'),'Download my data: the counters in the cloud too, every device');
+
   // ----- an account with nothing yet -----
   const E=await start({viewport:{width:1280,height:800}},'recap42b@example.com');
   const er=await E.evaluate(async()=>(await rcData(2026)).empty);
   await E.evaluate(()=>openRecap(2026));await E.waitForFunction(()=>document.querySelectorAll('#recap .rc-sl').length>1,null,{timeout:15000});
   const et=await E.evaluate(()=>[...document.querySelectorAll('#recap .rc-sl')].map(s=>s.textContent).join(' | '));
   ok(er&&/Your story is just beginning/.test(et),'an account with nothing yet: “Your story is just beginning”');
-  await E.keyboard.press('Escape');
+  await E.evaluate(()=>{for(let k=0;k<1;k++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))});await E.waitForTimeout(400);
+  ok(await E.evaluate(()=>$('#recap .rc-sl.on').classList.contains('rc-se')&&$('#recap .rc-se .rc-btn').textContent==='One more thing →'),'… “One more thing →”');
+  await E.click('#recap .rc-se .rc-btn');await E.waitForTimeout(500);
+  ok(await E.evaluate(()=>$('#recap .rc-sl.on').classList.contains('rc-sg')),'… the gift is for everyone: the 2026 sticker');
+  await E.context().setOffline(true);await E.click('#recap .rc-gift');await E.waitForTimeout(800);
+  const eo=await E.evaluate(()=>({m:$('#recap .rc-sg .rc-p').textContent,w:localStorage.getItem('sb-rcgift:'+ACC.user.uid),own:ACC.owned.has('yr-2026')}));
+  ok(/No connection – your sticker waits for you/.test(eo.m)&&eo.w==='2026'&&!eo.own,'… offline: “your sticker waits for you” '+JSON.stringify(eo));
+  await E.keyboard.press('Escape');await E.context().setOffline(false);
+  if(SY===2026){await E.waitForFunction(()=>ACC.owned.has('yr-2026'),null,{timeout:20000});
+    ok(await E.evaluate(()=>!localStorage.getItem('sb-rcgift:'+ACC.user.uid)),'… back online, it arrives on its own');}
+  const xa=await E.evaluate(async u=>{const F=ACC.F;let r,w;try{await F.getDocs(F.collection(ACC.db,'users',u,'rc'));r='ok'}catch(e){r=e.code}
+    try{await F.setDoc(F.doc(ACC.db,'users',u,'rc','2026-12_eeeeeeeeee'),{ym:'2026-12',dev:'eeeeeeeeee',k:'phone',s:1,m:{t:900},v:2,at:F.serverTimestamp()});w='ok'}catch(e){w=e.code}return [r,w]},uidA);
+  ok(xa[0]==='permission-denied'&&xa[1]==='permission-denied','another account can’t read or write your recap’s counters '+xa);
   await E.evaluate(()=>{localStorage.removeItem('sb-rcseen:'+ACC.libUid);try{Object.defineProperty(ACC.user.metadata,'creationTime',{value:new Date(Date.now()-10*864e5).toUTCString(),configurable:true})}catch(e){}rcAuto()});
   await E.waitForTimeout(1200);ok(!(await E.$('#recap')),'… and it doesn’t open on its own');
 
@@ -219,7 +321,7 @@ const DEC18=new Date(2026,11,18,20,0);
   const V=await (await b.newContext()).newPage();await V.goto('http://127.0.0.1:5244/app/?view=abcdef1');await V.waitForTimeout(1500);
   ok(await V.evaluate(()=>rcUid()===''),'a live link’s viewer (no account): nothing counted');
   await A.evaluate(async()=>{const u=ACC.libUid;rcSave(true);await wipeLocal(u)});
-  ok(await A.evaluate(()=>!localStorage.getItem('sb-rc:'+ACC.libUid)&&!localStorage.getItem('sb-rcbar:'+ACC.libUid)),'removing the app’s data (wipeLocal) removes the counters');
+  ok(await A.evaluate(async()=>!localStorage.getItem('sb-rc:'+ACC.libUid)&&!localStorage.getItem('sb-rcbar:'+ACC.libUid)&&!localStorage.getItem('sb-rcp:'+ACC.libUid)&&!(await idbGet('rcx:'+ACC.libUid))),'removing the app’s data (wipeLocal) removes the counters (and the other devices’ copy)');
 
   const errs=all.flatMap(p=>p.errs);ok(!errs.length,'no errors in the pages '+JSON.stringify(errs.slice(0,3)));
   console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();process.exit(fails?1:0);
