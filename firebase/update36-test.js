@@ -101,6 +101,16 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.evaluate(()=>endFlip(false));await A.waitForTimeout(700);
   await A.evaluate(()=>{cs=59;renderBrowse()});await A.waitForTimeout(300);
   ok(await A.evaluate(()=>B3.R.m===1&&B3.R.n===0&&b3Sheets(B3.L.n)>=6),'the last pages: the right side is the back cover only');
+  // Update 46 (reported by the owner with a photo): turning onto the last pages, the “+” of the empty page after the last one
+  // showed through the turning page (it's HTML, over the 3D notebook) – now it waits until the page has landed
+  const gh=await A.evaluate(async()=>{if(cur.pages.length%2===0){PA().forEach(a=>a.push(null));cur.pages[cur.pages.length-1]=null}
+    let ts=-1;for(let t=0;t<=SM();t++)if(typeof R(t)==='number'&&R(t)>=cur.pages.length){ts=t;break}if(ts<1)return {ts};
+    cs=ts-1;renderBrowse();await new Promise(r=>setTimeout(r,300));
+    const op=()=>+getComputedStyle($('#pr'),'::after').opacity;
+    flipping=true;prep(ts);fs.hand=false;setAng(30);const g=$('#pr').classList.contains('ghost'),a30=op();setAng(60);const a60=op();
+    setAng(150);await new Promise(r=>setTimeout(r,400));const a150=op();await endFlip(true);await new Promise(r=>setTimeout(r,400));
+    return {ts,g,a30,a60,a150,end:op(),cls:$('#sp').className}});
+  ok(gh.g&&gh.a30===0&&gh.a60===0&&gh.a150>.3&&gh.end>.3&&!/lv[LR]/.test(gh.cls),'turning onto the last page: the “+” of the empty page under the turning page stays hidden while the page is over it, then comes back '+JSON.stringify(gh));
   // the pictures of the pages: made at the size they show, kept while they're used
   const tx=await A.evaluate(()=>{const e=[...B3.tex.values()].filter(x=>x.t);return {n:e.length,w:Math.max(...e.map(x=>x.w)),tw:B3.tw}});
   ok(tx.n>=1&&tx.w<=2048&&tx.w>=256,'the pages’ pictures are made at the size they show ('+tx.w+' px wide, '+tx.n+' kept)');

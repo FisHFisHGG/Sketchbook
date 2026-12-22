@@ -164,6 +164,11 @@ h1{font-size:clamp(22px,4vw,32px);font-weight:700;margin:0;letter-spacing:-.02em
 #bv.b3 #sp .pg>*,#bv.b3 #fl,#bv.b3 #sp .rf,#bv.b3 #sp>.fsh{visibility:hidden}
 #bv.b3 #sp::before,#bv.b3 #sp::after,#bv.b3 #sp .pg.cv::after{display:none}
 #bv.b3 #sp.in{animation:none}
+/* Update 46 (reported by the owner with a photo): the “+” of the empty page after the last one and “Loading page…” are HTML,
+   drawn over the 3D notebook – so they showed through a page turning over them. While the leaf is over a side (lvL / lvR, set by
+   setAng()) or pages riffle (rfl), the page underneath keeps them out of sight; they fade back in when the leaf has landed. */
+#sp .pg.ghost::after,#sp .pg.ld::before,#sp .pg.ld::after{transition:opacity .15s}
+#sp.lvR #pr:is(.ghost,.ld)::after,#sp.lvR #pr.ld::before,#sp.lvL #pl:is(.ghost,.ld)::after,#sp.lvL #pl.ld::before,#sp.rfl .pg:is(.ghost,.ld)::after,#sp.rfl .pg.ld::before{opacity:0;transition:none}
 /* opened from the shelf: the shelf fades out, the desk fades in, while the notebook flies to the middle (b3Fly) */
 #bv.fly{background:transparent!important}#bvbg{animation:bvin .5s ease both}#bv.fly>.bar{animation:bvin .4s ease .3s both}
 #shelf.hidden.fade{display:block!important;pointer-events:none;animation:shout .45s ease forwards}
@@ -2299,6 +2304,7 @@ function setAng(a){
   for(let i=1;i<NS;i++)sg[i].style.transform='rotateY('+(-sgn*c)+'deg)';
   const sa=Math.sin(a*Math.PI/180),ca=Math.cos(a*Math.PI/180),sp=$('#sp');
   sp.style.setProperty('--t',sa.toFixed(3));
+  const ovR=(a<90)===fs.nx;sp.classList.toggle('lvR',ovR);sp.classList.toggle('lvL',!ovR); // the side the leaf is over: its page hides its “+” / “Loading page…”
   const o=fs.nx&&fs.from<0?-25*(1-a/180):(!fs.nx&&fs.ts<0?-25*a/180:null);
   if(o!==null)sp.style.transform='translateX('+o+'%)';
   // the page's shadow on the page under it: on the side it leaves until it stands up, then on the side it lands on
@@ -2322,7 +2328,7 @@ function endFlip(commit){
   return Promise.race([Promise.all([...want.map(decodeSrc),b3Ready([L(t),R(t)])]),new Promise(r=>setTimeout(r,350))]).then(()=>{
     if(commit){cs=fs.ts;if(!auto){cur.cs=cs;persist()}}
     $('#fl').style.display='none';$('#fl').innerHTML='';$('#sp').style.setProperty('--t',0);
-    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf');if(CAM.bell){CAM.bell=0;camCss(true)}$('#tilt').style.transition='';
+    $('#sp').querySelectorAll('.fsh').forEach(e=>e.style.opacity=0);$('#sp').classList.remove('cvf','lvL','lvR');if(CAM.bell){CAM.bell=0;camCss(true)}$('#tilt').style.transition='';
     fs=null;renderBrowse();flipping=false;
   });
 }
@@ -2365,7 +2371,7 @@ function riffle(t2){
       else if(typeof idx==='number'&&idx<P){const st=cur.ps[idx];if(st&&st.c&&st.c!==PAPER)f.style.backgroundColor=st.c;if(cur.bg[idx]||(st&&st.p&&st.p!=='blank'))f.classList.add('tx')}
       const sh=document.createElement('div');sh.className='sh';f.append(sh);return f;
     };
-    setImg($('#pr'),R(t2)); // under the pages that fly over
+    setImg($('#pr'),R(t2));sp.classList.add('rfl'); // under the pages that fly over (no “+” / “Loading page…” showing through them)
     const leaves=[],anims=[];
     for(let j=0;j<K;j++){
       const l=document.createElement('div');l.className='rf';
@@ -2379,7 +2385,7 @@ function riffle(t2){
       setTimeout(()=>{setEdges($('#pl'),-1,at(j+1));$('#bpg').textContent=lab(at(j+1))},j*GAP+o.duration*.85); // the page numbers count up as the pages land
     }
     await Promise.all(anims.map(a=>a.finished.catch(()=>{})));
-    cs=t2;renderBrowse();leaves.forEach(l=>l.remove());flipping=false;done();
+    cs=t2;renderBrowse();leaves.forEach(l=>l.remove());sp.classList.remove('rfl');flipping=false;done();
   });
 }
 $('#bclose').onclick=()=>{if(cur&&cur._view){goTo(siteRoot());return}if(!flipping)closeBook()};
