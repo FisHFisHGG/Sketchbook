@@ -1,3 +1,4 @@
+// Update 48: any colour – the round rainbow button after the last colour (AMOLED: only the buttons; light/dark: the desk from its hue).
 // Update 47 (asked by the owner): the themes are Auto / Light / Dark, and with Dark a box “AMOLED black”; AMOLED has its own colours,
 // pure black first, and only the buttons take them; Settings has ‹ and ✕ (and scrolls), the menu a ✕, the phone's Back closes them.
 // Update 30: the AMOLED black theme (a pure black background – those pixels switch off on AMOLED/OLED screens) and the
@@ -95,6 +96,34 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   ok(await A.evaluate(()=>SET.theme==='dark'&&!$('#s-amo').checked),'… Dark again: the dark look you had last (grey dark)');
   await A.click('#s-amo');await A.waitForTimeout(80);
   ok(await A.evaluate(()=>SET.theme==='amoled'&&SET.adesk==='blue'&&SET.desk==='green'&&document.documentElement.getAttribute('data-desk')==='blue'&&document.querySelector('#s-desk .sw[aria-pressed="true"]').dataset.k==='blue'),'AMOLED keeps its own colour (blue), light/dark keep theirs (green)');
+  // ---- any colour (Update 48): after the last colour, the round rainbow button (the device's colour picker)
+  const pick=v=>A.evaluate(v=>{const p=$('#s-dpk');p.value=v;p.dispatchEvent(new Event('input',{bubbles:true}));p.dispatchEvent(new Event('change',{bubbles:true}))},v);
+  const rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
+  ok(await A.evaluate(()=>{const b=$('#s-desk'),l=b.lastElementChild;return l.id==='s-dpk'&&l.type==='color'&&l.previousElementSibling.dataset.k==='rose'&&getComputedStyle(l).backgroundImage.includes('conic-gradient')}),'AMOLED: after the last colour (pink), the round rainbow button – any colour');
+  await pick('#ff3b30');await A.waitForTimeout(60);L=await look(A);
+  const o1=await A.evaluate(()=>({acc:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),pk:$('#s-dpk').getAttribute('aria-pressed'),ring:$('#s-dpk').classList.contains('has'),sw:!!document.querySelector('#s-desk .sw[aria-pressed="true"]'),a:SET.adesk,saved:JSON.parse(localStorage.getItem('sb-set')).adesk}));
+  ok(L.body==='rgb(0, 0, 0)'&&L.desk==='#000'&&L.bar==='#0b0c0c'&&(await card())==='rgb(11, 12, 12)'&&o1.acc==='#ff3b30'&&(await btnB())!==am.blue.b,'… a red of your own: the background and the panels stay pure black, only the buttons turn red '+JSON.stringify(o1));
+  ok(o1.pk==='true'&&o1.ring&&!o1.sw&&o1.a==='#ff3b30'&&o1.saved==='#ff3b30','… the rainbow button is marked (your colour inside it), saved');
+  await shot(A,'settings-amoled-own');
+  await pick('#1a0033');await A.waitForTimeout(60);
+  ok(await A.evaluate(()=>{const a=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),h=hexHsl(a);return h[2]>=54&&Math.abs(h[0]-hexHsl('#1a0033')[0])<3}),'… a very dark colour is made lighter (same colour), so the buttons stay visible on black');
+  await A.click('#s-desk .sw[data-k="blue"]');await A.waitForTimeout(60);
+  ok(await A.evaluate(()=>SET.adesk==='blue'&&document.documentElement.style.getPropertyValue('--accent')===''&&$('#s-dpk').getAttribute('aria-pressed')==='false'&&getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()==='#5c9dff'),'… back to a ready colour (blue): your own colour goes away');
+  // dark and light: the desk, the panels and the buttons come from your colour
+  await A.click('#s-amo');await A.waitForTimeout(80);
+  ok(await A.evaluate(()=>$('#s-desk').lastElementChild.id==='s-dpk'&&$('#s-desk').lastElementChild.previousElementSibling.dataset.k==='rose'),'Dark: the rainbow button after the last desk colour too');
+  await pick('#ff3b30');await A.waitForTimeout(60);L=await look(A);
+  let dv=await A.evaluate(()=>deskVars('#ff3b30',1));
+  ok(L.set==='dark'&&L.body===rgb(dv.desk)&&L.bar===dv.bar&&L.meta===dv.desk&&(await card())===rgb(dv.bar)&&await A.evaluate(()=>SET.adesk==='blue'),'Dark + a red of your own: a dark red desk and panels (and the phone’s status bar), AMOLED keeps its blue '+JSON.stringify(dv));
+  await shot(A,'settings-dark-own');
+  await A.click('#s-theme [data-v="light"]');await A.waitForTimeout(80);L=await look(A);dv=await A.evaluate(()=>deskVars('#ff3b30',0));
+  ok(L.body===rgb(dv.desk)&&L.bar===dv.bar,'Light: the same colour, as a pale desk '+JSON.stringify(dv));
+  await pick('#2fa84f');await A.waitForTimeout(60);L=await look(A);dv=await A.evaluate(()=>deskVars('#2fa84f',0));
+  ok(L.body===rgb(dv.desk)&&await A.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()===deskVars('#2fa84f',0).accent),'… another colour (green): the desk and the buttons follow it');
+  await shot(A,'settings-light-own');
+  await A.click('#s-desk .sw[data-k="green"]');await A.waitForTimeout(60);
+  ok(await A.evaluate(()=>SET.desk==='green'&&document.documentElement.style.getPropertyValue('--desk')===''&&getComputedStyle(document.body).backgroundColor==='rgb(212, 241, 218)'),'… a ready colour again: the CSS colours come back');
+  await A.click('#s-theme [data-v="dark"]');await A.waitForTimeout(60);await A.click('#s-amo');await A.waitForTimeout(80);
   await A.click('#s-desk .sw[data-k="black"]');await A.waitForTimeout(60);
   await A.evaluate(()=>{SET.desk='sage';saveSet();applySet()}); // light/dark back to sage for the checks below
   // the close and back buttons, Escape
@@ -177,6 +206,12 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   L=await look(D);ok(L.theme===null&&L.body==='rgb(22, 29, 32)','a phone in dark mode, theme Auto: dark');
   await D.evaluate(()=>{SET.desk='rose';saveSet();applySet()});L=await look(D);
   ok(L.body==='rgb(35, 16, 26)'&&L.bar==='#341728','… the pink desk works in Auto + dark too');
+  await D.evaluate(()=>{SET.desk='#ff3b30';saveSet();applySet()});L=await look(D);
+  const dd=await D.evaluate(()=>[deskVars('#ff3b30',1).desk,deskVars('#ff3b30',0).desk]);
+  ok(L.html&&L.bar===await D.evaluate(()=>deskVars('#ff3b30',1).bar)&&L.desk===dd[0],'… a colour of your own in Auto + dark: the dark shade');
+  await D.emulateMedia({colorScheme:'light'});await D.waitForTimeout(150);L=await look(D);
+  ok(L.desk===dd[1],'… the phone switches to light: the desk follows at once (the light shade)');
+  await D.emulateMedia({colorScheme:'dark'});await D.waitForTimeout(100);
   await D.evaluate(()=>{SET.desk='sage';saveSet();applySet()});
   ok(!D.errs.length,'no errors (dark device)'+(D.errs.length?' – '+D.errs.join(' | '):''));
 
