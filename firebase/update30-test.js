@@ -1,3 +1,5 @@
+// Update 47 (asked by the owner): the themes are Auto / Light / Dark, and with Dark a box “AMOLED black”; AMOLED has its own colours,
+// pure black first, and only the buttons take them; Settings has ‹ and ✕ (and scrolls), the menu a ✕, the phone's Back closes them.
 // Update 30: the AMOLED black theme (a pure black background – those pixels switch off on AMOLED/OLED screens) and the
 // desk colors in the dark themes (before, they changed only the light theme).
 // How to run (from this folder, with Java installed):
@@ -32,75 +34,113 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   const px=async(p,x,y)=>{const buf=await p.screenshot({clip:{x,y,width:1,height:1}});return p.evaluate(async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=1;
     const g=c.getContext('2d');g.drawImage(im,0,0);return [...g.getImageData(0,0,1,1).data].slice(0,3).join(',')},'data:image/png;base64,'+buf.toString('base64'))};
 
-  // ---- 1. the first-run window: Auto / Light / Dark / AMOLED
+  // ---- 1. the first-run window: Auto / Light / Dark – and, with Dark, the box “AMOLED black” (Update 47)
   const A=await user('amo30@example.com');
   await A.waitForSelector('#setup',{timeout:8000});
-  ok(await A.evaluate(()=>[...$('#setup').querySelectorAll('[aria-label="Theme"] .su-opt')].map(x=>x.dataset.v).join())==='auto,light,dark,amoled','“Make Foliet yours”: Theme Auto / Light / Dark / AMOLED');
-  await A.click('#setup [aria-label="Theme"] [data-v="amoled"]');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>[...$('#setup').querySelectorAll('[aria-label="Theme"] .su-opt')].map(x=>x.dataset.v).join()==='auto,light,dark'&&$('#setup .su-amo').classList.contains('hidden')),'“Make Foliet yours”: Theme Auto / Light / Dark – no AMOLED box yet');
+  await A.click('#setup [aria-label="Theme"] [data-v="dark"]');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>!$('#setup .su-amo').classList.contains('hidden')&&!$('#su-amo').checked&&SET.theme==='dark'),'… tap Dark: the box “AMOLED black” shows below');
+  await A.click('#su-amo');await A.waitForTimeout(150);
   let L=await look(A);
-  ok(L.theme==='dark'&&L.amo&&L.desk==='#000'&&L.body==='rgb(0, 0, 0)'&&L.html==='rgb(0, 0, 0)'&&L.meta==='#000','tap AMOLED: pure black at once (the page and the phone’s status bar – theme-color #000), it is the dark theme + data-amoled');
+  ok(L.theme==='dark'&&L.amo&&L.desk==='#000'&&L.body==='rgb(0, 0, 0)'&&L.html==='rgb(0, 0, 0)'&&L.meta==='#000','tick AMOLED black: pure black at once (the page and the phone’s status bar – theme-color #000), it is the dark theme + data-amoled');
   await shot(A,'setup-amoled');
   await A.click('#setup .su-yn [data-v="0"]');await A.click('#su-go');await A.waitForSelector('#setup',{state:'detached'});
   await A.waitForTimeout(300);
   ok(await px(A,6,400)==='0,0,0'&&await px(A,1090,810)==='0,0,0','the shelf: the screen really is black (0,0,0) at the edges');
   await shot(A,'shelf-amoled');
 
-  // ---- 2. Settings: 4 themes, desk colors that work in every theme
+  // ---- 2. Settings: a back and a close button; Dark + the AMOLED box; AMOLED's own colours – black first, only the buttons take them
   await A.click('#menub');await A.click('#setb');await A.waitForTimeout(200);
   const st=await A.evaluate(()=>({btn:[...document.querySelectorAll('#s-theme button')].map(b=>b.dataset.v+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(),
-    sw:[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor).join('|')}));
-  ok(st.btn==='auto,light,dark,amoled*','Settings → Theme: Auto / Light / Dark / AMOLED, AMOLED chosen');
-  ok(st.sw==='rgb(127, 154, 142)|rgb(255, 138, 31)|rgb(255, 198, 26)|rgb(47, 191, 91)|rgb(23, 184, 171)|rgb(59, 130, 246)|rgb(139, 92, 246)|rgb(255, 79, 154)','8 desk colors – sage, orange, yellow, green, teal, blue, purple, pink – the swatches are bright, the same in every theme');
+    amo:!$('#s-amol').classList.contains('hidden')&&$('#s-amo').checked,top:!!$('#set .s-top #s-back')&&!!$('#set .s-top #s-x'),lab:$('#s-deskl').textContent,hint:!$('#s-dhint').classList.contains('hidden'),
+    sw:[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')}));
+  ok(st.btn==='auto,light,dark*'&&st.amo,'Settings → Theme: Auto / Light / Dark – Dark chosen, and below it “AMOLED black”, ticked '+JSON.stringify(st.btn));
+  ok(st.top,'… Settings has a back button (‹) and a close button (✕) at the top');
+  ok(st.sw==='rgb(0, 0, 0)*|rgb(127, 154, 142)|rgb(255, 138, 31)|rgb(255, 198, 26)|rgb(47, 191, 91)|rgb(23, 184, 171)|rgb(59, 130, 246)|rgb(139, 92, 246)|rgb(255, 79, 154)'&&st.lab==='Color'&&st.hint,'AMOLED: the first colour is pure black (chosen), then the 8 colours; “the background stays pure black – the color goes on the buttons” '+st.sw);
   const card=()=>A.evaluate(()=>getComputedStyle($('#set .card')).backgroundColor);
-  const want={amoled:{sage:['rgb(0, 0, 0)','#121515'],warm:['rgb(0, 0, 0)','#130b04'],sun:['rgb(0, 0, 0)','#110f04'],green:['rgb(0, 0, 0)','#07110a'],teal:['rgb(0, 0, 0)','#051110'],blue:['rgb(0, 0, 0)','#060b16'],violet:['rgb(0, 0, 0)','#0c0817'],rose:['rgb(0, 0, 0)','#12070d']},
-    dark:{sage:['rgb(22, 29, 32)','#212b2f'],warm:['rgb(34, 22, 11)','#33210f'],sun:['rgb(32, 28, 8)','#302a0c'],green:['rgb(14, 30, 19)','#162d1d'],teal:['rgb(10, 30, 29)','#112e2c'],blue:['rgb(14, 23, 41)','#15233d'],violet:['rgb(23, 17, 42)','#22193f'],rose:['rgb(35, 16, 26)','#341728']},
+  const btnB=()=>A.evaluate(()=>getComputedStyle($('#s-tour')).borderTopColor);
+  const want={dark:{sage:['rgb(22, 29, 32)','#212b2f'],warm:['rgb(34, 22, 11)','#33210f'],sun:['rgb(32, 28, 8)','#302a0c'],green:['rgb(14, 30, 19)','#162d1d'],teal:['rgb(10, 30, 29)','#112e2c'],blue:['rgb(14, 23, 41)','#15233d'],violet:['rgb(23, 17, 42)','#22193f'],rose:['rgb(35, 16, 26)','#341728']},
     light:{sage:['rgb(228, 233, 230)','#f7f8f6'],warm:['rgb(255, 227, 199)','#fff6ec'],sun:['rgb(255, 240, 179)','#fffbe6'],green:['rgb(212, 241, 218)','#f0fbf2'],teal:['rgb(204, 239, 236)','#edfaf8'],blue:['rgb(217, 231, 255)','#f1f6ff'],violet:['rgb(231, 219, 255)','#f6f1ff'],rose:['rgb(255, 220, 236)','#fff1f7']}};
+  // AMOLED: every colour – the background, the panels and the shelf stay black; the buttons (accent, outlines) take the colour
+  const am={},bad0=[];
+  for(const k of ['black','sage','warm','sun','green','teal','blue','violet','rose']){
+    await A.click('#s-desk .sw[data-k="'+k+'"]');await A.waitForTimeout(60);L=await look(A);
+    am[k]={acc:await A.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()),b:await btnB()};
+    if(L.body!=='rgb(0, 0, 0)'||L.desk!=='#000'||L.bar!=='#0b0c0c'||(await card())!=='rgb(11, 12, 12)')bad0.push(k+': '+L.body+' '+L.bar);
+    if(k==='warm')await shot(A,'settings-amoled-warm');
+  }
+  ok(!bad0.length,'AMOLED: with every colour the background stays pure black and the panels stay the same black'+(bad0.length?' – '+bad0.join('; '):''));
+  ok(new Set(Object.values(am).map(x=>x.acc)).size===9&&new Set(Object.values(am).map(x=>x.b)).size===9&&am.warm.acc==='#ff9a3d'&&am.blue.acc==='#5c9dff'&&am.rose.acc==='#ff6fb0'&&am.black.acc==='#e9eceb',
+    '… only the buttons change: 9 different button colours and outlines (black = white buttons) '+JSON.stringify(am));
+  await A.click('#s-desk .sw[data-k="blue"]');await A.waitForTimeout(60);await shot(A,'settings-amoled-blue');
+  // untick AMOLED: the dark theme, its own desk colours (8, no black)
+  await A.click('#s-amo');await A.waitForTimeout(100);
+  const dk0=await A.evaluate(()=>({set:SET.theme,n:document.querySelectorAll('#s-desk .sw').length,lab:$('#s-deskl').textContent,hint:$('#s-dhint').classList.contains('hidden'),amo:!$('#s-amol').classList.contains('hidden')&&!$('#s-amo').checked}));
+  ok(dk0.set==='dark'&&dk0.n===8&&dk0.lab==='Desk color'&&dk0.hint&&dk0.amo,'untick AMOLED black: the grey dark theme, with its 8 desk colours (the box stays, unticked) '+JSON.stringify(dk0));
   const seen={};
-  for(const th of ['amoled','dark','light']){
-    await A.click('#s-theme [data-v="'+th+'"]');
+  for(const th of ['dark','light']){
+    if(th==='light')await A.click('#s-theme [data-v="light"]');
     const bad=[];
     for(const k of ['sage','warm','sun','green','teal','blue','violet','rose']){
       await A.click('#s-desk .sw[data-k="'+k+'"]');await A.waitForTimeout(60);L=await look(A);seen[th+k]=L.body;
       if(L.body!==want[th][k][0]||L.bar!==want[th][k][1])bad.push(k+': '+L.body+' '+L.bar);
-      if(th==='amoled'&&k==='warm')await shot(A,'settings-amoled-warm');
       if(th==='dark'&&k==='blue')await shot(A,'settings-dark-blue');
     }
-    ok(!bad.length,th+': each desk color changes the app ('+(th==='amoled'?'the background stays pure black, the buttons and panels take the color':'its own shade')+')'+(bad.length?' – '+bad.join('; '):''));
+    ok(!bad.length,th+': each desk color changes the app (its own shade)'+(bad.length?' – '+bad.join('; '):''));
   }
+  ok(await A.evaluate(()=>$('#s-amol').classList.contains('hidden')),'Light: no AMOLED box');
   ok(new Set(['sage','warm','sun','green','teal','blue','violet','rose'].map(k=>seen['dark'+k])).size===8&&new Set(['sage','warm','sun','green','teal','blue','violet','rose'].map(k=>seen['light'+k])).size===8,'dark and light: the 8 desk colors are 8 different backgrounds');
-  ok(await A.evaluate(()=>[...document.querySelectorAll('#s-desk .sw')].map(b=>getComputedStyle(b).backgroundColor).join('|'))==='rgb(127, 154, 142)|rgb(255, 138, 31)|rgb(255, 198, 26)|rgb(47, 191, 91)|rgb(23, 184, 171)|rgb(59, 130, 246)|rgb(139, 92, 246)|rgb(255, 79, 154)','back in the light theme the swatches stay the same bright colors');
-  // the accent color (selected buttons, tabs, links, the Pro badge) follows the desk color too – vivid on black
-  const acc={};
-  for(const th of ['amoled','light']){await A.click('#s-theme [data-v="'+th+'"]');
-    for(const k of ['sage','warm','blue','rose']){await A.click('#s-desk .sw[data-k="'+k+'"]');await A.waitForTimeout(40);
-      acc[th+k]=await A.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())}}
-  ok(acc.amoledwarm==='#ff9a3d'&&acc.amoledblue==='#5c9dff'&&acc.amoledrose==='#ff6fb0'&&acc.lightwarm==='#c45500'&&acc.lightblue==='#1d5bd0'&&acc.lightrose==='#cc2a74'&&acc.amoledsage!==acc.amoledwarm,'the accent color changes with the desk: bright orange / blue / pink on black, deeper shades on light – '+JSON.stringify(acc));
-  await A.click('#s-theme [data-v="amoled"]');await A.click('#s-desk .sw[data-k="rose"]');await A.waitForTimeout(60);await shot(A,'settings-amoled-pink');
-  await A.click('#s-desk .sw[data-k="blue"]');await A.waitForTimeout(60);await shot(A,'settings-amoled-blue');
-  await A.click('#s-theme [data-v="light"]');await A.click('#s-desk .sw[data-k="warm"]');await A.waitForTimeout(60);await shot(A,'settings-light-orange');
-  await A.click('#s-theme [data-v="dark"]');await A.click('#s-desk .sw[data-k="green"]');await A.waitForTimeout(60);await shot(A,'settings-dark-green');
-  await A.click('#s-theme [data-v="amoled"]');await A.click('#s-desk .sw[data-k="sage"]');await A.click('#s-ok');
+  // the colours stay apart: the desk colour of light/dark and AMOLED's colour
+  await A.click('#s-desk .sw[data-k="green"]');await A.click('#s-theme [data-v="dark"]');await A.waitForTimeout(80);
+  ok(await A.evaluate(()=>SET.theme==='dark'&&!$('#s-amo').checked),'… Dark again: the dark look you had last (grey dark)');
+  await A.click('#s-amo');await A.waitForTimeout(80);
+  ok(await A.evaluate(()=>SET.theme==='amoled'&&SET.adesk==='blue'&&SET.desk==='green'&&document.documentElement.getAttribute('data-desk')==='blue'&&document.querySelector('#s-desk .sw[aria-pressed="true"]').dataset.k==='blue'),'AMOLED keeps its own colour (blue), light/dark keep theirs (green)');
+  await A.click('#s-desk .sw[data-k="black"]');await A.waitForTimeout(60);
+  await A.evaluate(()=>{SET.desk='sage';saveSet();applySet()}); // light/dark back to sage for the checks below
+  // the close and back buttons, Escape
+  await A.click('#s-x');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>$('#set').classList.contains('hidden')),'✕ closes Settings');
+  await A.click('#menub');await A.click('#setb');await A.waitForTimeout(150);await A.click('#s-back');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>$('#set').classList.contains('hidden')&&!$('#menu').classList.contains('hidden')),'‹ goes back from Settings to the ☰ menu');
+  await A.click('#setb');await A.waitForTimeout(150);await A.keyboard.press('Escape');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>$('#set').classList.contains('hidden')),'Escape closes Settings');
+  // the phone's back button: it closes Settings, then the menu – it doesn't leave the app
+  const h0=await A.evaluate(()=>history.length);
+  await A.click('#menub');await A.waitForTimeout(150);
+  ok(await A.evaluate(()=>history.state&&history.state.fov===1),'the menu open: a step in the history, for the phone’s back button');
+  await A.evaluate(()=>history.back());await A.waitForTimeout(300);
+  ok(await A.evaluate(()=>$('#menu').classList.contains('hidden')&&location.pathname.endsWith('/app/')),'… Back closes the menu (and stays in the app)');
+  await A.click('#menub');await A.click('#setb');await A.waitForTimeout(200);
+  await A.evaluate(()=>history.back());await A.waitForTimeout(300);
+  ok(await A.evaluate(()=>$('#set').classList.contains('hidden')&&$('#menu').classList.contains('hidden')),'… Back closes Settings');
+  await A.click('#menub');await A.waitForTimeout(150);await A.click('#mx');await A.waitForTimeout(300);
+  ok(await A.evaluate(h=>$('#menu').classList.contains('hidden')&&!(history.state&&history.state.fov),h0),'the ✕ in the menu closes it, and its history step goes too');
 
   // ---- 3. the ☰ menu and the sun/moon button
   await A.click('#menub');await A.waitForTimeout(150);
-  const mt=await A.evaluate(()=>[...document.querySelectorAll('#mtheme button')].map(b=>(b.getAttribute('aria-label')||b.textContent)+(b.getAttribute('aria-pressed')==='true'?'*':'')).join());
-  ok(mt==='Auto,Light,Dark,AMOLED black*','☰ menu → Theme: Auto ☀ ☾ and a black dot (AMOLED black), pressed');
-  const mm=await A.evaluate(()=>{const m=$('#mtheme'),r=m.getBoundingClientRect(),p=$('#menu').getBoundingClientRect();return r.right<=p.right+0.5&&m.scrollWidth<=m.clientWidth+1});
-  ok(mm,'… the four buttons fit in the menu');
+  const mt=await A.evaluate(()=>({b:[...document.querySelectorAll('#mtheme button')].map(b=>(b.getAttribute('aria-label')||b.textContent)+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(),
+    amo:!$('#mamol').classList.contains('hidden')&&$('#mamo').checked,x:!!$('#mx').offsetWidth}));
+  ok(mt.b==='Auto,Light,Dark*'&&mt.amo&&mt.x,'☰ menu → Theme: Auto ☀ ☾ (Dark pressed), below it “AMOLED black” ticked; a ✕ to close the menu '+JSON.stringify(mt));
+  const mm=await A.evaluate(()=>{const m=$('#mtheme'),r=m.getBoundingClientRect(),p=$('#menu').getBoundingClientRect(),a=$('#mamol').getBoundingClientRect();return r.right<=p.right+0.5&&m.scrollWidth<=m.clientWidth+1&&a.right<=p.right+0.5});
+  ok(mm,'… the buttons and the box fit in the menu');
   await shot(A,'menu-amoled');
   await A.click('#mtheme [data-v="light"]');await A.waitForTimeout(100);
-  ok((await look(A)).body==='rgb(228, 233, 230)','menu → ☀: light');
-  await A.click('#mtheme [data-v="amoled"]');await A.waitForTimeout(100);
-  ok((await look(A)).desk==='#000','menu → black dot: AMOLED');
+  ok((await look(A)).body==='rgb(228, 233, 230)'&&await A.evaluate(()=>$('#mamol').classList.contains('hidden')),'menu → ☀: light, the AMOLED box goes away');
+  await A.click('#mtheme [data-v="dark"]');await A.waitForTimeout(100);
+  ok((await look(A)).desk==='#000'&&await A.evaluate(()=>$('#mamo').checked),'menu → ☾: AMOLED again (the dark look you had last), the box ticked');
+  await A.click('#mamo');await A.waitForTimeout(100);L=await look(A);
+  ok(!L.amo&&L.set==='dark'&&!await A.evaluate(()=>$('#menu').classList.contains('hidden')),'… untick it in the menu: grey dark, the menu stays open');
+  await A.click('#mamo');await A.waitForTimeout(100);
+  ok((await look(A)).amo,'… tick it: AMOLED');
   await A.keyboard.press('Escape');await A.mouse.click(550,700);await A.waitForTimeout(150);
   await A.click('#themeb');await A.waitForTimeout(100);L=await look(A);
   ok(!L.amo&&L.body==='rgb(228, 233, 230)','the sun button in AMOLED: light');
   await A.click('#themeb');await A.waitForTimeout(100);L=await look(A);
   ok(L.amo&&L.set==='amoled'&&L.desk==='#000','the moon button brings back AMOLED (it remembers the dark look you chose), not the grey dark');
-  await A.click('#menub');await A.click('#mtheme [data-v="dark"]');await A.keyboard.press('Escape');await A.mouse.click(550,700);await A.waitForTimeout(100);
+  await A.click('#menub');await A.click('#mamo');await A.keyboard.press('Escape');await A.mouse.click(550,700);await A.waitForTimeout(100);
   await A.click('#themeb');await A.click('#themeb');await A.waitForTimeout(100);L=await look(A);
-  ok(!L.amo&&L.set==='dark'&&L.body==='rgb(22, 29, 32)','… and after choosing Dark, the moon button brings back Dark');
-  await A.click('#menub');await A.click('#mtheme [data-v="amoled"]');await A.keyboard.press('Escape');await A.mouse.click(550,700);await A.waitForTimeout(100);
+  ok(!L.amo&&L.set==='dark'&&L.body==='rgb(22, 29, 32)','… and after unticking AMOLED, the moon button brings back Dark');
+  await A.click('#menub');await A.click('#mamo');await A.keyboard.press('Escape');await A.mouse.click(550,700);await A.waitForTimeout(100);
 
   // ---- 4. an open notebook and the editor: black around the notebook, no glow
   await A.evaluate(()=>{SET.oanim=false;showBrowse(data.find(x=>x.welcome))});await A.waitForSelector('#bv:not(.hidden)');await A.waitForTimeout(1000);
@@ -148,16 +188,22 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
       const rg=document.createRange();
       return [...r.querySelectorAll('.su-opt')].every(o=>{const b=o.getBoundingClientRect(),s=o.querySelector('span');rg.selectNodeContents(s);const t=rg.getBoundingClientRect();
         return b.left>=cr.left-0.5&&b.right<=cr.right+0.5&&s.scrollWidth<=s.clientWidth+1&&t.left>=b.left+5&&t.right<=b.right-5})&&c.scrollWidth<=c.clientWidth+1});
-    ok(su,w+' px: the first-run window – the 4 themes fit in the card, every name readable with room around it');
-    await P.click('#setup [aria-label="Theme"] [data-v="amoled"]');if(w===360)await shot(P,'setup-phone');
+    ok(su,w+' px: the first-run window – the 3 themes fit in the card, every name readable with room around it');
+    await P.click('#setup [aria-label="Theme"] [data-v="dark"]');await P.click('#su-amo');if(w===360)await shot(P,'setup-phone');
+    ok(await P.evaluate(()=>{const a=$('#setup .su-amo').getBoundingClientRect(),c=$('#setup .card').getBoundingClientRect();return SET.theme==='amoled'&&a.right<=c.right+0.5&&a.height>0}),w+' px: … Dark + the AMOLED box, inside the card');
     await P.click('#setup .su-yn [data-v="0"]');await P.click('#su-go');await P.waitForSelector('#setup',{state:'detached'});
     await P.click('#menub');await P.waitForTimeout(150);
-    ok(await P.evaluate(()=>{const m=$('#mtheme'),r=m.getBoundingClientRect(),p=$('#menu').getBoundingClientRect();return r.right<=p.right+0.5&&r.left>=p.left-0.5}),w+' px: the ☰ menu – the four theme buttons fit');
+    ok(await P.evaluate(()=>{const m=$('#mtheme'),r=m.getBoundingClientRect(),p=$('#menu').getBoundingClientRect(),x=$('#mx').getBoundingClientRect(),a=$('#mamol').getBoundingClientRect();return r.right<=p.right+0.5&&r.left>=p.left-0.5&&x.right<=p.right&&x.top>=p.top&&a.right<=p.right+0.5}),w+' px: the ☰ menu – the theme buttons, the AMOLED box and the ✕ fit');
     await P.click('#setb');await P.waitForTimeout(200);
     const sf=await P.evaluate(()=>{const c=$('#set .card'),cr=c.getBoundingClientRect();
       return {btn:[...document.querySelectorAll('#s-theme button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=cr.left-0.5&&r.right<=cr.right+0.5&&b.scrollWidth<=b.clientWidth+1}),
         ov:c.scrollWidth<=c.clientWidth+1,page:document.documentElement.scrollWidth<=innerWidth}});
-    ok(sf.btn&&sf.ov&&sf.page,w+' px: Settings – Auto / Light / Dark / AMOLED fit, every word whole, no sideways scroll');
+    ok(sf.btn&&sf.ov&&sf.page,w+' px: Settings – Auto / Light / Dark fit, every word whole, no sideways scroll');
+    await P.evaluate(()=>{$('#set').scrollTop=99999});await P.waitForTimeout(200);
+    const sc=await P.evaluate(()=>{const d=$('#s-ok').getBoundingClientRect(),x=$('#s-x').getBoundingClientRect(),k=$('#s-back').getBoundingClientRect();return {done:d.bottom<=innerHeight+1&&d.top>=0,x:x.top>=0&&x.bottom<=80,back:k.top>=0&&k.bottom<=80,scr:$('#set').scrollTop>0}});
+    ok(sc.done&&sc.x&&sc.back&&sc.scr,w+' px: Settings scrolls down to Done, and ‹ and ✕ stay at the top while it scrolls '+JSON.stringify(sc));
+    if(w===360)await shot(P,'settings-phone-bottom');
+    await P.tap('#s-x');await P.waitForTimeout(200);ok(await P.evaluate(()=>$('#set').classList.contains('hidden')),w+' px: ✕ closes Settings');
     if(w===360)await shot(P,'settings-phone');
     ok(!P.errs.length,w+' px: no errors'+(P.errs.length?' – '+P.errs.join(' | '):''));
   }

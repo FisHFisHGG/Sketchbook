@@ -108,7 +108,10 @@ a.mi{text-decoration:none}a.mi:hover,button.mi:hover{background:color-mix(in srg
 .mi .ndot{margin:0}
 .seg3{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg3 button{border:0;background:none;color:inherit;font:inherit;font-size:.85em;padding:6px 9px;min-width:36px;min-height:34px}
 .seg3 button[aria-pressed="true"]{background:var(--ink);color:var(--bar)}
-.seg3 .amo{display:block;width:15px;height:15px;margin:auto;fill:#000;stroke:currentColor;stroke-width:1.8} /* AMOLED black in the ☰ menu: a black dot */
+.mamo{display:flex;align-items:flex-start;gap:10px;margin:-2px 0 4px;padding:6px 10px 8px 42px;cursor:pointer;font-size:.92em}.mamo.hidden{display:none}
+.mamo input{margin:2px 0 0;width:18px;height:18px;flex:none;accent-color:var(--accent)}.mamo small{display:block;opacity:.65;font-size:.88em}
+#mx{position:absolute;top:10px;right:10px;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;z-index:1}
+#menu .mhead{padding-right:48px} /* room for ✕ */
 #mout{color:#c2473a}#mout .ic{opacity:1}
 #shelf header .btn,#shelf header .ib{flex:none;white-space:nowrap}
 #note{order:9;flex:1 0 100%}
@@ -360,6 +363,7 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .su-mini b{position:absolute;border-radius:3px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}.su-mini b:nth-child(1){left:10%;top:12%;width:42%;height:11%;background:#1c2428;box-shadow:none}
 .su-mini b:nth-child(2){left:10%;top:34%;width:36%;height:50%}.su-mini b:nth-child(3){left:54%;top:34%;width:36%;height:50%}
 .su-mini.dark{background:#1b2226}.su-mini.dark b{background:#2c363b}.su-mini.dark b:nth-child(1){background:#e8eef0}
+.su-amo{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:.92em}.su-amo.hidden{display:none}.su-amo input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .su-mini.amoled{background:#000;border-color:#3a4144}.su-mini.amoled b{background:#1a1d1e}.su-mini.amoled b:nth-child(1){background:#eef2f1}
 .su-mini.auto{background:linear-gradient(135deg,#e4e9e6 50%,#1b2226 50%)}.su-mini.auto b:nth-child(1){background:#6c7a80}.su-mini.auto b:nth-child(3){background:#2c363b}
 .su-font{font-style:normal;font-size:30px;line-height:1.15;font-weight:700}
@@ -703,8 +707,16 @@ html.viewing #bclose::before{content:'';display:inline-block;width:10px;height:1
 .af label{display:block;margin:0 0 10px;font-size:.9em}
 .af input{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--desk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 .af .btn{width:100%;margin:4px 0 12px;min-height:44px}
-#set{z-index:56;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
-#set .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#set{z-index:56;background:rgba(0,0,0,.5);display:flex;padding:20px;overflow-y:auto;overscroll-behavior:contain}
+#set .card{margin:auto;background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+/* Update 47 (asked by the owner: “there's no back button and no way to close the window”): a header that stays on top while you scroll –
+   ‹ back to the menu, the title, ✕ to close */
+#set .s-top{position:sticky;top:-20px;z-index:2;display:flex;align-items:center;gap:8px;margin:-22px -22px 0;padding:14px 14px 10px;background:var(--bar);border-radius:18px 18px 0 0}
+#set .s-top h2{flex:1;margin:0}#set .s-top .ib.i{flex:none;width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+#set .s-top .ib.i .ic{width:20px;height:20px}#set .s-sub{margin:4px 0 14px}
+.s-amo{margin:-2px 0 10px 96px}.s-amo.hidden{display:none}
+#s-dhint{display:block;opacity:.7;margin:-4px 0 8px 96px;font-size:.85em}
+@media (max-width:420px){.s-amo,#s-dhint{margin-left:0}}
 #upd{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
 #upd .card{background:var(--bar);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #upd h2{margin:0;font-size:1.3em}#updv{opacity:.7;margin:4px 0 14px}
@@ -848,15 +860,20 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tbuy-pv{width:150px;aspect-ratio:3/4;margin:0 auto 8px;border-radius:4px 8px 8px 4px;background:#fbfbf6 center/cover;box-shadow:inset 6px 0 0 rgba(0,0,0,.2),0 10px 22px rgba(0,0,0,.25);border:1px solid var(--line)}.tbuy-pv.l{width:200px;aspect-ratio:4/3}
 #lockd .tbuy{width:100%;min-height:46px}#lockd .codebox .sep{text-align:center;opacity:.75;margin:14px 0 8px;font-size:.92em}
 /* Desk colors (Update 30, made vivid on the owner's request): each one colours the background and the accent (tabs, chosen buttons, the Pro badge, outlines).
-   Light: a pastel desk + a strong accent. Dark: a deep tinted desk + a bright accent. AMOLED: the background stays black; the colour is in the accent and the outlines. */
+   Light: a pastel desk + a strong accent. Dark: a deep tinted desk + a bright accent. AMOLED: the background and the panels stay black; the colour is only on the buttons (Update 47, below). */
 @media (prefers-color-scheme:light){:root[data-desk="warm"]:not([data-theme="dark"]){--desk:#ffe3c7;--bar:#fff6ec;--line:#f2c393;--accent:#c45500}:root[data-desk="sun"]:not([data-theme="dark"]){--desk:#fff0b3;--bar:#fffbe6;--line:#e8d27e;--accent:#946900}:root[data-desk="green"]:not([data-theme="dark"]){--desk:#d4f1da;--bar:#f0fbf2;--line:#a6dab1;--accent:#1d8038}:root[data-desk="teal"]:not([data-theme="dark"]){--desk:#ccefec;--bar:#edfaf8;--line:#98d6d0;--accent:#00786f}:root[data-desk="blue"]:not([data-theme="dark"]){--desk:#d9e7ff;--bar:#f1f6ff;--line:#a8c5f5;--accent:#1d5bd0}:root[data-desk="violet"]:not([data-theme="dark"]){--desk:#e7dbff;--bar:#f6f1ff;--line:#c6b0f2;--accent:#6a3bd0}:root[data-desk="rose"]:not([data-theme="dark"]){--desk:#ffdcec;--bar:#fff1f7;--line:#f2afce;--accent:#cc2a74}}
 :root[data-theme="light"][data-desk="warm"]{--desk:#ffe3c7;--bar:#fff6ec;--line:#f2c393;--accent:#c45500}:root[data-theme="light"][data-desk="sun"]{--desk:#fff0b3;--bar:#fffbe6;--line:#e8d27e;--accent:#946900}:root[data-theme="light"][data-desk="green"]{--desk:#d4f1da;--bar:#f0fbf2;--line:#a6dab1;--accent:#1d8038}:root[data-theme="light"][data-desk="teal"]{--desk:#ccefec;--bar:#edfaf8;--line:#98d6d0;--accent:#00786f}:root[data-theme="light"][data-desk="blue"]{--desk:#d9e7ff;--bar:#f1f6ff;--line:#a8c5f5;--accent:#1d5bd0}:root[data-theme="light"][data-desk="violet"]{--desk:#e7dbff;--bar:#f6f1ff;--line:#c6b0f2;--accent:#6a3bd0}:root[data-theme="light"][data-desk="rose"]{--desk:#ffdcec;--bar:#fff1f7;--line:#f2afce;--accent:#cc2a74}
 @media (prefers-color-scheme:dark){:root[data-desk="warm"]:not([data-theme="light"]){--desk:#22160b;--bar:#33210f;--line:#6b4019;--accent:#ff9a3d}:root[data-desk="sun"]:not([data-theme="light"]){--desk:#201c08;--bar:#302a0c;--line:#685812;--accent:#ffd23d}:root[data-desk="green"]:not([data-theme="light"]){--desk:#0e1e13;--bar:#162d1d;--line:#2a5c38;--accent:#4fdc7b}:root[data-desk="teal"]:not([data-theme="light"]){--desk:#0a1e1d;--bar:#112e2c;--line:#225f5a;--accent:#3ee0d2}:root[data-desk="blue"]:not([data-theme="light"]){--desk:#0e1729;--bar:#15233d;--line:#2b4a80;--accent:#5c9dff}:root[data-desk="violet"]:not([data-theme="light"]){--desk:#17112a;--bar:#22193f;--line:#493786;--accent:#a98bff}:root[data-desk="rose"]:not([data-theme="light"]){--desk:#23101a;--bar:#341728;--line:#782e55;--accent:#ff6fb0}}
 :root[data-theme="dark"][data-desk="warm"]{--desk:#22160b;--bar:#33210f;--line:#6b4019;--accent:#ff9a3d}:root[data-theme="dark"][data-desk="sun"]{--desk:#201c08;--bar:#302a0c;--line:#685812;--accent:#ffd23d}:root[data-theme="dark"][data-desk="green"]{--desk:#0e1e13;--bar:#162d1d;--line:#2a5c38;--accent:#4fdc7b}:root[data-theme="dark"][data-desk="teal"]{--desk:#0a1e1d;--bar:#112e2c;--line:#225f5a;--accent:#3ee0d2}:root[data-theme="dark"][data-desk="blue"]{--desk:#0e1729;--bar:#15233d;--line:#2b4a80;--accent:#5c9dff}:root[data-theme="dark"][data-desk="violet"]{--desk:#17112a;--bar:#22193f;--line:#493786;--accent:#a98bff}:root[data-theme="dark"][data-desk="rose"]{--desk:#23101a;--bar:#341728;--line:#782e55;--accent:#ff6fb0}
 /* Update 30: AMOLED black – the dark theme with a pure black background (#000: those pixels switch off on an AMOLED/OLED screen).
-   It is the dark theme (data-theme="dark") + data-amoled. The desk color tints only the buttons, panels and lines – the background stays black. */
-:root[data-theme="dark"][data-amoled]{--desk:#000;--bar:#121515;--line:#2b3133;--ink:#eef2f1;--sh:rgba(0,0,0,.9)}
-:root[data-amoled][data-desk="warm"]{--bar:#130b04;--line:#7a4617;--accent:#ff9a3d}:root[data-amoled][data-desk="sun"]{--bar:#110f04;--line:#6e5d12;--accent:#ffd23d}:root[data-amoled][data-desk="green"]{--bar:#07110a;--line:#24663a;--accent:#4fdc7b}:root[data-amoled][data-desk="teal"]{--bar:#051110;--line:#1e6a64;--accent:#3ee0d2}:root[data-amoled][data-desk="blue"]{--bar:#060b16;--line:#2a4c8c;--accent:#5c9dff}:root[data-amoled][data-desk="violet"]{--bar:#0c0817;--line:#4b3796;--accent:#a98bff}:root[data-amoled][data-desk="rose"]{--bar:#12070d;--line:#84305d;--accent:#ff6fb0}
+   It is the dark theme (data-theme="dark") + data-amoled. Update 47 (asked by the owner): its own colour (SET.adesk), the first one
+   pure black (black: white buttons); with any colour the background AND the panels stay black for every colour – only the buttons
+   take it (the chosen ones, their outlines, links, the Pro badge). */
+:root[data-theme="dark"][data-amoled]{--desk:#000;--bar:#0b0c0c;--line:#2a2e2f;--ink:#eef2f1;--sh:rgba(0,0,0,.9);--accent:#e9eceb}
+:root[data-amoled][data-desk="sage"]{--accent:#9cc3b2}:root[data-amoled][data-desk="warm"]{--accent:#ff9a3d}:root[data-amoled][data-desk="sun"]{--accent:#ffd23d}:root[data-amoled][data-desk="green"]{--accent:#4fdc7b}:root[data-amoled][data-desk="teal"]{--accent:#3ee0d2}:root[data-amoled][data-desk="blue"]{--accent:#5c9dff}:root[data-amoled][data-desk="violet"]{--accent:#a98bff}:root[data-amoled][data-desk="rose"]{--accent:#ff6fb0}
+:root[data-amoled]:not([data-desk="black"]){--fbl:color-mix(in srgb,var(--accent) 55%,transparent)}
+:root[data-amoled]:not([data-desk="black"]) :is(.ib,.seg2 button,.seg3,.btn2,.xo){border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+:root[data-amoled] .seg3 button[aria-pressed="true"],:root[data-amoled] .dock .ib.i[aria-pressed="true"]{background:var(--accent);color:#000}
 /* touch screens: bigger targets (about 40px), easier to hit with a finger */
 @media (pointer:coarse){
   .ed .sw,#cols .sw,#o-cols .sw{width:34px;height:34px}
@@ -1199,7 +1216,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="sv" role="status" aria-live="polite"></div>
 <div id="syncpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div><div id="shpill" class="hidden" role="status" aria-live="polite"><i class="spin" aria-hidden="true"></i><span></span></div>
 <section id="shelf">
-  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><button role="menuitem" class="mi" id="mref"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6.5-5.5-6.5-2.3C5.5 8.5 9 9 12 9zm0 0c1.5-4 6.5-5.5 6.5-2.3C18.5 8.5 15 9 12 9z"/></svg><span>Invite friends</span><small class="mi-pro">Get Pro free</small></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button><button data-v="amoled" aria-label="AMOLED black" title="AMOLED black"><svg class="amo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg></button></div></div><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi hidden" id="mrc"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>Your year in Foliet</span></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
+  <header><h1><i class="bk" aria-hidden="true"></i>My notebooks</h1><span id="note" role="status"></span><button class="ib stkb hidden" id="stkb" title="Your streak: days in a row"><svg class="flm" viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 1.8c.9 3.6 6.3 6 6.3 12a6.3 6.3 0 01-12.6 0c0-3 1.4-4.6 2.6-6.1.3 1.8 1.1 2.9 2.2 3.3-.6-3.2.2-6.2 1.5-9.2z"/><path class="fi" d="M12 11.2c.5 1.8 3.1 2.8 3.1 5.6a3.1 3.1 0 01-6.2 0c0-1.5.8-2.5 1.6-3.3.2.9.6 1.4 1.1 1.6-.2-1.4 0-2.7.4-3.9z"/></svg><b id="stkn">0</b><i class="ndot hidden" id="stkd"></i></button><button class="ib storeb" id="storeb" aria-pressed="false" title="Store: templates, covers, labels and stickers"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V7a3 3 0 016 0v3"/></svg><span>Store</span></button><button class="ib i" id="themeb" aria-label="Switch theme"></button><div class="mwrap"><button class="ib i" id="menub" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i class="ndot hidden" id="menud"></i></button><div id="menu" class="hidden" role="menu"><button class="ib i" id="mx" type="button" aria-label="Close the menu" title="Close">✕</button><div class="mhead" id="mhead"></div><button role="menuitem" class="mi" id="accb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Account &amp; promo code</span></button><button role="menuitem" class="mi" id="mref"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-1.5-4-6.5-5.5-6.5-2.3C5.5 8.5 9 9 12 9zm0 0c1.5-4 6.5-5.5 6.5-2.3C18.5 8.5 15 9 12 9z"/></svg><span>Invite friends</span><small class="mi-pro">Get Pro free</small></button><div class="mi mtheme"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>Theme</span><div class="seg3" id="mtheme"><button data-v="auto">Auto</button><button data-v="light" aria-label="Light">☀</button><button data-v="dark" aria-label="Dark">☾</button></div></div><label class="mamo hidden" id="mamol"><input type="checkbox" id="mamo"><span>AMOLED black<small>A pure black background for AMOLED screens</small></span></label><button role="menuitem" class="mi" id="mupd"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>What’s new</span><i class="ndot hidden" id="mupdd"></i></button><button role="menuitem" class="mi hidden" id="mrc"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>Your year in Foliet</span></button><button role="menuitem" class="mi" id="setb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span>Settings</span></button><button role="menuitem" class="mi" id="mfb"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></button><button role="menuitem" class="mi" id="hlpb"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 115 .9c0 1.7-2.5 2-2.5 3.7M12 17.3v.1"/></svg><span>Help &amp; shortcuts</span></button><a role="menuitem" class="mi" id="mlegal" href="../privacy.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Privacy &amp; terms</span></a><button role="menuitem" class="mi hidden" id="madm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Admin panel</span></button><button role="menuitem" class="mi" id="mout"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Sign out</span></button></div></div><button class="ib" id="plan" aria-label="Current plan" title="Tap to switch plan (demo)">Free plan</button><button class="btn" id="pdfb">Import PDF <span class="soon">Pro</span></button><input type="file" id="pdff" accept="application/pdf" hidden></header>
   <nav class="tabs" id="cats" role="tablist" aria-label="Categories"></nav>
   <div id="storehd" class="hidden"><button class="ib" id="storex">‹ My notebooks</button></div>
   <div id="lib"><label class="srch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Search notebooks" aria-label="Search notebooks and notes" autocomplete="off"></label>
@@ -1389,10 +1406,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div id="updl"></div>
 </div></div>
 <div id="set" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sett"><div class="card">
-  <h2 id="sett">Settings</h2><p>Make the app feel like yours.</p>
-  <div class="srow"><span>Theme</span><div class="seg2" id="s-theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="amoled" title="Pure black – the black pixels switch off on AMOLED screens">AMOLED</button></div></div>
-  <div class="srow"><span>Font</span><div class="seg2" id="s-font"><button data-v="default">Default</button><button data-v="hand" class="hf">Handwritten</button></div></div>
-  <div class="srow"><span>Desk color</span><div class="grp" id="s-desk"></div></div>
+  <div class="s-top"><button class="ib i" id="s-back" type="button" aria-label="Back to the menu" title="Back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sett">Settings</h2><button class="ib i" id="s-x" type="button" aria-label="Close Settings" title="Close">✕</button></div>
+  <p class="s-sub">Make the app feel like yours.</p>
+  <div class="srow"><span>Theme</span><div class="seg2" id="s-theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+  <label class="chk sopt s-amo hidden" id="s-amol"><input type="checkbox" id="s-amo"><span><b>AMOLED black</b><small>A pure black background – on AMOLED and OLED screens those pixels switch off.</small></span></label>
+<div class="srow"><span>Font</span><div class="seg2" id="s-font"><button data-v="default">Default</button><button data-v="hand" class="hf">Handwritten</button></div></div>
+  <div class="srow"><span id="s-deskl">Desk color</span><div class="grp" id="s-desk"></div></div>
+  <small id="s-dhint" class="hidden">AMOLED: the background stays pure black – the color goes on the buttons.</small>
   <label class="chk sopt"><input type="checkbox" id="s-oanim"><span><b>Opening animation</b><small>A notebook opens its cover and turns to the page where you left off. Off: it opens right at that page.</small></span></label>
   <label class="chk sopt" id="s-statsl"><input type="checkbox" id="s-stats"><span><b>Share usage statistics</b><small>Which features you use and how long you draw – never what you draw or write. It helps us make Foliet better. Turning it off deletes what was shared. <a href="../privacy.html#stats" target="_blank" rel="noopener">Privacy Policy</a></small></span></label>
   <div class="srow"><span>Tour</span><button class="ib" id="s-tour">Show the tour again</button></div>
@@ -5022,6 +5042,8 @@ function syncCov(){
 /* Settings: theme, desk, sound, tour */
 let SET={theme:'auto',desk:'sage',oanim:true,font:'default'}; // font: 'default' or 'hand' (Kalam – Settings → Font)
 try{Object.assign(SET,JSON.parse(localStorage.getItem('sb-set')||'{}'))}catch(e){}
+// Update 47: AMOLED has its own colour (adesk; the first, “black”, is pure black) – someone already on AMOLED keeps the colour they had
+if(SET.adesk===undefined)SET.adesk=SET.theme==='amoled'&&SET.desk&&SET.desk!=='sage'?SET.desk:'black';
 function saveSet(){try{localStorage.setItem('sb-set',JSON.stringify(SET))}catch(e){}}
 /* light / dark / AMOLED black: the sun–moon buttons switch to the other look; matching the device again means "auto".
    AMOLED (Update 30) = the dark theme with a pure black background; SET.dk remembers which dark look you chose last (dark | amoled),
@@ -5031,18 +5053,25 @@ const isDark=()=>SET.theme==='dark'||SET.theme==='amoled'||(SET.theme==='auto'&&
 const SUN_IC='<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
 const MOON_IC='<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>';
 function syncThemeBtns(){const d=isDark();['#themeb','#acc-theme'].forEach(q=>{const b=document.querySelector(q);if(!b)return;b.innerHTML=d?SUN_IC:MOON_IC;b.title=d?'Switch to light theme':'Switch to dark theme';b.setAttribute('aria-label',b.title)});
-  document.querySelectorAll('#mtheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===SET.theme))}
+  const dk=SET.theme==='dark'||SET.theme==='amoled';
+  document.querySelectorAll('#mtheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(dk?'dark':SET.theme)));
+  const ml=document.querySelector('#mamol');if(ml){ml.classList.toggle('hidden',!dk);$('#mamo').checked=SET.theme==='amoled'}}
+/* Update 47 (asked by the owner): the themes are Auto / Light / Dark; with Dark, a box below it – “AMOLED black” – makes it pure black.
+   Picking Dark brings back the dark look you had last (SET.dk), so the box stays as you left it. */
+function pickTheme(v){if(v==='dark'){if(SET.theme!=='dark'&&SET.theme!=='amoled')setTheme(SET.dk==='amoled'?'amoled':'dark')}else setTheme(v)}
 function setTheme(t){SET.theme=t;if(t==='dark'||t==='amoled')SET.dk=t;saveSet();applySet();if(typeof syncSet==='function')syncSet()}
 function toggleTheme(){if(isDark())return setTheme(sysDark()?'light':'auto');const d=SET.dk==='amoled'?'amoled':'dark';setTheme(d==='dark'&&sysDark()?'auto':d)}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applySet())}catch(e){}
 /* desk colors: [key, name, swatch] – the shades for each theme are in the CSS (Update 30). The keys stay as they were (warm = orange, rose = pink),
    so a colour chosen before keeps working */
 const DESKS=[['sage','Sage','#7f9a8e'],['warm','Orange','#ff8a1f'],['sun','Yellow','#ffc61a'],['green','Green','#2fbf5b'],['teal','Teal','#17b8ab'],['blue','Blue','#3b82f6'],['violet','Purple','#8b5cf6'],['rose','Pink','#ff4f9a']];
+const ADESKS=[['black','Black','#000'],...DESKS]; // AMOLED's colours: pure black first (Update 47)
 function applySet(){
-  const r=document.documentElement,th=SET.theme==='amoled'?'dark':SET.theme;
+  const r=document.documentElement,amo=SET.theme==='amoled',th=amo?'dark':SET.theme;
   if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);
-  r.toggleAttribute('data-amoled',SET.theme==='amoled');
-  if(SET.desk==='sage'||!DESKS.some(d=>d[0]===SET.desk))r.removeAttribute('data-desk');else r.setAttribute('data-desk',SET.desk);
+  r.toggleAttribute('data-amoled',amo);
+  if(amo)r.setAttribute('data-desk',ADESKS.some(d=>d[0]===SET.adesk)?SET.adesk:'black'); // AMOLED: only the buttons take the colour
+  else if(SET.desk==='sage'||!DESKS.some(d=>d[0]===SET.desk))r.removeAttribute('data-desk');else r.setAttribute('data-desk',SET.desk);
   r.classList.toggle('hand',SET.font==='hand');
   try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--desk').trim()||'#e4e9e6'}catch(e){}
   syncThemeBtns();
@@ -6014,7 +6043,7 @@ function askSurvey(u){
 }
 
 /* ----- Make Foliet yours: the window after a new account (Update 28) -----
-   Theme (Auto / Light / Dark / AMOLED), the app's font (Default / Handwritten – Kalam) and one question: share usage statistics or not.
+   Theme (Auto / Light / Dark, and with Dark the box “AMOLED black”), the app's font (Default / Handwritten – Kalam) and one question: share usage statistics or not.
    Shown once per account (the account is new – made in the last 7 days – and has no consent/{uid} yet), on the shelf,
    after “How did you find Foliet?”. The theme and the font change at once while you choose; both stay in Settings. */
 function askSetup(u,done){ // done: called when it closes
@@ -6029,7 +6058,12 @@ function askSetup(u,done){ // done: called when it closes
     w.append(r);return w};
   const mini=k=>{const m=el('i','su-mini '+k);m.setAttribute('aria-hidden','true');m.append(el('b'),el('b'),el('b'));return m};
   const font=k=>{const m=el('i','su-font');m.setAttribute('aria-hidden','true');m.textContent='Aa';if(k==='hand')m.style.fontFamily='Kalam,cursive';return m};
-  c.append(group('Theme',[['auto','Auto',mini('auto')],['light','Light',mini('light')],['dark','Dark',mini('dark')],['amoled','AMOLED',mini('amoled')]],SET.theme,v=>setTheme(v)));
+  // Theme: Auto / Light / Dark – with Dark, the box “AMOLED black” below it (Update 47)
+  const dkm=mini(SET.theme==='amoled'?'amoled':'dark'),amo=el('label','chk su-amo');const ai=el('input');ai.type='checkbox';ai.id='su-amo';
+  const syncAmo=()=>{const dk=SET.theme==='dark'||SET.theme==='amoled';amo.classList.toggle('hidden',!dk);ai.checked=SET.theme==='amoled';dkm.className='su-mini '+(SET.theme==='amoled'?'amoled':'dark')};
+  amo.append(ai,el('span','','AMOLED black – a pure black background'));ai.onchange=()=>{setTheme(ai.checked?'amoled':'dark');syncAmo()};
+  const tg=group('Theme',[['auto','Auto',mini('auto')],['light','Light',mini('light')],['dark','Dark',dkm]],SET.theme==='amoled'?'dark':SET.theme,v=>{pickTheme(v);syncAmo()});
+  tg.append(amo);syncAmo();c.append(tg);
   c.append(group('Font',[['default','Default',font('default')],['hand','Handwritten',font('hand')]],SET.font==='hand'?'hand':'default',v=>setFont(v)));
   // usage statistics: a real choice (nothing picked for you), as GDPR asks for consent
   const st=el('div','su-st');st.append(el('div','su-k','Help us make Foliet better'));
@@ -8068,7 +8102,9 @@ function initMenu(){
   $('#menu').addEventListener('click',e=>{if(e.target.closest('.mi[role=menuitem]'))menuOpen(false)});
   document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))menuOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
-  document.querySelectorAll('#mtheme button').forEach(b=>b.onclick=e=>{e.stopPropagation();setTheme(b.dataset.v)});
+  document.querySelectorAll('#mtheme button').forEach(b=>b.onclick=e=>{e.stopPropagation();pickTheme(b.dataset.v)});
+  $('#mamo').onchange=e=>setTheme(e.target.checked?'amoled':'dark');$('#mamol').onclick=e=>e.stopPropagation();
+  $('#mx').onclick=e=>{e.stopPropagation();menuOpen(false)};
   $('#mupd').onclick=openUpd;$('#mrc').onclick=()=>openRecap();$('#rcb-go').onclick=()=>openRecap();$('#rcb-x').onclick=()=>{const q=rcCur();if(ACC.libUid&&q)lsSet('sb-rcbar:'+ACC.libUid,rcKey(q));rcShelf()};$('#mfb').onclick=openFeedback;$('#mref').onclick=openInvite;$('#madm').onclick=openAdmin;$('#mout').onclick=()=>{if(ACC.F&&ACC.user)accOut()};
   $('#themeb').onclick=toggleTheme;$('#acc-theme').onclick=toggleTheme;
   syncThemeBtns();
@@ -8105,24 +8141,50 @@ async function storeInfo(){
     el.textContent=(e?'Using '+(mb<1?'<1':Math.round(mb))+' MB on this device. ':'')+(p?'Protected from automatic cleanup.':'Your browser may clear this data if the device runs low on space, so back up now and then.');
   }catch(x){el.textContent=''}
 }
+function deskSw(){ // the colours: AMOLED – black first, then the colours (its own choice, adesk); the other themes – the 8 desk colours
+  const box=$('#s-desk'),amo=SET.theme==='amoled',L=amo?ADESKS:DESKS,key=amo?'a':'d';
+  if(box.dataset.m!==key){box.dataset.m=key;box.innerHTML='';
+    L.forEach(([k,n,c])=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n+(amo?' – buttons':' desk'));
+      b.onclick=()=>{if(SET.theme==='amoled')SET.adesk=k;else SET.desk=k;saveSet();applySet();syncSet()};box.append(b)})}
+  const cur=amo?(ADESKS.some(d=>d[0]===SET.adesk)?SET.adesk:'black'):SET.desk;
+  box.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
+  $('#s-deskl').textContent=amo?'Color':'Desk color';$('#s-dhint').classList.toggle('hidden',!amo);
+}
+function setClose(){$('#set').classList.add('hidden')}
+/* The phone's back button (Update 47): with the ☰ menu or Settings open, a history step is added; Back closes them (Settings
+   first) instead of leaving the app. Closed in the app, the step is taken back. */
+function initBackKey(){
+  const S=$('#set'),M=$('#menu');if(!S||!M||!history.pushState||RC_VIEW)return;let skip=0,t=0;
+  const open=()=>!S.classList.contains('hidden')||!M.classList.contains('hidden'),ours=()=>!!(history.state&&history.state.fov);
+  const sync=()=>{if(open()&&!ours()){try{history.pushState(Object.assign({},history.state,{fov:1}),'')}catch(e){}}
+    else if(!open()&&ours()&&!skip){skip=1;history.back()}};
+  const soon=()=>{clearTimeout(t);t=setTimeout(sync,0)};
+  [S,M].forEach(x=>new MutationObserver(soon).observe(x,{attributes:true,attributeFilter:['class']}));
+  if(ours()&&!open()){try{const st=Object.assign({},history.state);delete st.fov;history.replaceState(st,'')}catch(e){}} // a reload: nothing is open
+  addEventListener('popstate',()=>{if(skip){skip=0;soon();return}
+    if(!S.classList.contains('hidden'))setClose();else if(!M.classList.contains('hidden'))menuOpen(false)});
+}
 function initSettings(){
-  const d=$('#set'),box=$('#s-desk');
-  DESKS.forEach(([k,n,c])=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.dataset.k=k;b.title=n;b.setAttribute('aria-label',n+' desk');
-    b.onclick=()=>{SET.desk=k;saveSet();applySet();syncSet()};box.append(b)});
-  document.querySelectorAll('#s-theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.v);use('theme')});
+  const d=$('#set');
+  document.querySelectorAll('#s-theme button').forEach(b=>b.onclick=()=>{pickTheme(b.dataset.v);use('theme')});
+  $('#s-amo').onchange=e=>{setTheme(e.target.checked?'amoled':'dark');use('theme')};
+  $('#s-x').onclick=setClose;$('#s-back').onclick=e=>{e.stopPropagation();setClose();menuOpen(true)}; // back to the ☰ menu it came from
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setClose()}});
   document.querySelectorAll('#s-font button').forEach(b=>b.onclick=()=>{setFont(b.dataset.v);use('font')});
   $('#s-stats').onchange=e=>statsSet(e.target.checked);
   $('#s-oanim').onchange=e=>{SET.oanim=e.target.checked;saveSet()};
   $('#s-tour').onclick=()=>{tourSave(0);d.classList.add('hidden');toast('Open a notebook to start the tour')};
-  $('#setb').onclick=()=>{syncSet();storeInfo();d.classList.remove('hidden')};
+  $('#setb').onclick=()=>{syncSet();storeInfo();d.classList.remove('hidden');setTimeout(()=>{try{$('#s-x').focus({preventScroll:true})}catch(e){}},30)};
   $('#s-bak').onclick=backupAll;
   $('#s-res').onclick=()=>$('#resf').click();
   $('#resf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFrom(f)};
-  $('#s-ok').onclick=()=>d.classList.add('hidden');d.addEventListener('click',e=>{if(e.target===d)d.classList.add('hidden')});
+  $('#s-ok').onclick=setClose;d.addEventListener('click',e=>{if(e.target===d)setClose()});
 }
 function syncSet(){
-  document.querySelectorAll('#s-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===SET.theme));syncThemeBtns();
-  document.querySelectorAll('#s-desk .sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===SET.desk));
+  const dk=SET.theme==='dark'||SET.theme==='amoled';
+  document.querySelectorAll('#s-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(dk?'dark':SET.theme)));syncThemeBtns();
+  $('#s-amol').classList.toggle('hidden',!dk);$('#s-amo').checked=SET.theme==='amoled';
+  deskSw();
   $('#s-oanim').checked=SET.oanim!==false;
   document.querySelectorAll('#s-font button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(SET.font==='hand'?'hand':'default')));
   $('#s-stats').checked=!!STATS.on;$('#s-statsl').classList.toggle('hidden',!ACC.user);
@@ -10275,7 +10337,7 @@ function initExport(){
     }catch(e){console.error(e);busy(0,'Export failed. Please try again.')}
   };
 }
-initExport();initTimelapse();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initLib();initShare();initTeam();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
+initExport();initTimelapse();initObar();initTools();initKb();initAcc();initBoot();initMenu();initUpd();$('#block').onclick=lockSettings;$('#adm-x').onclick=()=>$('#admin').classList.add('hidden');$('#adm-r').onclick=adminLoad;initSel();initZoom();initLayers();initOpts();initCover();initSettings();initBackKey();initLib();initShare();initTeam();initHelp();initKeys();initPwa();initPS();initOv();initPlan();selectTool('pen');startApp();
 </script>
 </body>
 </html>
