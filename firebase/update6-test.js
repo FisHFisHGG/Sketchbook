@@ -57,9 +57,9 @@ const listDocs=async c=>{const r=await admin(c,null,'GET');const j=await r.json(
   // ---- template store
   await B.click('#storeb');await B.waitForSelector('.tstore',{timeout:10000});
   const cards=await B.evaluate(()=>({all:document.querySelectorAll('#tpl .tcardx').length,free:document.querySelectorAll('#tpl .tprice.free').length,lock:document.querySelectorAll('#tpl .tcardx.lock').length,price:[...document.querySelectorAll('#tpl .tcardx.lock .tprice:not(.sk)')].every(e=>e.textContent==='€1.99'),sk:[...document.querySelectorAll('#tpl .tprice.sk')].map(e=>e.textContent).join()}));
-  ok(cards.all===18&&cards.free===9&&cards.lock===9&&cards.price&&cards.sk==='','store: 18 templates, 9 free (Bible study too), 9 at €1.99 – the streak’s rewards are only in 🔥 Streak ('+JSON.stringify(cards)+')');
+  ok(cards.all===19&&cards.free===10&&cards.lock===9&&cards.price&&cards.sk==='','store: 19 templates, 10 free (Bible study and Photo memories too), 9 at €1.99 – the streak’s rewards are only in 🔥 Streak ('+JSON.stringify(cards)+')');
   await B.click('.tchips >> text=Free');await B.waitForTimeout(200);
-  ok(await B.evaluate(()=>document.querySelectorAll('#tpl .tcardx').length===9&&!document.querySelector('#tpl .tcardx.lock')),'filter "Free" shows only the 9 free ones');
+  ok(await B.evaluate(()=>document.querySelectorAll('#tpl .tcardx').length===10&&!document.querySelector('#tpl .tcardx.lock')),'filter "Free" shows only the 10 free ones');
   await B.click('.tchips >> text=All');await B.waitForTimeout(200);
   await B.click('#tpl .tcardx[data-t="cornell"]');await B.waitForSelector('#t-new');
   ok(await B.evaluate(()=>/Free template/.test($('#lockc').textContent)&&/New notebook with these pages/.test($('#t-new').textContent)),'tapping a free template: "✓ Free template" + "New notebook with these pages"');
@@ -128,13 +128,13 @@ const listDocs=async c=>{const r=await admin(c,null,'GET');const j=await r.json(
   // ---- templates in your notebooks: a new notebook starting with a template, new pages, page style; the cover label while turning
   await C.click('#storex');await C.waitForTimeout(300);
   await C.click('.cell.add');await C.waitForSelector('#dlg:not(.hidden) #dpg:not(.hidden)');await C.waitForSelector('#dtpl [data-p="tpl:comic"]');
-  ok(await C.evaluate(()=>document.querySelectorAll('#dpats button').length===4&&document.querySelectorAll('#dtpl button').length===18&&/change any page later with Page style/.test($('#dpg').textContent)),'"New notebook" asks how the pages look: blank, lined, grid, dots or one of her 18 templates (and says it can be changed later)');
+  ok(await C.evaluate(()=>document.querySelectorAll('#dpats button').length===4&&document.querySelectorAll('#dtpl button').length===19&&/change any page later with Page style/.test($('#dpg').textContent)),'"New notebook" asks how the pages look: blank, lined, grid, dots or one of her 19 templates (and says it can be changed later)');
   await C.click('#dlg .opts [data-o="l"]');await C.click('#dtpl [data-p="tpl:comic"]');await C.click('#dyes');await C.waitForSelector('#bv:not(.hidden)');
   ok(await C.evaluate(()=>cur.o==='l'&&cur.ps[0]&&cur.ps[0].p==='tpl'&&cur.ps[0].t==='comic'&&!!cur.bg[0]),'the new landscape notebook starts with a Comic book page');
   const lb=await C.evaluate(()=>{prep(0);setAng(60);const l=document.querySelector('#fl .lbl'),r=l.getBoundingClientRect(),w=document.querySelector('#fl .sl').offsetWidth,f=parseFloat(getComputedStyle(l).fontSize);endFlip(false);return {f,w,h:Math.round(r.height)}});
   ok(lb.f<lb.w*.2&&lb.h<lb.w,'the name on the cover keeps its size while the cover turns ('+JSON.stringify(lb)+')');
   await C.click('#badd');await C.waitForSelector('#npd:not(.hidden)');await C.waitForSelector('#nptpl button');
-  ok(await C.evaluate(()=>document.querySelectorAll('#nptpl button').length===18),'"New pages" also offers her templates');
+  ok(await C.evaluate(()=>document.querySelectorAll('#nptpl button').length===19),'"New pages" also offers her templates');
   await C.click('#npw [data-k="end"]');await C.click('#npyes');await C.waitForTimeout(1200);
   ok(await C.evaluate(()=>cur.pages.length===3&&cur.ps.slice(1).every((s,i)=>s.p==='tpl'&&s.t==='comic'&&s.k===i+1)&&!!cur.bg[2]),'"Like the last page" adds 2 more Comic book pages (at the end)');
   await C.click('#badd');await C.waitForSelector('#nptpl [data-p="tpl:music"]');await C.click('#nptpl [data-p="tpl:music"]');await C.click('#npw [data-k="end"]');await C.click('#npyes');await C.waitForTimeout(1200);
