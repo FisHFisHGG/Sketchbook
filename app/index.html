@@ -279,6 +279,10 @@ img.ink2{position:absolute;left:0;top:0;width:100%;height:100%;display:block;poi
 .slotadd .ic{width:18px;height:18px}.slotadd:hover{background:#fff}.slotadd:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #ed.ts #slots{visibility:hidden}
 #ed.vm #ol,#ed.tm #ol{pointer-events:auto}
+/* Update 49 (asked by the owner: “I want what you draw to show above the photo”): the photos, stickers, notes and text (#ol) sit
+   under the drawing, like in a paper notebook – the ink is drawn on top. Arranging them or writing text: the drawing lets the
+   touches through to them */
+#ed.vm #cv,#ed.tm #cv{pointer-events:none}
 #obar{display:none}
 #ed.vm #obar,#ed.tm #obar{display:flex}
 #ed.vm #undo,#ed.vm #redo{opacity:.35;pointer-events:none}
@@ -1256,7 +1260,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <span class="fgrp" style="margin-left:auto"><button class="ib i" id="undo" aria-label="Undo" title="Undo"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="ib i" id="redo" aria-label="Redo" title="Redo"><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button></span>
     <button class="ib i" id="delp" aria-label="Delete page" title="Delete page"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="cl">Sure?</span></button>
   </div>
-  <div id="main"><button class="ib" id="zrs" title="Reset zoom">100%</button><div class="paper" id="paper"><div id="pbg" class="pt-blank"></div><img id="bgimg" alt=""><canvas id="cv" width="900" height="1200"></canvas><div id="marq" class="hidden"></div><div id="ol"></div></div></div>
+  <div id="main"><button class="ib" id="zrs" title="Reset zoom">100%</button><div class="paper" id="paper"><div id="pbg" class="pt-blank"></div><img id="bgimg" alt=""><div id="ol"></div><canvas id="cv" width="900" height="1200"></canvas><div id="marq" class="hidden"></div></div></div>
   <div class="bar bot ed">
     <div class="row" id="dockrow"><button class="dgrab" id="dgrab" type="button" aria-label="Hide the tools" title="Hide the tools" aria-expanded="true" aria-controls="dock"></button><div class="dock" id="dock"><div class="grp" id="tools">
       <button class="ib i" data-t="pen" data-g="draw" aria-pressed="true" aria-label="Draw: Pen" title="Draw: pen, pencil, brush, marker"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l5 6-3 8h-4L7 9z"/><circle cx="12" cy="12" r="1.2"/><path d="M12 17v4"/></svg><i class="cdot" aria-hidden="true"></i></button>
@@ -1524,7 +1528,7 @@ const BC=['#23407a','#4f7a52','#7a3f66','#b97d12','#a8433a','#2c2c2e'];
 const INK=['#1d1d1b','#6b6b6b','#ffffff','#23407a','#4da3ff','#2e7d5b','#7be08a','#c0392b','#ff8fb8','#e0a526','#ffb347','#7a3f66','#8b5a2b'];
 let data=[],cur=null,pi=0,cs=-1,tool='pen',color=INK[0],size=5,drawing=false,pts=[],snap=null,hist=[],redo=[],token=0,flipping=false,fs=null,dr=null;
 
-function mk(t,i,o){return{id:Date.now()+Math.random(),title:t,color:BC[i%BC.length],cover:null,pages:[null],objs:[],pv:[],cobjs:[],cpv:null,bg:[],ps:[],lay:[],o:o||'p',u:Date.now()}}
+function mk(t,i,o){return{id:Date.now()+Math.random(),title:t,color:BC[i%BC.length],cover:null,pages:[null],objs:[],pv:[],cobjs:[],cpv:null,bg:[],ps:[],lay:[],o:o||'p',u:Date.now(),pz:1}}
 function setDims(b){
   const l=b.o==='l';W=l?1200:900;H=l?900:1200;cv.width=W;cv.height=H;
   const r=document.documentElement.style;
@@ -1843,7 +1847,7 @@ function showBrowse(b){
     if(SET.oanim===false&&tg>=0){cs=tg;tg=-1;still=true}} // Settings → Opening animation off: straight to the page
   endFloat();$('#btitle').value=cur.title;
   $('#shelf').classList.add('hidden');$('#ed').classList.add('hidden');$('#bv').classList.remove('hidden');
-  docTitle();syncLockBtn();guestUI();renderBrowse();
+  docTitle();syncLockBtn();guestUI();renderBrowse();if(!cur.pz)pzSoon(cur);
   const fr=B3.from;B3.from=null;let fl=false;
   if(b){const sp=$('#sp');sp.classList.remove('in');if(!still){fl=B3.ok&&!!fr&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&b3Fly(fr);if(!fl){sp.offsetWidth;sp.classList.add('in')}}if(tg>=0)resume(b,tg,fl?430:700);if(tIdx===0&&!cur._view)setTimeout(()=>{if(!$('#bv').classList.contains('hidden')&&!flipping)tourShow(0)},tg>0?2600:1100)}
 }
@@ -3165,11 +3169,11 @@ async function compose(ink,objs,bg,st,q){ // q: WebP quality (the stored page pr
   const c=document.createElement('canvas');c.width=W;c.height=H;await paintPage(c.getContext('2d'),ink,objs,bg,st);
   return canvasURL(c,q||.85);
 }
-async function paintPage(x,ink,objs,bg,st){ // draws a page (W×H) onto x: its style, its picture, the ink, then stickers, photos, notes and text
+async function paintPage(x,ink,objs,bg,st){ // draws a page (W×H) onto x: its style, its picture, the stickers, photos, notes and text, then the ink on top (Update 49)
   if(styled(st))drawBg(x,st);
   if(bg){const m=await imgOf(bg);if(m)x.drawImage(m,0,0,W,H)}
-  if(ink){const m=await imgOf(ink);if(m)x.drawImage(m,0,0)}
   for(const o of objs)await paintObj(x,o,1);
+  if(ink){const m=await imgOf(ink);if(m)x.drawImage(m,0,0)}
 }
 async function paintObj(x,o,p,im){ // one sticker, photo, note or text box; p<1: as it appears in a timelapse – a picture pops in, a note fades in and its text writes itself letter by letter
   x.save();x.translate(o.x+o.w/2,o.y+o.h/2);x.rotate((o.r||0)*Math.PI/180);
@@ -3470,13 +3474,20 @@ function hlPaint(P){ // the highlighter: one even, see-through band – a calm l
   ctx.moveTo(Q[0].x,Q[0].y);for(let i=1;i<Q.length-1;i++){const m=mid(Q[i],Q[i+1]);ctx.quadraticCurveTo(Q[i].x,Q[i].y,m.x,m.y)}ctx.lineTo(Q[Q.length-1].x,Q[Q.length-1].y);
   ctx.stroke();ctx.globalAlpha=1;
 }
-function fillRef(){ // what you see on the page, for finding the edges: the page's picture (a PDF page, a template), every visible layer and your drawing
-  const bg=$('#bgimg'),lys=[...document.querySelectorAll('#paper .lyr')].filter(e=>e.style.display!=='none');
-  if(!(bg.classList.contains('on')&&bg.complete&&bg.naturalWidth)&&!lys.length)return ctx.getImageData(0,0,W,H); // only your drawing, as before
+function fillRef(walls){ // what you see on the page, for finding the edges: the page's picture (a PDF page, a template), the photos, stickers and notes, every visible layer and your drawing
+  const bg=$('#bgimg'),lys=[...document.querySelectorAll('#paper .lyr')].filter(e=>e.style.display!=='none'),obs=cur?objList():[];
+  if(!(bg.classList.contains('on')&&bg.complete&&bg.naturalWidth)&&!lys.length&&!obs.length)return ctx.getImageData(0,0,W,H); // only your drawing, as before
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);
   if(bg.classList.contains('on')&&bg.complete&&bg.naturalWidth)try{x.drawImage(bg,0,0,W,H)}catch(e){}
+  obs.forEach(o=>{ // Update 49: they lie under the ink, so the fill stops at them (it would paint over a photo)
+    x.save();x.translate(o.x+o.w/2,o.y+o.h/2);x.rotate((o.r||0)*Math.PI/180);
+    const d=elOf(o),m=d&&d.querySelector('img');
+    if(o.k==='img'&&m&&m.complete&&m.naturalWidth&&!walls)try{x.drawImage(m,-o.w/2,-o.h/2,o.w,o.h)}catch(e){}
+    else if(o.k==='img'||o.c!=='transparent'){x.fillStyle=o.k==='img'?'#7f3fbf':o.c;rrx(x,-o.w/2,-o.h/2,o.w,o.h,o.k==='img'?0:o.w*.012);x.fill()}
+    x.restore()});
   [...lys,cv].forEach(e=>{try{x.drawImage(e,0,0,W,H)}catch(e2){}});
-  const d=x.getImageData(0,0,W,H);c.width=c.height=0;return d;
+  let d;try{d=x.getImageData(0,0,W,H)}catch(e){c.width=c.height=0;if(!walls)return fillRef(true);throw e} // a picture the browser won't let us read: its frame is the edge
+  c.width=c.height=0;return d;
 }
 function floodFill(px,py){use('d_fill');rcMark(false);
   const sx=clampN(Math.round(px),0,W-1),sy=clampN(Math.round(py),0,H-1);
@@ -3653,7 +3664,7 @@ function liftSel(){
   pushHist();
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);
   ctx.clearRect(x,y,w,h);
-  c.className='fsel';sel={x,y,w,h,c};placeSel();$('#ol').before(c);
+  c.className='fsel';sel={x,y,w,h,c};placeSel();paperTop(c);
   let d=null;
   c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&(penDown||(penSeen&&!ENV.fingers)))return;c.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,sx:sel.x,sy:sel.y};e.stopPropagation()});
   c.addEventListener('pointermove',e=>{if(!d)return;const r=cv.getBoundingClientRect();sel.x=d.sx+(e.clientX-d.x)*W/r.width;sel.y=d.sy+(e.clientY-d.y)*H/r.height;placeSel()});
@@ -3725,6 +3736,7 @@ function initZoom(){
 }
 
 /* Layers */
+function paperTop(c){const s=$('#slots');if(s&&s.parentNode===$('#paper'))s.before(c);else $('#paper').append(c)} // above the drawing (the “+ Photo” buttons stay on top)
 function buildLayerEls(){
   document.querySelectorAll('#paper .lyr').forEach(e=>e.remove());
   const lay=pi<0?null:cur.lay[pi];if(!lay)return;
@@ -3732,7 +3744,7 @@ function buildLayerEls(){
     if(k===lay.a)return;
     const c=document.createElement('canvas');c.width=W;c.height=H;c.className='lyr';c.dataset.k=k;c.style.display=l.v?'':'none';
     c._p=new Promise(r=>{if(!l.s){r();return}const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0);r()};im.onerror=()=>r();im.src=l.s});
-    if(k<lay.a)cv.before(c);else $('#ol').before(c);
+    if(k<lay.a)cv.before(c);else paperTop(c);
   });
 }
 function ensureLay(){
@@ -5291,6 +5303,24 @@ function localRecs(){
 const emptyPg=v=>!!v&&v.pg==null&&v.pv==null&&v.bg==null&&v.ps==null&&v.lay==null&&(v.o==null||(Array.isArray(v.o)&&!v.o.length));
 const editingRec=k=>{if(!cur||$('#ed').classList.contains('hidden'))return false;const j=k.lastIndexOf(':');return k.slice(2,j)===String(cur.id)&&+k.slice(j+1)===pi};
 function pendDone(k){const j=k.lastIndexOf(':'),id=k.slice(2,j),p=PEND.get(id);if(!p)return;p.delete(+k.slice(j+1));if(!p.size)PEND.delete(id);if(cur&&String(cur.id)===id)bvSoon()}
+/* Update 49: the ink now lies on top of the photos, stickers and notes. A notebook from before has its page pictures (pv, cpv)
+   made the old way – the first time it opens, the pages that have both ink and objects are made again, one by one in the
+   background (only while the notebook is open and no page is being edited), then b.pz = 1. Not for someone else's shared notebook. */
+function pzSoon(b){if(b._pz||VIEWC||isGuest(b))return;b._pz=1;setTimeout(()=>pzRun(b).finally(()=>{b._pz=0}),1500)}
+async function pzRun(b){
+  const live=()=>cur===b&&!$('#bv').classList.contains('hidden')&&$('#ed').classList.contains('hidden')&&!b._imp;
+  const nap=()=>new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:400}));let ch=0;
+  if(b.cpv&&b.cover&&(b.cobjs||[]).length){await nap();if(!live())return;const ink=b.cover,ob=b.cobjs,pv=await compose(ink,ob,b.cbg,null,.8);if(!live()||b.cover!==ink||b.cobjs!==ob)return;b.cpv=pv;ch=1}
+  for(let i=0;i<b.pages.length;i++){
+    if(!b.pv[i]||!b.pages[i]||!(b.objs[i]||[]).length)continue;
+    await nap();if(!live())return;
+    const ink=b.pages[i],ob=b.objs[i],old=b.pv[i],pv=await pvOf(b,i,ink,ob);
+    if(!live()||b.pages[i]!==ink||b.objs[i]!==ob||b.pv[i]!==old)return; // something changed meanwhile: next time
+    if(pv){b.pv[i]=pv;ch=1}
+    if(ch&&i%4===3)bvSoon();
+  }
+  b.pz=1;persist();if(ch)bvSoon();
+}
 let bvT=0;function bvSoon(){clearTimeout(bvT);bvT=setTimeout(()=>{ // the open notebook shows pages as they arrive
   if(!cur||!$('#bv')||$('#bv').classList.contains('hidden'))return;if(flipping){bvSoon();return}renderBrowse();
   if(!$('#ov').classList.contains('hidden'))document.querySelectorAll('#ovg .tp').forEach(t=>{if(t._shown)setImg(t,t._it)})},150)}
@@ -9292,7 +9322,7 @@ const shareURL=(sl,code)=>location.origin+siteRoot()+sl+'/'+code;
 const SHS={};let GUEST=null;
 const shareOf=b=>b&&(b._share||(b.share&&b.share.code))||'';
 const shState=code=>SHS[code]||(SHS[code]={h:null,man:null,n:0,busy:false,again:false,t:0,un:null});
-const META_NO=['id','lock','cat','tags','share','cs','u','wu','welcome','lbl0','n'];
+const META_NO=['id','lock','cat','tags','share','cs','u','wu','welcome','lbl0','n','pz'];
 function shareMeta(b){const m=metaOf(b);META_NO.forEach(k=>delete m[k]);return m} // the same on every copy (each copy has its own id), so a new cover or name comes to the others
 /* A cover and name that came from a link or a shared notebook: only what shareMeta() sends – never the pages, a lock, a
    category, tags or where it's shared (Update 35: a made-up “cover” could empty a notebook or lock someone out of it). */
@@ -10157,11 +10187,13 @@ function tlPlayer(S,g,sc){ // paints video frame f onto g (sc: its size against 
   function stack(n,dir){if(n<1)return;const e=W*Math.min(.018,.0011*n),x=dir>0?W:-W-e;g.fillStyle='#e7e2d5';g.fillRect(x,-H/2+4,e,H-8);g.fillStyle='rgba(120,110,90,.35)';g.fillRect(dir>0?x+e-1.5:x,-H/2+4,1.5,H-8)}
   async function page(x,st,X,tt){ // a page lying flat: finished (st 2), blank (0) or drawing (1; tt: seconds into its stickers & co.)
     if(!x)return;if(!x.a||st===2){g.drawImage(x.fin,X,-H/2,W,H);return}
-    g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;g.drawImage(x.ink,X,-H/2,W,H);if(x.cur)partial(x,X);
-    if(!x.ob||tt==null)return;const ob=x.ob,ot=x.ot;
-    while(x.oi<ob.length&&tt>=ot[x.oi][0]+ot[x.oi][1]){await paintObj(x.ov.getContext('2d'),ob[x.oi].o,1,ob[x.oi].im);x.oi++} // in place: drawn once
-    g.drawImage(x.ov,X,-H/2,W,H);const k=x.oi;
-    if(k<ob.length&&tt>ot[k][0]){const c=x.tmp.getContext('2d');c.clearRect(0,0,W,H);await paintObj(c,ob[k].o,(tt-ot[k][0])/ot[k][1],ob[k].im);g.drawImage(x.tmp,X,-H/2,W,H)} // appearing now
+    g.drawImage(x.start,X,-H/2,W,H);if(st!==1)return;
+    if(x.ob&&tt!=null){const ob=x.ob,ot=x.ot; // the stickers & co. appear under the drawing (Update 49)
+      while(x.oi<ob.length&&tt>=ot[x.oi][0]+ot[x.oi][1]){await paintObj(x.ov.getContext('2d'),ob[x.oi].o,1,ob[x.oi].im);x.oi++} // in place: drawn once
+      g.drawImage(x.ov,X,-H/2,W,H);const k=x.oi;
+      if(k<ob.length&&tt>ot[k][0]){const c=x.tmp.getContext('2d');c.clearRect(0,0,W,H);await paintObj(c,ob[k].o,(tt-ot[k][0])/ot[k][1],ob[k].im);g.drawImage(x.tmp,X,-H/2,W,H)} // appearing now
+    }
+    g.drawImage(x.ink,X,-H/2,W,H);if(x.cur)partial(x,X);
   }
   function leaf(img,back,th,fw,fh){ // a leaf turning over the spine, seen from above (th: 0 flat on the right … π flat on the left), in strips for its perspective
     const n=28,c=Math.cos(th),sn=Math.sin(th),D=H*3,iw=img.width,ih=img.height,X=[],Y=[];

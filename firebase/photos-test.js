@@ -1,3 +1,4 @@
+// Update 49 (asked by the owner): what you draw shows above the photos (editor, the notebook's page picture, export, older notebooks).
 // Update 43 (asked by the owner): a template for trips and memories – pages with one to six photo frames – where a photo goes
 // straight into its frame: + → Photo (one or several at once) fills the empty frames in order, cropped to fit; a “+ Photo” on
 // every empty frame starts with that frame.
@@ -56,6 +57,42 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   await A.evaluate(()=>$('#back').click());await A.waitForTimeout(900);
   ok(await A.evaluate(()=>!!cur.pv[0]&&cur.objs[0].length===1),'… saved with the page (the page’s picture has the photo)');
 
+  // ----- Update 49: what you draw shows above the photo -----
+  const px=async(x,y)=>{const buf=await A.screenshot({clip:{x:Math.round(x),y:Math.round(y),width:1,height:1}});return A.evaluate(async u=>{const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=1;
+    const g=c.getContext('2d');g.drawImage(im,0,0);return [...g.getImageData(0,0,1,1).data].slice(0,3)},'data:image/png;base64,'+buf.toString('base64'))};
+  const dark=c=>c[0]<70&&c[1]<70&&c[2]<70;
+  await A.evaluate(()=>showEditor(0));await A.waitForTimeout(900);
+  await A.evaluate(()=>{selectTool('pen');color='#000000';cmem.i=color;size=14;opa=1});
+  const at=(fx,fy)=>A.evaluate(([fx,fy])=>{const o=objList()[0],p=$('#paper').getBoundingClientRect();return {x:p.left+(o.x+o.w*fx)/W*p.width,y:p.top+(o.y+o.h*fy)/H*p.height}},[fx,fy]);
+  let q=await at(.15,.3);await A.mouse.move(q.x,q.y);await A.mouse.down();
+  for(let k=1;k<=12;k++){q=await at(.15+.7*k/12,.3);await A.mouse.move(q.x,q.y)}await A.mouse.up();await A.waitForTimeout(400);
+  const c1=await at(.5,.3),c2=await at(.5,.7);
+  const top=await A.evaluate(()=>{const k=[...$('#paper').children];return {ol:k.indexOf($('#ol')),cv:k.indexOf($('#cv')),bg:k.indexOf($('#bgimg'))}});
+  ok(top.bg<top.ol&&top.ol<top.cv,'the editor: the photos lie between the page’s picture and the drawing '+JSON.stringify(top));
+  const on=await px(c1.x,c1.y),off=await px(c2.x,c2.y);
+  ok(dark(on)&&!dark(off)&&off[0]>150,'… a black line drawn across the photo shows on top of it (the photo still shows where there is no ink) '+JSON.stringify({on,off}));
+  await shot(A,'ink-over-photo');
+  await A.evaluate(()=>$('#back').click());await A.waitForTimeout(1200);
+  const pvAt=(fx,fy)=>A.evaluate(async([fx,fy])=>{const m=await imgOf(cur.pv[0]),o=cur.objs[0][0],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(m,0,0);
+    return [...g.getImageData(Math.round(o.x+o.w*fx),Math.round(o.y+o.h*fy),1,1).data].slice(0,3)},[fx,fy]);
+  ok(dark(await pvAt(.5,.3))&&!dark(await pvAt(.5,.7)),'… and in the notebook: the page’s picture has the line above the photo');
+  const ex=await A.evaluate(async()=>{const c=await renderExport(0),o=cur.objs[0][0],k=c.width/W;return [...c.getContext('2d').getImageData(Math.round((o.x+o.w*.5)*k),Math.round((o.y+o.h*.3)*k),1,1).data].slice(0,3)});
+  ok(dark(ex),'… and in the exported picture '+JSON.stringify(ex));
+  // a notebook from before: its page picture had the photo over the ink – made again when the notebook opens
+  await A.evaluate(async()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),b=cur;
+    const bg=await imgOf(b.bg[0]);g.drawImage(bg,0,0,W,H);g.drawImage(await imgOf(b.pages[0]),0,0);for(const o of b.objs[0])await paintObj(g,o,1); // the old order
+    b.pv[0]=c.toDataURL('image/webp',.8);delete b.pz;persist()});
+  ok(!dark(await pvAt(.5,.3)),'(an older page picture: the photo covers the line)');
+  await A.evaluate(()=>{const b=cur;closeBook&&closeBook();showBrowse(b)});
+  await A.waitForFunction(()=>cur&&cur.pz===1,null,{timeout:15000}).catch(()=>{});
+  ok(await A.evaluate(()=>cur.pz===1)&&dark(await pvAt(.5,.3)),'… opening the notebook makes it again in the background: the line is on top, the notebook is marked done');
+  // arranging: the photo can still be picked under the drawing
+  await A.evaluate(()=>showEditor(0));await A.waitForTimeout(900);await A.click('#eye');await A.waitForTimeout(300);
+  q=await at(.5,.7);
+  await A.mouse.click(q.x,q.y);await A.waitForTimeout(300);
+  ok(await A.evaluate(()=>!!selO&&selO._o.slot===0),'View and arrange: a tap on the photo still picks it (the drawing lets it through)');
+  await A.click('#eye');await A.waitForTimeout(200);await A.evaluate(()=>$('#back').click());await A.waitForTimeout(900);
+
   // ----- several at once: + → Photo -----
   await A.evaluate(()=>showEditor(3));await A.waitForTimeout(900);
   ok(await A.evaluate(()=>document.querySelectorAll('#slots .slotadd').length===4),'page 4 (four frames): four “+ Photo”');
@@ -84,6 +121,13 @@ const shot=async(p,n)=>{if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});await p.s
   ok(await A.evaluate(()=>document.querySelectorAll('#slots .slotadd').length===0),'a page without frames: no “+ Photo”');
   await A.click('#plus');await A.waitForTimeout(300);await pick('#photo',P.slice(0,2));ob=await objs();
   ok(ob.length===2&&ob.every(o=>o.slot==null)&&ob[1].x-ob[0].x===36&&ob[1].y-ob[0].y===36,'… two photos at once go on the page, one a little after the other');
+  // Fill on the paper doesn't paint over the photos (they lie under the ink now)
+  const fz=await A.evaluate(()=>{setView(false);selectTool('fill');color='#22aa44';opa=1;const o=objList()[0],p=$('#paper').getBoundingClientRect();
+    return {x:p.left+20/W*p.width,y:p.top+(H-20)/H*p.height,ox:Math.round(o.x+o.w*.25),oy:Math.round(o.y+o.h*.25)}});
+  await A.mouse.click(fz.x,fz.y);await A.waitForTimeout(500);
+  const fr=await A.evaluate(f=>({paper:ctx.getImageData(20,H-20,1,1).data[3],photo:ctx.getImageData(f.ox,f.oy,1,1).data[3]}),fz);
+  ok(fr.paper>200&&fr.photo===0,'Fill on the paper: the paper is filled, the photos are left as they are '+JSON.stringify(fr));
+  await A.evaluate(()=>$('#undo').click());await A.waitForTimeout(200);
   // Page style → Photo memories: the frames, and their “+ Photo”
   await A.evaluate(async()=>{$('#pall').checked=false;await setPS({p:'tpl',t:'photos'})});await A.waitForTimeout(500);
   ok(await A.evaluate(()=>cur.ps[pi].t==='photos'&&document.querySelectorAll('#slots .slotadd').length===1),'Page style → Photo memories on a plain page: its frame and “+ Photo” appear');
